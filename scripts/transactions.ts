@@ -22,8 +22,7 @@ for (let page = 1; page <= 20; page++) {
   const raw = (await get(`${SITE}/transactions?season=${season}&limit=200&page=${page}`)) as Record<string, unknown> | undefined;
   if (!raw) break;
   if (page === 1) {
-    const list = (raw.transactions ?? raw.items) as unknown[] | undefined;
-    console.log(`  keys: ${Object.keys(raw).join(', ')}; first item: ${JSON.stringify(list?.[0]).slice(0, 600)}; pageCount: ${JSON.stringify(raw.pageCount ?? raw.pageIndex ?? null)}`);
+    console.log(`  keys: ${Object.keys(raw).join(', ')}; start of response: ${JSON.stringify(raw).slice(0, 1500)}`);
   }
   const got = parseMoves(raw);
   moves.push(...got);
