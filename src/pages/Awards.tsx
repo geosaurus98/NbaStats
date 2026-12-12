@@ -14,6 +14,8 @@ import { Awards as AwardsHistory } from '../components/AllTime';
 import { Loading } from '../components/Status';
 import { useTeammateGraph } from '../lib/teammateStore';
 import { MoreAwardRace, YourBallot } from '../components/AwardsMore';
+import { GroupedTabs, type TabGroup } from '../components/GroupedTabs';
+import { AllStarRace } from '../components/AllStarRace';
 import { MORE_AWARDS } from '../lib/awardsMore';
 
 /** Every season's award winners and MVP voting (moved here from History). */
@@ -23,6 +25,13 @@ function PastAwards() {
 }
 
 const SHOW = 15;
+
+/** The page's views, in three sections so the tab bar fits. */
+const AWARD_GROUPS: TabGroup<string>[] = [
+  { label: 'Races', tabs: [...AWARDS.map((a) => ({ id: a.id, label: a.name })), ...MORE_AWARDS.map((a) => ({ id: a.id, label: a.name }))] },
+  { label: 'Teams & your picks', tabs: [{ id: 'allstar', label: 'All-Star race' }, { id: 'teams', label: 'All-NBA teams' }, { id: 'ballot', label: 'Your ballot' }] },
+  { label: 'History', tabs: [{ id: 'history', label: 'Past winners & voting' }] },
+];
 
 const METHOD: Record<AwardId, string> = {
   mvp: 'Game Score per game (a one-number box-score rating), scaled down for missed games, plus team win % (30 × above .500), plus-minus per game (× 0.25) and on/off net rating (× 0.1). Needs 20+ minutes a game and the 65-game minimum (pro-rated during the season).',
@@ -39,7 +48,7 @@ export function Awards() {
   const allTeams = params.get('award') === 'teams';
   const more = MORE_AWARDS.find((a) => a.id === params.get('award'))?.id;
   const ballot = params.get('award') === 'ballot';
-  const other = past || allTeams || !!more || ballot;
+  const allStar = params.get('award') === 'allstar';
   const snap = seasonSnapshot(season.year);
   const model = useMemo(() => (snap ? candidates(snap) : undefined), [snap]);
   const ranked = useMemo(() => (model ? rankAward(award, model.list, model.leagueDrtg) : []), [model, award]);
@@ -66,21 +75,17 @@ export function Awards() {
     <section>
       <h1>{season.label} awards race</h1>
       <h2 className="sr-only">Award races</h2>
-      <div className="tabs">
-        {AWARDS.map((a) => (
-          <button key={a.id} className={a.id === award && !other ? 'active' : ''} aria-pressed={a.id === award && !other} onClick={() => setParams({ award: a.id }, { replace: true })}>{a.name}</button>
-        ))}
-        {MORE_AWARDS.map((a) => (
-          <button key={a.id} className={more === a.id ? 'active' : ''} aria-pressed={more === a.id} onClick={() => setParams({ award: a.id }, { replace: true })}>{a.name}</button>
-        ))}
-        <button className={ballot ? 'active' : ''} aria-pressed={ballot} onClick={() => setParams({ award: 'ballot' }, { replace: true })}>Your ballot</button>
-        <button className={allTeams ? 'active' : ''} aria-pressed={allTeams} onClick={() => setParams({ award: 'teams' }, { replace: true })}>All-NBA teams</button>
-        <button className={past ? 'active' : ''} aria-pressed={past} onClick={() => setParams({ award: 'history' }, { replace: true })}>Past winners & voting</button>
-      </div>
+      <GroupedTabs
+        groups={AWARD_GROUPS}
+        active={past ? 'history' : allTeams ? 'teams' : ballot ? 'ballot' : allStar ? 'allstar' : more ?? award}
+        onChange={(id) => setParams({ award: id }, { replace: true })}
+      />
       {past ? (
         <PastAwards />
       ) : more ? (
         <MoreAwardRace award={more} season={season.year} done={done} />
+      ) : allStar ? (
+        <AllStarRace season={season.year} done={done} />
       ) : ballot ? (
         <YourBallot season={season.year} />
       ) : allTeams ? (

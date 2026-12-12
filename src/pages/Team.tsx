@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { TeamMoves } from './Transactions';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { fetchTeamSchedule, seasonShots, type SeasonType } from '../api/espn';
 import type { Game } from '../api/types';
@@ -119,6 +120,7 @@ export function Team() {
           {type === 2 && results.length > 0 && <EloHistory teamId={id} season={season.year} />}
           {type === 2 && results.length > 0 && <ComebacksCard teamId={id} season={season.year} />}
           {season.year === DEFAULT_SEASON && <CoachCard teamId={id} />}
+          {season.year === DEFAULT_SEASON && <TeamMoves teamId={id} />}
           {season.year === DEFAULT_SEASON && (
             <div className="card">
               <h3>Injury report</h3>

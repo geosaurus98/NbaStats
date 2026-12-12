@@ -1,0 +1,33 @@
+name: Transactions
+# Rebuilds src/data/transactions.json (trades, signings, waivers) from ESPN daily.
+on:
+  push:
+    branches: [claude/youthful-heisenberg-ag3b0v]
+    paths: [scripts/transactions.ts, src/lib/transactions.ts, .github/workflows/transactions.yml]
+  workflow_dispatch:
+  schedule:
+    - cron: '23 14 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  transactions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx --yes tsx scripts/transactions.ts
+      - name: Commit transactions
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
+          git add src/data/transactions.json 2>/dev/null || true
+          git diff --cached --quiet && echo "No changes" && exit 0
+          git commit -m "Update transactions"
+          git pull --rebase
+          git push
