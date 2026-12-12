@@ -17,6 +17,12 @@ async function get(url: string): Promise<unknown> {
   return res.json();
 }
 
+// Which query the feed answers: log a few so the layout is easy to check.
+for (const q of ['', `?season=${season - 1}`, `?season=${season}`, `?limit=100`]) {
+  const r = (await get(`${SITE}/transactions${q}`)) as Record<string, unknown> | undefined;
+  console.log(`  probe ${q || '(none)'}: count ${JSON.stringify(r?.count)}, pages ${JSON.stringify(r?.pageCount)}, start ${JSON.stringify(r).slice(0, 900)}`);
+}
+
 const moves: Move[] = [];
 for (let page = 1; page <= 20; page++) {
   const raw = (await get(`${SITE}/transactions?season=${season}&limit=200&page=${page}`)) as Record<string, unknown> | undefined;
