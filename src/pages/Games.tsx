@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { GroupedTabs, type TabGroup } from '../components/GroupedTabs';
 import { Link, useSearchParams } from 'react-router-dom';
 import { StatLineGame } from '../components/StatLineGame';
 import { TriviaGame } from '../components/TriviaGame';
@@ -48,6 +49,13 @@ export function Games() {
   return <GamesPage graph={graph} />;
 }
 
+/** The games, in three sections so the tab bar fits. */
+const GAME_GROUPS: TabGroup<string>[] = [
+  { label: 'Puzzles', tabs: [{ id: 'grid', label: 'Played for both' }, { id: 'connect', label: 'Connect the players' }, { id: 'guess', label: 'Guess the player' }, { id: 'reveal', label: 'Career reveal' }] },
+  { label: 'Quizzes', tabs: [{ id: 'statline', label: 'Who am I?' }, { id: 'team', label: 'Guess the team' }, { id: 'trivia', label: 'Trivia' }, { id: 'higher', label: 'Higher or lower' }] },
+  { label: 'Draft', tabs: [{ id: 'perfect', label: 'Perfect Season (82-0)' }] },
+];
+
 function GamesPage({ graph }: { graph: Graph }) {
   const [params, setParams] = useSearchParams();
   const tabs = [
@@ -88,11 +96,7 @@ function GamesPage({ graph }: { graph: Graph }) {
           ))}
         </div>
       </div>
-      <div className="tabs">
-        {tabs.map((t) => (
-          <button key={t.id} className={tab === t.id ? 'active' : ''} aria-pressed={tab === t.id} onClick={() => setParams({ tab: t.id }, { replace: true })}>{t.label}</button>
-        ))}
-      </div>
+      <GroupedTabs groups={GAME_GROUPS} active={tab} onChange={(t) => setParams({ tab: t }, { replace: true })} />
       {tab === 'grid' && <GridGame key={era} graph={graph} era={era} />}
       {tab === 'connect' && <ConnectGame key={era} graph={graph} era={era} />}
       {tab === 'guess' && <GuessPlayer key={era} graph={graph} era={era} />}

@@ -1,7 +1,7 @@
 // Trades, signings and other moves this season (src/data/transactions.json,
 // refreshed daily from ESPN's transactions feed).
 
-export type MoveKind = 'trade' | 'signing' | 'extension' | 'waived' | 'other';
+export type MoveKind = 'trade' | 'signing' | 'extension' | 'waived' | 'coach' | 'other';
 
 /** [ISO date, ESPN team id, kind, description] */
 export type Move = [string, string, MoveKind, string];
@@ -14,7 +14,9 @@ export interface TransactionsData {
 
 /** What kind of move a line from ESPN's feed describes. */
 export function classify(text: string): MoveKind {
-  const t = text.toLowerCase();
+  // A line can hold several moves ("Signed X. Waived Y."): the first one names it.
+  const t = (text.split(/(?<=\.)\s+(?=[A-Z])/)[0] ?? text).toLowerCase();
+  if (/\bcoach\b|general manager|president of basketball/.test(t)) return 'coach';
   if (/\btrad(e|ed|ing)\b|\bacquired\b|in exchange for|\bsent\b/.test(t)) return 'trade';
   if (/extension|\bextended\b/.test(t)) return 'extension';
   if (/\bwaived\b|\breleased\b|\bbought out\b|buyout/.test(t)) return 'waived';

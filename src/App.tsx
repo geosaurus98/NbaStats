@@ -39,6 +39,7 @@ const Guide = lazy(() => import('./pages/Guide').then((m) => ({ default: m.Guide
 const Alerts = lazy(() => import('./pages/Alerts').then((m) => ({ default: m.Alerts })));
 const Draft = lazy(() => import('./pages/Draft').then((m) => ({ default: m.Draft })));
 const Coaches = lazy(() => import('./pages/Coaches').then((m) => ({ default: m.Coaches })));
+const Transactions = lazy(() => import('./pages/Transactions').then((m) => ({ default: m.Transactions })));
 const SeasonReview = lazy(() => import('./pages/SeasonReview').then((m) => ({ default: m.SeasonReview })));
 const Recap = lazy(() => import('./pages/Recap').then((m) => ({ default: m.Recap })));
 const Trade = lazy(() => import('./pages/Trade').then((m) => ({ default: m.Trade })));
@@ -68,7 +69,7 @@ export function App() {
           <ThemeToggle />
           <label className="season-select">
             <span className="muted">Season</span>
-            <select value={season.year} onChange={(e) => changeSeason(Number(e.target.value))}>
+            <select aria-label="Season" value={season.year} onChange={(e) => changeSeason(Number(e.target.value))}>
               {SEASONS.map((s) => (
                 <option key={s.year} value={s.year}>{s.label}</option>
               ))}
@@ -113,6 +114,7 @@ export function App() {
           <Route path="/recap" element={<Recap />} />
           <Route path="/coaches" element={<Coaches />} />
           <Route path="/review" element={<SeasonReview />} />
+          <Route path="/transactions" element={<Transactions />} />
           <Route path="/draft" element={<Draft />} />
         </Routes>
         </Suspense>

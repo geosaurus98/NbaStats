@@ -963,3 +963,17 @@ th.sorted button.link { color: var(--accent); }
 @media (max-width: 640px) { .perfect-lineup { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .perfect-round { font-size: 1.05rem; margin-top: 0; }
 .roll { display: inline-block; border: 1px solid var(--border); border-radius: 6px; padding: 0 0.4rem; margin-right: 0.3rem; background: var(--surface); }
+
+/* Trades & signings */
+.moves { list-style: none; padding: 0; margin: 0.5rem 0; }
+.move { display: grid; grid-template-columns: 4.5rem 4.5rem 6rem 1fr; gap: 0.5rem; align-items: baseline; padding: 0.45rem 0; border-bottom: 1px solid var(--border); }
+.moves.compact .move { grid-template-columns: 4rem 6rem 1fr; }
+.move-kind { font-size: 0.75rem; font-weight: 600; border-radius: 999px; padding: 0.05rem 0.5rem; justify-self: start; border: 1px solid var(--border); }
+.kind-trade { border-color: var(--series-1); color: var(--cold-ink); }
+.kind-signing, .kind-extension { border-color: var(--win); color: var(--win); }
+.kind-waived { border-color: var(--loss); color: var(--loss); }
+@media (max-width: 640px) {
+  .move { grid-template-columns: 4rem 1fr; }
+  .move-team, .move-kind { grid-column: 2; }
+  .move-text { grid-column: 1 / -1; }
+}

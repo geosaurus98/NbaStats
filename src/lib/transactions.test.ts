@@ -7,7 +7,9 @@ describe('transactions', () => {
     expect(classify('Signed G Chris Paul to a one-year contract.')).toBe('signing');
     expect(classify('Signed F Jayson Tatum to a five-year contract extension.')).toBe('extension');
     expect(classify('Waived C Bismack Biyombo.')).toBe('waived');
-    expect(classify('Named Joe Smith assistant coach.')).toBe('other');
+    expect(classify('Fired head coach Doug Christie.')).toBe('coach');
+    expect(classify('Signed F John Ukomadu to a two-way contract. Waived G Reece Beekman.')).toBe('signing');
+    expect(classify('Guaranteed SG Mario Hezonja\'s full contract salary.')).toBe('other');
   });
   it('drops G League shuffles and reads the feed', () => {
     expect(isRoutine('Assigned G Jared Rhoden to the Motor City Cruise of the G League.')).toBe(true);
