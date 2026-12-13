@@ -4,7 +4,8 @@
 //   "Acquired F A, G B and draft consideration from Brooklyn in exchange for F C."
 //   "Acquired G D from Phoenix Suns for G E and a future second-round pick."
 //   "Traded G F to the Oklahoma City Thunder."
-// Three-team trades are listed but not graded.
+// Picks count as one season of what a typical pick produces, halved for
+// being in the future. Three-team trades are listed but not graded.
 import type { TeamRef } from '../api/types';
 import { gameScore, L, nameKey, type SeasonLines } from './boxTotals';
 import type { Move } from './transactions';
@@ -13,6 +14,27 @@ export interface Asset {
   kind: 'player' | 'pick';
   /** Player name, or the pick/cash wording. */
   name: string;
+}
+
+/**
+ * What a typical pick produces in a season (Game Score summed over the
+ * season, averaged over its first four seasons; drafts 1995-2019). A first
+ * whose slot isn't known counts as an average first-rounder. Checked against
+ * careers.json in tradeGrades.test.ts.
+ */
+export const PICK_SEASON = { first: 445, second: 110 } as const;
+/** A future pick counts as one season of that, halved for being in the future. */
+export const FUTURE = 0.5;
+
+const NUMBERS: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5 };
+
+/** A pick's value in the same units as Game Score since the trade (0 for cash and "draft considerations"). */
+export function pickValue(text: string): number {
+  const t = text.toLowerCase();
+  if (!/pick/.test(t) || /consideration|cash/.test(t)) return 0;
+  const count = NUMBERS[/^(a|an|one|two|three|four|five)\b/.exec(t)?.[1] ?? ''] ?? (Number(/^(\d+)/.exec(t)?.[1]) || 1);
+  const each = (/second/.test(t) ? PICK_SEASON.second : PICK_SEASON.first) * FUTURE;
+  return count * each * (/swap/.test(t) ? 0.25 : 1);
 }
 
 export interface TradePart {
@@ -33,9 +55,9 @@ export function assets(list: string | undefined): Asset[] {
   if (!list) return [];
   return list
     .split(/,\s*(?:and\s+)?|\s+and\s+/)
-    .map((s) => s.trim().replace(/^(?:a|an|the)\s+/i, ''))
+    .map((s) => s.trim())
     .filter(Boolean)
-    .map((s) => (/pick|consideration|cash|rights|exception|swap/i.test(s) ? { kind: 'pick' as const, name: s } : { kind: 'player' as const, name: s.replace(/^(?:[PS]?[GFC](?:-[GFC])?s?)\s+/, '') }));
+    .map((s) => (/pick|consideration|cash|rights|exception|swap/i.test(s) ? { kind: 'pick' as const, name: s.replace(/^the\s+/i, '') } : { kind: 'player' as const, name: s.replace(/^(?:a|an|the)\s+/i, '').replace(/^(?:[PS]?[GFC](?:-[GFC])?s?)\s+/, '') }));
 }
 
 /** Matches "Brooklyn", "Phoenix Suns", "the L.A. Clippers", "Oklahoma City" to a team. */
@@ -106,8 +128,10 @@ export interface PlayerSince {
 export interface GradedSide {
   teamId: string;
   got: (Asset & { since?: PlayerSince })[];
-  /** Game Score from the players received, since the trade. */
+  /** Game Score from the players received since the trade, plus the picks' estimated value. */
   value: number;
+  /** The picks' part of value. */
+  picks: number;
   salaryIn: number;
 }
 
@@ -131,10 +155,12 @@ export function gradeTrade(t: Trade, lines: SeasonLines, idByName: Map<string, s
       }
       return { ...a, since };
     });
+    const picks = side.got.reduce((s, a) => s + (a.kind === 'pick' ? pickValue(a.name) : 0), 0);
     return {
       teamId: side.teamId,
       got,
-      value: got.reduce((s, a) => s + ('since' in a && a.since ? a.since.gmsc : 0), 0),
+      picks,
+      value: picks + got.reduce((s, a) => s + ('since' in a && a.since ? a.since.gmsc : 0), 0),
       salaryIn: got.reduce((s, a) => s + ('since' in a && a.since?.salary ? a.since.salary : 0), 0),
     };
   });

@@ -16,6 +16,7 @@ import { useTeammateGraph } from '../lib/teammateStore';
 import { MoreAwardRace, YourBallot } from '../components/AwardsMore';
 import { GroupedTabs, type TabGroup } from '../components/GroupedTabs';
 import { AllStarRace } from '../components/AllStarRace';
+import { RookieWatch } from '../components/RookieWatch';
 import { MORE_AWARDS } from '../lib/awardsMore';
 
 /** Every season's award winners and MVP voting (moved here from History). */
@@ -28,7 +29,7 @@ const SHOW = 15;
 
 /** The page's views, in three sections so the tab bar fits. */
 const AWARD_GROUPS: TabGroup<string>[] = [
-  { label: 'Races', tabs: [...AWARDS.map((a) => ({ id: a.id, label: a.name })), ...MORE_AWARDS.map((a) => ({ id: a.id, label: a.name }))] },
+  { label: 'Races', tabs: [...AWARDS.map((a) => ({ id: a.id, label: a.name })), { id: 'rookies', label: 'Rookie watch' }, ...MORE_AWARDS.map((a) => ({ id: a.id, label: a.name }))] },
   { label: 'Teams & your picks', tabs: [{ id: 'allstar', label: 'All-Star race' }, { id: 'teams', label: 'All-NBA teams' }, { id: 'ballot', label: 'Your ballot' }] },
   { label: 'History', tabs: [{ id: 'history', label: 'Past winners & voting' }] },
 ];
@@ -49,6 +50,7 @@ export function Awards() {
   const more = MORE_AWARDS.find((a) => a.id === params.get('award'))?.id;
   const ballot = params.get('award') === 'ballot';
   const allStar = params.get('award') === 'allstar';
+  const rookies = params.get('award') === 'rookies';
   const snap = seasonSnapshot(season.year);
   const model = useMemo(() => (snap ? candidates(snap) : undefined), [snap]);
   const ranked = useMemo(() => (model ? rankAward(award, model.list, model.leagueDrtg) : []), [model, award]);
@@ -77,13 +79,15 @@ export function Awards() {
       <h2 className="sr-only">Award races</h2>
       <GroupedTabs
         groups={AWARD_GROUPS}
-        active={past ? 'history' : allTeams ? 'teams' : ballot ? 'ballot' : allStar ? 'allstar' : more ?? award}
+        active={past ? 'history' : allTeams ? 'teams' : ballot ? 'ballot' : allStar ? 'allstar' : rookies ? 'rookies' : more ?? award}
         onChange={(id) => setParams({ award: id }, { replace: true })}
       />
       {past ? (
         <PastAwards />
       ) : more ? (
         <MoreAwardRace award={more} season={season.year} done={done} />
+      ) : rookies ? (
+        <RookieWatch season={season.year} />
       ) : allStar ? (
         <AllStarRace season={season.year} done={done} />
       ) : ballot ? (

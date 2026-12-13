@@ -39,6 +39,7 @@ const Guide = lazy(() => import('./pages/Guide').then((m) => ({ default: m.Guide
 const Alerts = lazy(() => import('./pages/Alerts').then((m) => ({ default: m.Alerts })));
 const Draft = lazy(() => import('./pages/Draft').then((m) => ({ default: m.Draft })));
 const Coaches = lazy(() => import('./pages/Coaches').then((m) => ({ default: m.Coaches })));
+const Halfway = lazy(() => import('./pages/Halfway').then((m) => ({ default: m.Halfway })));
 const Christmas = lazy(() => import('./pages/Christmas').then((m) => ({ default: m.Christmas })));
 const Transactions = lazy(() => import('./pages/Transactions').then((m) => ({ default: m.Transactions })));
 const SeasonReview = lazy(() => import('./pages/SeasonReview').then((m) => ({ default: m.SeasonReview })));
@@ -117,6 +118,7 @@ export function App() {
           <Route path="/review" element={<SeasonReview />} />
           <Route path="/transactions" element={<Transactions />} />
           <Route path="/christmas" element={<Christmas />} />
+          <Route path="/halfway" element={<Halfway />} />
           <Route path="/draft" element={<Draft />} />
         </Routes>
         </Suspense>
