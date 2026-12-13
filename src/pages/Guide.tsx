@@ -6,7 +6,7 @@ import { InstallButton } from '../components/AppStatus';
 
 const PAGES: { to: string; name: string; what: string }[] = [
   { to: '/', name: 'Home', what: "Today's games, your team, last night in brief, the standings, title odds, the awards race and on this day." },
-  { to: '/scores', name: 'Scores', what: 'Any day\'s games. Open one for the box score, charts, play-by-play and (after the final) a shareable recap card; before tip-off, a preview with a projected score. Before tip-off: projected box scores and tonight\'s likeliest 30-point games, double-doubles and triple-doubles.' },
+  { to: '/scores', name: 'Scores', what: 'Any day\'s games. Open one for the box score, charts, play-by-play and (after the final) a shareable recap card; before tip-off, a preview with a projected score. Before tip-off: projected box scores and tonight\'s likeliest 30-point games, double-doubles and triple-doubles. There’s also a mini scoreboard that floats over your other apps.' },
   { to: '/myteam', name: 'My team', what: 'Everything about the team you star: next game, form, odds, injuries and payroll.' },
   { to: '/recap', name: 'This week', what: 'A Monday-to-Sunday round-up: team and player of the week, best performances, new season highs, standings movers and upsets.' },
   { to: '/review', name: 'Season review', what: 'Any season on one page: champion and its path, records, who beat expectations, award winners against the model, the best games, biggest upsets and leaders.' },
