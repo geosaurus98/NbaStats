@@ -1,6 +1,7 @@
+import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { formatShortDate } from '../lib/dates';
-import { MiniScoreboardButton } from '../components/MiniScoreboard';
+import { CloseAlertToggle, MiniScoreboardButton, useCloseAlerts } from '../components/MiniScoreboard';
 import { fromGame } from '../lib/miniBoard';
 import { fetchScoreboard } from '../api/espn';
 import { GameCard } from '../components/GameCard';
@@ -26,6 +27,8 @@ export function Scores() {
     (games) => (games.some((g) => g.state === 'in') ? 30_000 : undefined),
   );
 
+  const miniGames = useMemo(() => data?.map((g) => fromGame(g)), [data]);
+  useCloseAlerts(miniGames);
   const { favouriteId } = useFavourite();
   const isFav = (g: Game) => !!favouriteId && (g.home.team.id === favouriteId || g.away.team.id === favouriteId);
   // Favourite team's game first within each group.
@@ -55,6 +58,7 @@ export function Scores() {
       </p>
       {data && data.some((g) => g.state !== 'post') && (
         <p className="mini-row">
+          <CloseAlertToggle />{' '}
           <MiniScoreboardButton
             label="Mini scoreboard (all games)"
             games={Math.min(6, data.length)}

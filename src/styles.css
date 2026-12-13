@@ -978,3 +978,19 @@ th.sorted button.link { color: var(--accent); }
   .move-text { grid-column: 1 / -1; }
 }
 .mini-row { margin: 0.5rem 0; }
+
+/* Trade grades */
+.tg-trades { display: grid; gap: 10px; }
+.tg-trades > .card { margin: 0; }
+.tg-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+.tg-side { border-left: 3px solid var(--border); padding-left: 10px; }
+.tg-side.ahead { border-left-color: var(--win); }
+.tg-side ul { margin: 4px 0; padding-left: 1.1rem; }
+.tg-team { display: flex; align-items: center; gap: 6px; }
+@media (max-width: 640px) { .tg-sides { grid-template-columns: 1fr; } }
+
+/* Christmas Day */
+.xmas-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin: 0.75rem 0 1.25rem; }
+.xmas-games > .card { margin: 0; }
+.xmas-teams { display: flex; align-items: center; gap: 0.6rem; margin: 0.4rem 0; font-size: 1.05rem; }
+.xmas-teams .team-cell { gap: 0.35rem; }

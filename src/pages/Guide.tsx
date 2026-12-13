@@ -6,9 +6,10 @@ import { InstallButton } from '../components/AppStatus';
 
 const PAGES: { to: string; name: string; what: string }[] = [
   { to: '/', name: 'Home', what: "Today's games, your team, last night in brief, the standings, title odds, the awards race and on this day." },
-  { to: '/scores', name: 'Scores', what: 'Any day\'s games. Open one for the box score, charts, play-by-play and (after the final) a shareable recap card; before tip-off, a preview with a projected score. Before tip-off: projected box scores and tonight\'s likeliest 30-point games, double-doubles and triple-doubles. There’s also a mini scoreboard that floats over your other apps.' },
+  { to: '/scores', name: 'Scores', what: 'Any day\'s games. Open one for the box score, charts, play-by-play and (after the final) a shareable recap card; before tip-off, a preview with a projected score. Before tip-off: projected box scores and tonight\'s likeliest 30-point games, double-doubles and triple-doubles. There’s also a mini scoreboard that floats over your other apps, and alerts when a game gets close late.' },
   { to: '/myteam', name: 'My team', what: 'Everything about the team you star: next game, form, odds, injuries and payroll.' },
   { to: '/recap', name: 'This week', what: 'A Monday-to-Sunday round-up: team and player of the week, best performances, new season highs, standings movers and upsets.' },
+  { to: '/christmas', name: 'Christmas Day', what: 'The Christmas games with the model’s picks, and past Christmases’ results and best performances.' },
   { to: '/review', name: 'Season review', what: 'Any season on one page: champion and its path, records, who beat expectations, award winners against the model, the best games, biggest upsets and leaders.' },
   { to: '/standings', name: 'Standings', what: 'Conference tables, the race chart (games above .500), seed by week and the NBA Cup groups and knockout bracket.' },
   { to: '/playoffs', name: 'Playoffs', what: 'The bracket with series odds after every game, series leaders and a bracket challenge; before the playoffs, the projected first round and play-in odds.' },
@@ -22,7 +23,7 @@ const PAGES: { to: string; name: string; what: string }[] = [
   { to: '/salaries', name: 'Salaries', what: 'Payrolls against the cap, tax and aprons, salary vs production, Win Shares per $10M and a contract-year watch.' },
   { to: '/draft', name: 'Draft hub', what: "This year's projected order and lottery odds (the new 3-2-1 lottery from 2027), draft classes graded against their slots, which franchises draft best, every draft class since 1947 and every lottery since 1985. A lottery race shows No. 1 pick odds week by week and who is near relegation." },
   { to: '/trade', name: 'Trade machine', what: 'Two or three teams, players and draft picks: does the salary match under the aprons, every payroll afterwards, the Win Shares that move and each team\'s title odds after the trade.' },
-  { to: '/transactions', name: 'Trades & signings', what: 'Every trade, signing, extension and waiver this season, by team, refreshed daily.' },
+  { to: '/transactions', name: 'Trades & signings', what: 'Every trade, signing, extension and waiver this season, by team, refreshed daily, and trade grades: who has got more from each trade so far.' },
   { to: '/coaches', name: 'Coaches & front offices', what: "Every team's head coach (this season, with the team and career) and front office; each franchise page has its full coaching history and every executive's draft record." },
   { to: '/compare', name: 'Compare', what: 'Up to three current players side by side, with a full report (advanced stats, shot diet, archetype, contract value), their shot maps and how they have done head-to-head.' },
   { to: '/history', name: 'History', what: 'Every season since 1946-47: careers, comparisons across eras, Hall of Fame odds, all-time leaders, greatest teams, roster continuity and on this date.' },

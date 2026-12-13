@@ -3,6 +3,7 @@
 // Document Picture-in-Picture or pop-up window, and a canvas for browsers
 // that only allow video picture-in-picture (Safari, Firefox, phones).
 import type { FeedItem, Game } from '../api/types';
+import { isClose } from './closeGame';
 
 export interface MiniTeam {
   abbr: string;
@@ -67,6 +68,7 @@ body { margin: 0; font: 14px/1.3 system-ui, -apple-system, Segoe UI, Roboto, san
 .sw { width: 4px; height: 14px; border-radius: 2px; display: inline-block; }
 .status { grid-column: 1 / -1; font-size: 12px; color: #9aa3ad; }
 .status.live { color: #ff6b5e; }
+.close { color: #111418; background: #ffcf4d; border-radius: 4px; padding: 0 4px; }
 .play { grid-column: 1 / -1; font-size: 12px; color: #c9ced5; }
 .wp { grid-column: 1 / -1; height: 4px; background: #333a44; border-radius: 2px; overflow: hidden; }
 .wp > span { display: block; height: 100%; background: #4f8fe6; }
@@ -85,7 +87,7 @@ export function miniHtml(d: MiniData): string {
       return `<div class="game">
   <div class="row ${cls(a, h)}">${swatch(g.away)}${esc(g.away.abbr)}</div><div class="score ${cls(a, h)}">${g.away.score ?? ''}</div>
   <div class="row ${cls(h, a)}">${swatch(g.home)}${esc(g.home.abbr)}</div><div class="score ${cls(h, a)}">${g.home.score ?? ''}</div>
-  <div class="status${g.live ? ' live' : ''}">${esc(g.status)}${g.homeWin != null ? ` · ${esc(g.home.abbr)} ${Math.round(g.homeWin * 100)}% to win` : ''}</div>
+  <div class="status${g.live ? ' live' : ''}">${isClose(g) ? '<b class="close">Close game!</b> ' : ''}${esc(g.status)}${g.homeWin != null ? ` · ${esc(g.home.abbr)} ${Math.round(g.homeWin * 100)}% to win` : ''}</div>
   ${g.homeWin != null ? `<div class="wp" aria-hidden="true"><span style="width:${Math.round((1 - g.homeWin) * 100)}%"></span></div>` : ''}
   ${g.lastPlay ? `<div class="play">${esc(g.lastPlay)}</div>` : ''}
 </div>`;
@@ -135,7 +137,7 @@ export function drawMini(ctx: CanvasRenderingContext2D, d: MiniData) {
     font(single ? 26 : Math.max(14, px * 0.55), 500);
     ctx.fillStyle = g.live ? '#ff6b5e' : '#9aa3ad';
     const sy = y + (single ? 40 : line * 0.75) + 2 * line - (single ? 8 : line * 0.2);
-    const status = `${g.status}${g.homeWin != null ? ` · ${g.home.abbr} ${Math.round(g.homeWin * 100)}%` : ''}`;
+    const status = `${isClose(g) ? 'CLOSE · ' : ''}${g.status}${g.homeWin != null ? ` · ${g.home.abbr} ${Math.round(g.homeWin * 100)}%` : ''}`;
     ctx.fillText(status, 20, sy);
     if (single && g.lastPlay) {
       font(22, 400);

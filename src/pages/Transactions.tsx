@@ -1,6 +1,7 @@
 // Trades & signings: every move this season, newest first, by team and kind.
 // Data: src/data/transactions.json (daily from ESPN's transactions feed).
 import { useMemo, useState } from 'react';
+import { TradeGrades } from '../components/TradeGrades';
 import { Link, useSearchParams } from 'react-router-dom';
 import { seasonSnapshot } from '../api/espn';
 import { Empty, Loading } from '../components/Status';
@@ -19,6 +20,7 @@ export function Transactions() {
   const [params, setParams] = useSearchParams();
   const kind = (KINDS.find((k) => k === params.get('kind')) ?? 'all') as MoveKind | 'all';
   const team = params.get('team') ?? '';
+  const grades = params.get('view') === 'grades';
   const [shown, setShown] = useState(60);
   const teams = useMemo(() => [...(seasonSnapshot(DEFAULT_SEASON)?.teams ?? [])].sort((a, b) => a.name.localeCompare(b.name)), []);
   const byId = new Map(teams.map((t) => [t.id, t]));
@@ -38,7 +40,13 @@ export function Transactions() {
     <section>
       <h1>Trades &amp; signings</h1>
       <h2 className="sr-only">Every move this season</h2>
-      {!d ? (
+      <div className="tabs">
+        <button className={!grades ? 'active' : ''} aria-pressed={!grades} onClick={() => setParams({}, { replace: true })}>All moves</button>
+        <button className={grades ? 'active' : ''} aria-pressed={grades} onClick={() => setParams({ view: 'grades' }, { replace: true })}>Trade grades</button>
+      </div>
+      {grades ? (
+        <TradeGrades />
+      ) : !d ? (
         <Empty>Transactions haven’t been fetched yet. They’re refreshed daily.</Empty>
       ) : (
         <>

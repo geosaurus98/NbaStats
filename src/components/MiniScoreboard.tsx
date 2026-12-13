@@ -5,6 +5,7 @@
 //      drawn on a canvas and played as a live video.
 //   3. A small pop-up window, where neither is available.
 import { useEffect, useRef, useState } from 'react';
+import { alertsOn, notifyClose, setAlerts } from '../lib/closeGame';
 import { drawMini, MINI_CSS, miniHtml, type MiniData } from '../lib/miniBoard';
 
 type Mode = 'document' | 'video' | 'popup';
@@ -103,6 +104,7 @@ export function MiniScoreboardButton({ load, games = 1, label = 'Mini scoreboard
         const d = await load();
         if (stopped) return;
         render(d);
+        notifyClose(d.games);
         timer = window.setTimeout(tick, d.games.some((g) => g.live) || live ? 15_000 : 60_000);
       } catch {
         if (!stopped) timer = window.setTimeout(tick, 30_000);
@@ -131,4 +133,36 @@ export function MiniScoreboardButton({ load, games = 1, label = 'Mini scoreboard
       {error && <span className="loss small"> {error}</span>}
     </span>
   );
+}
+
+/** "Alert me when it's close": a browser notification when a live game is within five points in the last five minutes. */
+export function CloseAlertToggle() {
+  const [on, setOn] = useState(() => alertsOn());
+  const [note, setNote] = useState('');
+  const supported = typeof Notification !== 'undefined';
+  if (!supported) return null;
+  return (
+    <span className="mini-button">
+      <button
+        className={`chip${on ? ' active' : ''}`}
+        aria-pressed={on}
+        title="A notification when a live game is within 5 points in the last 5 minutes (while this site is open)"
+        onClick={async () => {
+          const now = await setAlerts(!on);
+          setOn(now);
+          setNote(!on && !now ? 'Notifications are blocked for this site in your browser settings.' : '');
+        }}
+      >
+        🔔 {on ? 'Close-game alerts on' : 'Alert me when it’s close'}
+      </button>
+      {note && <span className="muted small"> {note}</span>}
+    </span>
+  );
+}
+
+/** Checks games for close finishes whenever a page's data refreshes. */
+export function useCloseAlerts(games: Parameters<typeof notifyClose>[0] | undefined) {
+  useEffect(() => {
+    if (games?.length) notifyClose(games);
+  }, [games]);
 }
