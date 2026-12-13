@@ -963,3 +963,34 @@ th.sorted button.link { color: var(--accent); }
 @media (max-width: 640px) { .perfect-lineup { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .perfect-round { font-size: 1.05rem; margin-top: 0; }
 .roll { display: inline-block; border: 1px solid var(--border); border-radius: 6px; padding: 0 0.4rem; margin-right: 0.3rem; background: var(--surface); }
+
+/* Trades & signings */
+.moves { list-style: none; padding: 0; margin: 0.5rem 0; }
+.move { display: grid; grid-template-columns: 4.5rem 4.5rem 6rem 1fr; gap: 0.5rem; align-items: baseline; padding: 0.45rem 0; border-bottom: 1px solid var(--border); }
+.moves.compact .move { grid-template-columns: 4rem 6rem 1fr; }
+.move-kind { font-size: 0.75rem; font-weight: 600; border-radius: 999px; padding: 0.05rem 0.5rem; justify-self: start; border: 1px solid var(--border); }
+.kind-trade { border-color: var(--series-1); color: var(--cold-ink); }
+.kind-signing, .kind-extension { border-color: var(--win); color: var(--win); }
+.kind-waived { border-color: var(--loss); color: var(--loss); }
+@media (max-width: 640px) {
+  .move { grid-template-columns: 4rem 1fr; }
+  .move-team, .move-kind { grid-column: 2; }
+  .move-text { grid-column: 1 / -1; }
+}
+.mini-row { margin: 0.5rem 0; }
+
+/* Trade grades */
+.tg-trades { display: grid; gap: 10px; }
+.tg-trades > .card { margin: 0; }
+.tg-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+.tg-side { border-left: 3px solid var(--border); padding-left: 10px; }
+.tg-side.ahead { border-left-color: var(--win); }
+.tg-side ul { margin: 4px 0; padding-left: 1.1rem; }
+.tg-team { display: flex; align-items: center; gap: 6px; }
+@media (max-width: 640px) { .tg-sides { grid-template-columns: 1fr; } }
+
+/* Christmas Day */
+.xmas-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin: 0.75rem 0 1.25rem; }
+.xmas-games > .card { margin: 0; }
+.xmas-teams { display: flex; align-items: center; gap: 0.6rem; margin: 0.4rem 0; font-size: 1.05rem; }
+.xmas-teams .team-cell { gap: 0.35rem; }

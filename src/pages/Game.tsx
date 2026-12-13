@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { CloseAlertToggle, MiniScoreboardButton, useCloseAlerts } from '../components/MiniScoreboard';
+import { fromGame } from '../lib/miniBoard';
 import { RefCrew } from '../components/Officiating';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { fetchSummary } from '../api/espn';
@@ -43,6 +45,8 @@ export function Game() {
     (s) => (s.game.state === 'in' ? 30_000 : undefined),
   );
   const updated = useMemo(() => new Date(), [data]);
+  const miniGames = useMemo(() => (data ? [fromGame(data.game)] : undefined), [data]);
+  useCloseAlerts(miniGames);
 
   if (loading && !data) return <Loading />;
   if (error && !data) return <ErrorBox error={error} />;
@@ -65,6 +69,8 @@ export function Game() {
         {game.note && ` · ${game.note}`}
         {data.officials?.length ? <> · <Link to="/insights?tab=refs">Officials</Link>: {data.officials.join(', ')}</> : null}
       </p>
+      <h1 className="sr-only">{game.away.team.name} at {game.home.team.name}</h1>
+      <h2 className="sr-only">Score and game details</h2>
       <div className="scorebug">
         <BugTeam c={game.away} showScore={game.state !== 'pre'} />
         <div className={`bug-status${game.state === 'in' ? ' live' : ''}`}>
@@ -75,6 +81,18 @@ export function Game() {
         </div>
         <BugTeam c={game.home} showScore={game.state !== 'pre'} />
       </div>
+      {game.state !== 'post' && (
+        <p className="mini-row">
+          <CloseAlertToggle />{' '}
+          <MiniScoreboardButton
+            live={game.state === 'in'}
+            load={async () => {
+              const s = await fetchSummary(id, true);
+              return { title: `${s.game.away.team.abbr} @ ${s.game.home.team.abbr}`, games: [fromGame(s.game, s.pbp.feed)], updated: new Date() };
+            }}
+          />
+        </p>
+      )}
 
       {periods > 0 && (
         <div className="table-wrap narrow">

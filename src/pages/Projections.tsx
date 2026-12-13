@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { GroupedTabs, type TabGroup } from '../components/GroupedTabs';
 import { ModelReportCard, PowerPoll } from '../components/SeasonExtras';
 import { PickEm } from '../components/PickEm';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
@@ -53,6 +54,14 @@ export async function buildModel(season: number, sims = SIMS): Promise<Model> {
   return { teams: league.teams, standings, conferences, games: league.games, elo, odds, start };
 }
 
+type ProjectionTab = 'odds' | 'ratings' | 'whatif' | 'injury' | 'preseason' | 'report' | 'poll' | 'pickem';
+/** The page's views, in three sections so the tab bar fits. */
+const PROJECTION_GROUPS: TabGroup<ProjectionTab>[] = [
+  { label: 'Odds', tabs: [{ id: 'odds', label: 'Playoff odds' }, { id: 'whatif', label: 'What if' }, { id: 'injury', label: 'Injury what-if' }] },
+  { label: 'Model', tabs: [{ id: 'ratings', label: 'Power ratings' }, { id: 'preseason', label: 'Preseason vs now' }, { id: 'report', label: 'Model report card' }] },
+  { label: 'Play', tabs: [{ id: 'pickem', label: "Pick'em" }, { id: 'poll', label: 'Your power poll' }] },
+];
+
 export function Projections() {
   const { season } = useSeason();
   const [params, setParams] = useSearchParams();
@@ -65,16 +74,7 @@ export function Projections() {
     <section>
       <h1>{season.label} projections</h1>
       <h2 className="sr-only">Projections</h2>
-      <div className="tabs">
-        <button className={tab === 'odds' ? 'active' : ''} aria-pressed={tab === 'odds'} onClick={() => setParams({ tab: 'odds' }, { replace: true })}>Playoff odds</button>
-        <button className={tab === 'ratings' ? 'active' : ''} aria-pressed={tab === 'ratings'} onClick={() => setParams({ tab: 'ratings' }, { replace: true })}>Power ratings</button>
-        <button className={tab === 'whatif' ? 'active' : ''} aria-pressed={tab === 'whatif'} onClick={() => setParams({ tab: 'whatif' }, { replace: true })}>What if</button>
-        <button className={tab === 'injury' ? 'active' : ''} aria-pressed={tab === 'injury'} onClick={() => setParams({ tab: 'injury' }, { replace: true })}>Injury what-if</button>
-        <button className={tab === 'preseason' ? 'active' : ''} aria-pressed={tab === 'preseason'} onClick={() => setParams({ tab: 'preseason' }, { replace: true })}>Preseason vs now</button>
-        <button className={tab === 'report' ? 'active' : ''} aria-pressed={tab === 'report'} onClick={() => setParams({ tab: 'report' }, { replace: true })}>Model report card</button>
-        <button className={tab === 'poll' ? 'active' : ''} aria-pressed={tab === 'poll'} onClick={() => setParams({ tab: 'poll' }, { replace: true })}>Your power poll</button>
-        <button className={tab === 'pickem' ? 'active' : ''} aria-pressed={tab === 'pickem'} onClick={() => setParams({ tab: 'pickem' }, { replace: true })}>Pick'em</button>
-      </div>
+      <GroupedTabs groups={PROJECTION_GROUPS} active={tab} onChange={(t) => setParams({ tab: t }, { replace: true })} />
       {loading && <Loading label="Rating every team and simulating the season…" />}
       {error && <ErrorBox error={error} />}
       {data && tab === 'odds' && <Odds model={data} season={season.year} />}
