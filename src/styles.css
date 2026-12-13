@@ -977,3 +977,4 @@ th.sorted button.link { color: var(--accent); }
   .move-team, .move-kind { grid-column: 2; }
   .move-text { grid-column: 1 / -1; }
 }
+.mini-row { margin: 0.5rem 0; }

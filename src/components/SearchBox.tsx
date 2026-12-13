@@ -60,6 +60,7 @@ const PAGES = [
   { label: 'Starting lineups', to: '/rankings?tab=starters', words: 'starting lineups starters five changes rotation' },
   { label: 'Career reveal (puzzle)', to: '/games?tab=reveal', words: 'career reveal puzzle guess player season by season' },
   { label: 'Guess the team (puzzle)', to: '/games?tab=team', words: 'guess the team puzzle team season quiz' },
+  { label: 'Mini scoreboard (picture-in-picture)', to: '/scores', words: 'mini scoreboard picture in picture pip floating overlay always on top window popout' },
   { label: 'Trades & signings', to: '/transactions', words: 'trades trade signings signed waived transactions moves free agents extension deals' },
   { label: 'All-Star race', to: '/awards?award=allstar', words: 'all-star all star game starters reserves vote ballot' },
   { label: 'Perfect Season (82-0 draft game)', to: '/games?tab=perfect', words: '82-0 82 0 perfect season roll team era draft starting five simulate undefeated game' },

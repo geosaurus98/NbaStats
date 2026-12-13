@@ -1,4 +1,7 @@
 import { useSearchParams } from 'react-router-dom';
+import { formatShortDate } from '../lib/dates';
+import { MiniScoreboardButton } from '../components/MiniScoreboard';
+import { fromGame } from '../lib/miniBoard';
 import { fetchScoreboard } from '../api/espn';
 import { GameCard } from '../components/GameCard';
 import { MyTeamCard } from '../components/MyTeamCard';
@@ -50,6 +53,22 @@ export function Scores() {
         {' · '}
         <button className="link" onClick={() => setDate(season.regularEnd)}>Final regular-season day</button>
       </p>
+      {data && data.some((g) => g.state !== 'post') && (
+        <p className="mini-row">
+          <MiniScoreboardButton
+            label="Mini scoreboard (all games)"
+            games={Math.min(6, data.length)}
+            live={data.some((g) => g.state === 'in')}
+            load={async () => {
+              const games = await fetchScoreboard(date, true);
+              // Live games first, then the favourite team's, then by tip-off.
+              const order = (g: Game) => (g.state === 'in' ? 0 : g.state === 'pre' ? 1 : 2) - (isFav(g) ? 0.5 : 0);
+              const sorted = [...games].sort((a, b) => order(a) - order(b) || a.date.localeCompare(b.date));
+              return { title: `Games · ${formatShortDate(`${date}T12:00Z`)}`, games: sorted.map((g) => fromGame(g)), updated: new Date() };
+            }}
+          />
+        </p>
+      )}
 
       <MyTeamCard season={season.year} />
 

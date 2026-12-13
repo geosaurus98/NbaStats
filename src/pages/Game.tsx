@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { MiniScoreboardButton } from '../components/MiniScoreboard';
+import { fromGame } from '../lib/miniBoard';
 import { RefCrew } from '../components/Officiating';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { fetchSummary } from '../api/espn';
@@ -75,6 +77,17 @@ export function Game() {
         </div>
         <BugTeam c={game.home} showScore={game.state !== 'pre'} />
       </div>
+      {game.state !== 'post' && (
+        <p className="mini-row">
+          <MiniScoreboardButton
+            live={game.state === 'in'}
+            load={async () => {
+              const s = await fetchSummary(id, true);
+              return { title: `${s.game.away.team.abbr} @ ${s.game.home.team.abbr}`, games: [fromGame(s.game, s.pbp.feed)], updated: new Date() };
+            }}
+          />
+        </p>
+      )}
 
       {periods > 0 && (
         <div className="table-wrap narrow">
