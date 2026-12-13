@@ -10,7 +10,7 @@ import { nameKey } from '../lib/boxTotals';
 import { formatShortDate } from '../lib/dates';
 import { FRANCHISES } from '../lib/franchises';
 import { DEFAULT_SEASON } from '../lib/seasons';
-import { gradeTrade, pairTrades, tradeParts, type GradedSide } from '../lib/tradeGrades';
+import { gradeTrade, pairTrades, PICK_SEASON, pickValue, tradeParts, type GradedSide } from '../lib/tradeGrades';
 import { loadTransactions } from '../lib/transactionsStore';
 import { useStaff } from './Staff';
 import { Empty, Loading } from './Status';
@@ -73,11 +73,17 @@ export function TradeGrades() {
                   · {a.since.games ? `${a.since.games} g, ${(a.since.pts / a.since.games).toFixed(1)} pts, Game Score ${a.since.gmsc.toFixed(0)}` : 'no games for them yet'}
                   {a.since.salary ? ` · ${money(a.since.salary)}` : ''}
                 </span>
+              ) : a.kind === 'pick' && pickValue(a.name) > 0 ? (
+                <span className="muted small"> · worth about {pickValue(a.name).toFixed(0)}</span>
               ) : null}
             </li>
           ))}
         </ul>
-        <div className="small">Since the trade: <b>{s.value.toFixed(0)}</b> Game Score{s.salaryIn ? ` · ${money(s.salaryIn)} this season` : ''}</div>
+        <div className="small">
+          Value: <b>{s.value.toFixed(0)}</b>
+          {s.picks > 0 ? ` (${(s.value - s.picks).toFixed(0)} Game Score so far + ${s.picks.toFixed(0)} in picks)` : ' Game Score so far'}
+          {s.salaryIn ? ` · ${money(s.salaryIn)} this season` : ''}
+        </div>
       </div>
     );
   };
@@ -85,8 +91,9 @@ export function TradeGrades() {
   return (
     <>
       <p className="muted">
-        Every two-team trade this season, and what each side has got from it so far: the Game Score (a one-number box-score rating) of the players it received, in their games for it since the trade. Picks and cash
-        can’t be valued yet, so early verdicts favour the side that got players. Three-team trades are listed under All moves but not graded.
+        Every two-team trade this season, and what each side has got from it so far: the Game Score (a one-number box-score rating) of the players it received, in their games for it since the trade. A draft pick counts as
+        one season of what a typical pick in its round produces (about {Math.round(PICK_SEASON.first)} Game Score for a first-rounder, {PICK_SEASON.second} for a second), halved because it’s in the future;
+        a swap counts a quarter, and cash and “draft considerations” nothing. Three-team trades are listed under All moves but not graded.
       </p>
       <div className="tg-trades">
         {graded.trades.map(({ t, sides }, i) => {
@@ -103,7 +110,7 @@ export function TradeGrades() {
         })}
       </div>
       <h2>Front offices</h2>
-      <p className="muted">Each team’s net from its trades this season: Game Score from the players it got minus Game Score from the players it gave up, for their new teams.</p>
+      <p className="muted">Each team’s net from its trades this season: the value it got (players’ Game Score since, plus picks) minus the value it gave up.</p>
       <div className="table-wrap">
         <table>
           <thead>

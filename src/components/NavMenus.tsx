@@ -16,6 +16,7 @@ export const MENUS: { label: string; links: MenuLink[] }[] = [
     links: [
       { to: '/standings', label: 'Standings', what: 'Conference tables, the race and the NBA Cup' },
       { to: '/recap', label: 'This week', what: 'The week in the NBA: best games, movers and upsets' },
+      { to: '/halfway', label: 'Halfway report', what: 'Every team against its preseason projection' },
       { to: '/christmas', label: 'Christmas Day', what: 'The Christmas games, picks and past Christmases' },
       { to: '/review', label: 'Season review', what: 'A whole season on one page: champion, awards, upsets' },
       { to: '/playoffs', label: 'Playoffs', what: 'Bracket, series odds and your bracket challenge' },

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { fetchTeamSchedule } from '../api/espn';
+import { fetchSummary, fetchTeamSchedule } from '../api/espn';
+import { fromGame } from '../lib/miniBoard';
+import { CloseAlertToggle, MiniScoreboardButton } from './MiniScoreboard';
 import type { Game } from '../api/types';
 import { useFavourite } from '../FavouriteContext';
 import { useAsync } from '../hooks/useAsync';
@@ -56,7 +58,9 @@ export function MyTeamCard({ season }: { season: number }) {
   else if (g === next) headline = `Next game ${countdown(new Date(g.date).getTime() - now)} · ${formatDay(toISODate(new Date(g.date)))} ${formatTime(g.date)}`;
   else headline = `Last game: ${won(g, favouriteId) ? 'W' : 'L'} ${us.score}-${them.score} · ${formatDay(toISODate(new Date(g.date)))}`;
 
-  return (
+  // A mini scoreboard for today's game: live now, or tipping off within 12 hours.
+  const soon = g === live || (g === next && new Date(g.date).getTime() - now < 12 * 36e5);
+  const card = (
     <Link to={`/game/${g.id}`} className="my-team card">
       <TeamLogo team={team} size={40} />
       <div>
@@ -67,5 +71,22 @@ export function MyTeamCard({ season }: { season: number }) {
         <div className={g === live ? 'live small' : 'small'}>{headline}</div>
       </div>
     </Link>
+  );
+  if (!soon) return card;
+  return (
+    <>
+      {card}
+      <p className="mini-row">
+        <MiniScoreboardButton
+          label={`Mini scoreboard: ${team.shortName ?? team.name}`}
+          live={g === live}
+          load={async () => {
+            const s = await fetchSummary(g.id, true);
+            return { title: `${s.game.away.team.abbr} @ ${s.game.home.team.abbr}`, games: [fromGame(s.game, s.pbp.feed)], updated: new Date() };
+          }}
+        />{' '}
+        <CloseAlertToggle />
+      </p>
+    </>
   );
 }

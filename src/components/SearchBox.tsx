@@ -60,6 +60,8 @@ const PAGES = [
   { label: 'Starting lineups', to: '/rankings?tab=starters', words: 'starting lineups starters five changes rotation' },
   { label: 'Career reveal (puzzle)', to: '/games?tab=reveal', words: 'career reveal puzzle guess player season by season' },
   { label: 'Guess the team (puzzle)', to: '/games?tab=team', words: 'guess the team puzzle team season quiz' },
+  { label: 'Halfway report', to: '/halfway', words: 'halfway midseason mid-season report pace preseason projection surprise' },
+  { label: 'Rookie watch', to: '/awards?award=rookies', words: 'rookies rookie watch first year class comparison' },
   { label: 'Christmas Day games', to: '/christmas', words: 'christmas xmas december 25 holiday games' },
   { label: 'Trade grades', to: '/transactions?view=grades', words: 'trade grades winners losers who won the trade front office executives' },
   { label: 'Close-game alerts', to: '/scores', words: 'alerts notification close game clutch late notify' },
