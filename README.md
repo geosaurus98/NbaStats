@@ -90,11 +90,15 @@ npm install
 npm run dev      # http://localhost:5173
 npm test         # unit tests for the API normalisers
 npm run build    # production build in dist/
+npm run check:pages   # after a build: every page, desktop and phone, checked for
+                      # accessibility, sideways scrolling and script errors
 ```
+
+`check:pages` needs Chromium for Playwright the first time: `npx playwright install chromium`. Screenshots of any failing page are saved in `test-results/pages/`. Add a new page to the list at the top of `scripts/pagecheck/check.mjs`.
 
 ## Deployment
 
-`.github/workflows/deploy.yml` runs the tests and build on every push and PR. On `main` it publishes `dist/` to GitHub Pages. To turn it on, open **Settings → Pages** and set the source to **GitHub Actions**.
+`.github/workflows/deploy.yml` runs the tests and build on every push and PR, and the page checks on every PR (failing pages are attached to the run as screenshots). On `main` it publishes `dist/` to GitHub Pages. To turn it on, open **Settings → Pages** and set the source to **GitHub Actions**.
 
 ## New seasons
 
