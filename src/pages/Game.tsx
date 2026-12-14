@@ -249,7 +249,7 @@ function BoxScore({ box }: { box: TeamBox }) {
                 <td className="left nowrap">
                   {p.id ? <Link to={`/player/${p.id}`}>{p.name}</Link> : p.name}{' '}
                   {p.position && <span className="muted small">{p.position}</span>}
-                  {pf >= 0 && fouledOut(Number(p.stats[pf]) || 0) && <span className="loss small"> · fouled out</span>}
+                  {pf >= 0 && fouledOut(Number(p.stats[pf]) || 0) && <span className="loss small">, fouled out</span>}
                 </td>
                 {p.stats.map((s, j) => (
                   <td key={j} className={box.labels[j] === 'PTS' ? 'sorted' : undefined}>{s}</td>

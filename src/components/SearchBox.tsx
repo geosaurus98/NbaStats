@@ -165,7 +165,7 @@ function search(index: Index | undefined, query: string): Result[] {
     out.push({
       kind: 'Player',
       label: p.name,
-      detail: `${p.from - 1}–${p.to}${p.espnId ? '' : ' · career'}`,
+      detail: `${p.from - 1}–${p.to}${p.espnId ? '' : ', career'}`,
       to: p.espnId ? `/player/${p.espnId}` : `/history?tab=careers&p=${encodeURIComponent(p.name)}`,
       score: s + bonus,
     });

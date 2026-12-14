@@ -29,7 +29,7 @@ export function PlayerShotTypes({ playerId, season, type }: { playerId: string; 
     <div className="card">
       <h3>Shot types</h3>
       <p className="small">
-        {total} shots · <b>{pct(made, total)}</b> · {made ? <><b>{Math.round(((made - assisted) / made) * 100)}%</b> of made shots unassisted (self-created)</> : null}
+        {total} shots, <b>{pct(made, total)}</b>, {made ? <><b>{Math.round(((made - assisted) / made) * 100)}%</b> of made shots unassisted (self-created)</> : null}
       </p>
       <div className="shot-types">
         {rows.map((t) => {
@@ -115,7 +115,7 @@ export function ShotTypeLeaders({ season, type }: { season: number; type: Season
       </div>
       <div className="two-col">
         <div className="table-wrap">
-          <h3 className="table-title">{typeLabel(shot)} · league {lg ? pct(lg[1], lg[0]) : '–'}</h3>
+          <h3 className="table-title">{typeLabel(shot)}, league {lg ? pct(lg[1], lg[0]) : '–'}</h3>
           <div className="actions" style={{ padding: '0 .9rem' }}>
             <button className={sort === 'att' ? 'chip active' : 'chip'} aria-pressed={sort === 'att'} onClick={() => setSort('att')}>Most attempts</button>
             <button className={sort === 'pct' ? 'chip active' : 'chip'} aria-pressed={sort === 'pct'} onClick={() => setSort('pct')}>Best % ({minAtt}+)</button>
@@ -248,7 +248,7 @@ export function PointsBySource({ season, teamId }: { season: number; teamId?: st
               <b className="source-total">{r.total.toFixed(1)}</b>
               {hover === r.teamId && !teamId && (
                 <span className="source-tip muted small">
-                  {SOURCES.map((s) => `${s.label} ${r[s.id].toFixed(1)}`).join(' · ')}{r.fastBreak != null ? ` · fast break ${r.fastBreak.toFixed(1)}` : ''}
+                  {SOURCES.map((s) => `${s.label} ${r[s.id].toFixed(1)}`).join(', ')}{r.fastBreak != null ? `, fast break ${r.fastBreak.toFixed(1)}` : ''}
                 </span>
               )}
             </div>

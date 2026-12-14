@@ -34,7 +34,7 @@ export function TeamMilestones({ teamId, season }: { teamId: string; season: num
           {list.map((m) => (
             <li key={`${m.espnId}-${m.stat}-${m.target}`}>
               <Link to={`/player/${m.espnId}`}>{names[m.espnId] ?? m.espnId}</Link>: {m.remaining.toLocaleString()} {m.label} from {m.what}{' '}
-              <span className="muted small">· about {m.gamesAway} game{m.gamesAway === 1 ? '' : 's'}{followed.includes(m.espnId) ? ' · following' : ''}</span>
+              <span className="muted small">, about {m.gamesAway} game{m.gamesAway === 1 ? '' : 's'}{followed.includes(m.espnId) ? ', following' : ''}</span>
             </li>
           ))}
         </ul>

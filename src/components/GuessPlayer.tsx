@@ -139,7 +139,7 @@ export function GuessPlayer({ graph, era }: { graph: Graph; era: Era }) {
                   <tr key={g} className={g === target ? 'right' : ''}>
                     <td className="left"><b>{players[g][0]}</b></td>
                     <td>{g === target ? '✓' : `${common.length}${common.length ? ` (${common.join(', ')})` : ''}`}</td>
-                    <td>{g === target ? '✓' : d === debut ? '= same year' : d > debut ? `${d - 1} · answer earlier ↓` : `${d - 1} · answer later ↑`}</td>
+                    <td>{g === target ? '✓' : d === debut ? '= same year' : d > debut ? `${d - 1}, answer earlier ↓` : `${d - 1}, answer later ↑`}</td>
                   </tr>
                 );
               })}

@@ -104,12 +104,12 @@ export function SeasonShotMap({
             <div className="tt-row">
               <b>{Math.round(tip.pct * 100)}%</b>
               <span>
-                {tip.made}/{tip.att} · {tip.diff >= 0 ? '+' : ''}
+                {tip.made}/{tip.att}, {tip.diff >= 0 ? '+' : ''}
                 {Math.round(tip.diff * 100)} vs league
               </span>
             </div>
             <div className="tt-title">
-              {Math.round(Math.hypot(tip.x - 25, tip.y - 5.25))} ft · {tip.value === 3 ? '3-pointers' : '2-pointers'}
+              {Math.round(Math.hypot(tip.x - 25, tip.y - 5.25))} ft, {tip.value === 3 ? '3-pointers' : '2-pointers'}
             </div>
           </div>
         )}

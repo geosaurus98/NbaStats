@@ -78,7 +78,7 @@ function coachOf(staff: StaffData | undefined, teamId: string, season: number): 
 }
 
 const why = (parts: { label: string; value: number }[]) =>
-  parts.filter((p) => Math.abs(p.value) >= 0.5).sort((a, b) => b.value - a.value).map((p) => `${p.label} ${p.value > 0 ? '+' : ''}${p.value.toFixed(1)}`).join(' · ');
+  parts.filter((p) => Math.abs(p.value) >= 0.5).sort((a, b) => b.value - a.value).map((p) => `${p.label} ${p.value > 0 ? '+' : ''}${p.value.toFixed(1)}`).join(', ');
 
 function ScoreCell({ score, best, parts }: { score: number; best: number; parts: { label: string; value: number }[] }) {
   return (

@@ -3,6 +3,7 @@ import { fetchTeams, fetchTeamSchedule } from '../api/espn';
 import type { Game, TeamRef } from '../api/types';
 import { Empty, ErrorBox, Loading } from '../components/Status';
 import { TeamLogo } from '../components/TeamLogo';
+import { teamColor } from '../lib/franchises';
 import { useAsync } from '../hooks/useAsync';
 import { formatShortDate, formatTime } from '../lib/dates';
 import { involves, isFinal, sides, teamRecords, won } from '../lib/league';
@@ -90,18 +91,25 @@ function Comparison({ a, b, meetings, seasonA, seasonB }: { a: TeamRef; b: TeamR
 
   return (
     <>
-      <div className="scorebug">
-        <Link to={`/team/${a.id}`} className="bug-team">
-          <TeamLogo team={a} size={56} />
-          <div className="bug-name">{a.shortName}</div>
+      <div className="board">
+        <Link to={`/team/${a.id}`} className={`bug-team${played.length && winsA * 2 < played.length ? ' lost' : ''}`} style={{ '--team': teamColor(a) } as React.CSSProperties}>
+          <TeamLogo team={a} size={48} />
+          <div>
+            <div className="bug-name">{a.shortName}</div>
+            <div className="bug-rec">{recA.wins}-{recA.losses}</div>
+          </div>
           <div className="bug-score">{winsA}</div>
         </Link>
-        <div className="bug-status">
-          {played.length ? `Wins in ${played.length} meeting${played.length === 1 ? '' : 's'}` : 'No meetings yet'}
+        <div className="bug-status final">
+          <span className="bug-clock">{played.length ? 'Head-to-head' : 'No meetings yet'}</span>
+          {played.length ? <span className="updated">Wins in {played.length} meeting{played.length === 1 ? '' : 's'} this season</span> : null}
         </div>
-        <Link to={`/team/${b.id}`} className="bug-team">
-          <TeamLogo team={b} size={56} />
-          <div className="bug-name">{b.shortName}</div>
+        <Link to={`/team/${b.id}`} className={`bug-team home${played.length && winsA * 2 > played.length ? ' lost' : ''}`} style={{ '--team': teamColor(b) } as React.CSSProperties}>
+          <TeamLogo team={b} size={48} />
+          <div>
+            <div className="bug-name">{b.shortName}</div>
+            <div className="bug-rec">{recB.wins}-{recB.losses}</div>
+          </div>
           <div className="bug-score">{played.length - winsA}</div>
         </Link>
       </div>

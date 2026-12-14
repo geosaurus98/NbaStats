@@ -22,7 +22,7 @@ export function InjuryList({ teamId, compact = false }: { teamId: string; compac
         <li key={i.athleteId}>
           <Link to={`/player/${i.athleteId}`}>{i.name}</Link> <b className={statusClass(i.status)}>{i.status}</b>
           {!compact && i.comment && <div className="muted small">{i.comment}</div>}
-          {i.returnDate && <span className="muted small"> · expected back {formatShortDate(i.returnDate)}</span>}
+          {i.returnDate && <span className="muted small">, expected back {formatShortDate(i.returnDate)}</span>}
         </li>
       ))}
     </ul>
@@ -83,7 +83,7 @@ export function GamePreview({ game, season }: { game: Game; season: number }) {
         <TeamLogo team={fav} size={32} />
         <div>
           <div>
-            The model picks <b>{fav.name}</b> by <b>{Math.abs(p.margin).toFixed(1)}</b> · <b>{Math.round(favWin * 100)}%</b> to win
+            The model picks <b>{fav.name}</b> by <b>{Math.abs(p.margin).toFixed(1)}</b>, <b>{Math.round(favWin * 100)}%</b> to win
           </div>
           <div className="preview-bar" aria-label={`${game.away.team.abbr} ${Math.round((1 - p.homeWin) * 100)}%, ${game.home.team.abbr} ${Math.round(p.homeWin * 100)}%`}>
             <span style={{ width: `${(1 - p.homeWin) * 100}%`, background: 'var(--series-2)' }}>{game.away.team.abbr}</span>
@@ -108,12 +108,12 @@ export function GamePreview({ game, season }: { game: Game; season: number }) {
         {meetings.length
           ? meetings.map((g, i) => (
               <span key={g.id}>
-                {i > 0 && ' · '}
+                {i > 0 && ', '}
                 <Link to={`/game/${g.id}`}>{formatShortDate(g.date)}: {g.away.team.abbr} {g.away.score} @ {g.home.team.abbr} {g.home.score}</Link>
               </span>
             ))
           : 'first meeting'}
-        {' · '}
+        {', '}
         <Link to={`/h2h?a=${game.away.team.id}&b=${game.home.team.id}`}>Full head-to-head</Link>
       </p>
     </div>

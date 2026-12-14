@@ -95,7 +95,7 @@ export function TonightProjections({ games, season }: { games: Game[]; season: n
       <ol className="recap-list small">
         {[...all].sort((a, b) => b[key] - a[key]).slice(0, 5).map((x) => (
           <li key={x.playerId}>
-            <Link to={`/player/${x.playerId}`}>{names[x.playerId] ?? x.playerId}</Link> <span className="muted">{abbr(x)}</span> · <Link to={`/game/${x.game.id}`}>{pct(x[key])}</Link>
+            <Link to={`/player/${x.playerId}`}>{names[x.playerId] ?? x.playerId}</Link> <span className="muted">{abbr(x)}</span>, <Link to={`/game/${x.game.id}`}>{pct(x[key])}</Link>
           </li>
         ))}
       </ol>

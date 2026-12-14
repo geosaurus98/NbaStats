@@ -57,7 +57,7 @@ export function Alerts() {
         const us = home ? h : a;
         const them = home ? a : h;
         const top = gl.filter((l) => !!l[L.home] === home).sort((x, y) => y[L.pts] - x[L.pts])[0];
-        out.push({ day: usDay(date), kind: us > them ? 'Win' : 'Loss', text: `${home ? 'vs' : '@'} ${abbr.get(home ? awayId : homeId)} ${us}-${them}${top ? ` · ${names[lines.ids[top[L.p]]] ?? ''} ${top[L.pts]} pts` : ''}`, to: `/game/${gameId}` });
+        out.push({ day: usDay(date), kind: us > them ? 'Win' : 'Loss', text: `${home ? 'vs' : '@'} ${abbr.get(home ? awayId : homeId)} ${us}-${them}${top ? `, ${names[lines.ids[top[L.p]]] ?? ''} ${top[L.pts]} pts` : ''}`, to: `/game/${gameId}` });
       }
     }
     // Followed players' games.
@@ -73,7 +73,7 @@ export function Alerts() {
         const reb = l[L.oreb] + l[L.dreb];
         const tens = [l[L.pts], reb, l[L.ast], l[L.stl], l[L.blk]].filter((v) => v >= 10).length;
         const tags = [l[L.pts] > prev && prev > 0 ? 'season high' : '', tens >= 3 ? 'triple-double' : tens === 2 ? 'double-double' : '', l[L.pts] >= 30 ? '30+ points' : ''].filter(Boolean);
-        out.push({ day: usDay(date), kind: names[id] ?? id, text: `${l[L.pts]} pts, ${reb} reb, ${l[L.ast]} ast in ${l[L.min]} min (Game Score ${gameScore(l).toFixed(1)})${tags.length ? ` · ${tags.join(', ')}` : ''}`, to: `/game/${gameId}` });
+        out.push({ day: usDay(date), kind: names[id] ?? id, text: `${l[L.pts]} pts, ${reb} reb, ${l[L.ast]} ast in ${l[L.min]} min (Game Score ${gameScore(l).toFixed(1)})${tags.length ? `, ${tags.join(', ')}` : ''}`, to: `/game/${gameId}` });
       }
     }
     // Streaks still going.

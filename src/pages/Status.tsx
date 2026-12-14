@@ -136,7 +136,7 @@ export function Status() {
               {runs.data.map((r) => (
                 <tr key={r.id}>
                   <td className="left">{new Date(r.created_at).toLocaleString()}</td>
-                  <td className="left muted">{r.event === 'schedule' ? 'daily' : r.event === 'workflow_dispatch' ? 'manual' : 'code change'} · {r.head_branch}</td>
+                  <td className="left muted">{r.event === 'schedule' ? 'daily' : r.event === 'workflow_dispatch' ? 'manual' : 'code change'}, {r.head_branch}</td>
                   <td className={r.conclusion === 'success' ? 'win' : r.conclusion ? 'loss' : 'muted'}>{r.conclusion ?? r.status}</td>
                   <td><a href={r.html_url}>log</a></td>
                 </tr>

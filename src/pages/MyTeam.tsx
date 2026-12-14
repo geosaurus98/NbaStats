@@ -101,7 +101,7 @@ function Hub({ teamId }: { teamId: string }) {
         {odds && <div className="tile"><div className="tile-value">{oddsPct(odds.champion)}</div><div className="tile-label">Title odds</div></div>}
         {lottery && <div className="tile"><div className="tile-value">{(lottery[0] * 100).toFixed(1)}%</div><div className="tile-label">No. 1 pick odds today</div></div>}
       </div>
-      <p className="small">Last 10: <FormStrip games={league.games} teamId={teamId} />{row?.streak ? <span className="muted"> · streak {row.streak}</span> : null}</p>
+      <p className="small">Last 10: <FormStrip games={league.games} teamId={teamId} />{row?.streak ? <span className="muted">, streak {row.streak}</span> : null}</p>
 
       <div className="two-col home-row">
         <div className="card">
@@ -126,8 +126,8 @@ function Hub({ teamId }: { teamId: string }) {
           </table>
           {ahead && (
             <p className="muted small">
-              {ahead.left} games left · {ahead.home} home, {ahead.road} road · opponents' win % {ahead.oppPct.toFixed(3).replace(/^0/, '')} · {ahead.backToBacks} back-to-backs ·{' '}
-              <Link to="/rankings?tab=schedule">compare</Link>
+              {ahead.left} games left, {ahead.home} home, {ahead.road} road, opponents' win % {ahead.oppPct.toFixed(3).replace(/^0/, '')}, {ahead.backToBacks} back-to-backs.{' '}
+              <Link to="/rankings?tab=schedule">Compare with other teams</Link>
             </p>
           )}
         </div>

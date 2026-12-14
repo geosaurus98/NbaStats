@@ -212,7 +212,7 @@ export function EloHistory({ teamId, season }: { teamId: string; season: number 
             const opp = g ? (g.home.team.id === teamId ? g.away.team.abbr : g.home.team.abbr) : '';
             return (
               <span key={s.t}>
-                {i > 0 && ' · '}
+                {i > 0 && ', '}
                 <span className={s.delta > 0 ? 'win' : 'loss'}>{s.delta > 0 ? '+' : ''}{s.delta.toFixed(0)}</span> vs {opp} ({formatShortDate(new Date(s.t).toISOString())})
               </span>
             );

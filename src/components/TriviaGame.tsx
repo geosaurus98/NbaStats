@@ -56,7 +56,7 @@ export function TriviaGame({ graph, era }: { graph: Graph; era: Era }) {
         const answered = chosen != null;
         return (
           <div key={q.text} className="card trivia-q">
-            <div className="muted small">Question {i + 1} · {q.kind}</div>
+            <div className="muted small">Question {i + 1}, {q.kind}</div>
             <h3>{q.text}</h3>
             <div className="trivia-options">
               {q.options.map((o, k) => {

@@ -43,7 +43,7 @@ export function RecapCard({ summary }: { summary: GameSummary }) {
   const chart = { x: 24, y: 262, w: W - 48, h: 70 };
   const last = model.wp.length ? Math.max(...model.wp.map((f) => f.t)) : 1;
   const path = model.wp.map((f, i) => `${i ? 'L' : 'M'}${(chart.x + (f.t / last) * chart.w).toFixed(1)},${(chart.y + (1 - f.homeWin!) * chart.h).toFixed(1)}`).join(' ');
-  const statLine = (s: (typeof model.stars)[number]) => [`${s.pts} pts`, `${s.reb} reb`, `${s.ast} ast`, s.stl >= 3 ? `${s.stl} stl` : '', s.blk >= 3 ? `${s.blk} blk` : '', s.tpm >= 4 ? `${s.tpm} threes` : ''].filter(Boolean).join(' · ');
+  const statLine = (s: (typeof model.stars)[number]) => [`${s.pts} pts`, `${s.reb} reb`, `${s.ast} ast`, s.stl >= 3 ? `${s.stl} stl` : '', s.blk >= 3 ? `${s.blk} blk` : '', s.tpm >= 4 ? `${s.tpm} threes` : ''].filter(Boolean).join(', ');
   const filename = `${game.away.team.abbr}-at-${game.home.team.abbr}-${game.date?.slice(0, 10) ?? ''}.png`;
   const text = `🏀 ${game.away.team.abbr} ${game.away.score}, ${game.home.team.abbr} ${game.home.score}. ${model.stars[0].name}: ${statLine(model.stars[0])}`;
   const share = async () => {
@@ -67,7 +67,7 @@ export function RecapCard({ summary }: { summary: GameSummary }) {
       </div>
       <svg ref={svg} xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`Recap: ${text}`} style={{ maxWidth: W }}>
         <rect width={W} height={H} rx="16" fill={c.bg} stroke={c.line} />
-        <text x={W / 2} y={24} textAnchor="middle" fontFamily={font} fontSize="12" fill={c.muted}>{[game.statusDetail, day, game.note].filter(Boolean).join(' · ')}</text>
+        <text x={W / 2} y={24} textAnchor="middle" fontFamily={font} fontSize="12" fill={c.muted}>{[game.statusDetail, day, game.note].filter(Boolean).join(', ')}</text>
         {side(game.away, 24, 'start', c.away, !homeWon)}
         {side(game.home, W - 24, 'end', c.home, homeWon)}
         {periods > 0 && (
@@ -93,7 +93,7 @@ export function RecapCard({ summary }: { summary: GameSummary }) {
           </g>
         ))}
         <text x={24} y={chart.y - 10} fontFamily={font} fontSize="12" fontWeight="700" fill={c.muted}>
-          {model.wp.length ? 'WIN PROBABILITY' : 'SCORE'} <tspan fontWeight="400">· biggest leads {game.away.team.abbr} {model.awayLead}, {game.home.team.abbr} {model.homeLead}</tspan>
+          {model.wp.length ? 'Win probability' : 'Score'} <tspan fontWeight="400">, biggest leads {game.away.team.abbr} {model.awayLead}, {game.home.team.abbr} {model.homeLead}</tspan>
         </text>
         {model.wp.length > 1 && (
           <g>

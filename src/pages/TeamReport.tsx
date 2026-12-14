@@ -115,14 +115,14 @@ export function TeamReport() {
             <>
               <h3>By quarter</h3>
               <p className="small">
-                {['Q1', 'Q2', 'Q3', 'Q4'].map((l, i) => `${l} ${signed((q.pf[i] - q.pa[i]) / Math.max(1, q.games))}`).join(' · ')}
-                <br />Leading at half-time {q.leadHalf[0]}-{q.leadHalf[1]} · trailing {q.trailHalf[0]}-{q.trailHalf[1]}
+                {['Q1', 'Q2', 'Q3', 'Q4'].map((l, i) => `${l} ${signed((q.pf[i] - q.pa[i]) / Math.max(1, q.games))}`).join(', ')}
+                <br />Leading at half-time {q.leadHalf[0]}-{q.leadHalf[1]}, trailing {q.trailHalf[0]}-{q.trailHalf[1]}
               </p>
             </>
           )}
           {match && <p className="small"><b>Plays like:</b> {match.season - 1}-{String(match.season).slice(2)} {match.name} ({match.similarity}% match)</p>}
           {payroll && season.year === capYear && (
-            <p className="small"><b>Payroll:</b> {money(total)} · {ZONE_LABELS[capZone(total, capLevels(capYear))]}</p>
+            <p className="small"><b>Payroll:</b> {money(total)}, {ZONE_LABELS[capZone(total, capLevels(capYear))]}</p>
           )}
         </div>
         <div>

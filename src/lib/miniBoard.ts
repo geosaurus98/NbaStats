@@ -148,10 +148,10 @@ function detailHtml(g: MiniGame): string {
     `<tr><td class="name">${swatch(t)} ${esc(t.abbr)}${t.bonus ? '<span class="tag" title="In the bonus">BONUS</span>' : ''}</td>${Array.from({ length: periods }, (_, i) => `<td>${t.linescores?.[i] ?? ''}</td>`).join('')}<td class="t${lead ? '' : ' trail'}">${t.score ?? ''}</td></tr>`;
   const head = `<tr><th></th>${Array.from({ length: periods }, (_, i) => `<th>${periodLabel(i)}</th>`).join('')}<th>T</th></tr>`;
   const leaders = [g.away, g.home].filter((t) => t.leader).map((t) => `<div><b>${esc(t.abbr)}</b> ${esc(t.leader!)}</div>`).join('');
-  const fouls = g.away.fouls != null ? `<div>Team fouls this period: ${esc(g.away.abbr)} ${g.away.fouls} · ${esc(g.home.abbr)} ${g.home.fouls}</div>` : '';
+  const fouls = g.away.fouls != null ? `<div>Team fouls this period: ${esc(g.away.abbr)} ${g.away.fouls}, ${esc(g.home.abbr)} ${g.home.fouls}</div>` : '';
   return `<div class="game detail">
   <table class="board" aria-label="Score by period">${head}${row(g.away, g.away.score == null || a >= h)}${row(g.home, g.home.score == null || h >= a)}</table>
-  <div class="status${g.live ? ' live' : ''}">${isClose(g) ? '<b class="close">Close game!</b> ' : ''}${esc(g.status)}${g.homeWin != null ? ` · ${esc(g.home.abbr)} ${Math.round(g.homeWin * 100)}% to win` : ''}</div>
+  <div class="status${g.live ? ' live' : ''}">${isClose(g) ? '<b class="close">Close game!</b> ' : ''}${esc(g.status)}${g.homeWin != null ? `, ${esc(g.home.abbr)} ${Math.round(g.homeWin * 100)}% to win` : ''}</div>
   ${g.homeWin != null ? `<div class="wp" aria-hidden="true"><span style="width:${Math.round((1 - g.homeWin) * 100)}%"></span></div>` : ''}
   ${g.run ? `<div class="runline">🔥 ${esc(g.run)}</div>` : ''}
   ${leaders || fouls ? `<div class="leaders">${leaders}${fouls}</div>` : ''}
@@ -171,7 +171,7 @@ export function miniHtml(d: MiniData): string {
       return `<div class="game">
   <div class="row ${cls(a, h)}">${swatch(g.away)}${esc(g.away.abbr)}</div><div class="score ${cls(a, h)}">${g.away.score ?? ''}</div>
   <div class="row ${cls(h, a)}">${swatch(g.home)}${esc(g.home.abbr)}</div><div class="score ${cls(h, a)}">${g.home.score ?? ''}</div>
-  <div class="status${g.live ? ' live' : ''}">${isClose(g) ? '<b class="close">Close game!</b> ' : ''}${esc(g.status)}${g.homeWin != null ? ` · ${esc(g.home.abbr)} ${Math.round(g.homeWin * 100)}% to win` : ''}</div>
+  <div class="status${g.live ? ' live' : ''}">${isClose(g) ? '<b class="close">Close game!</b> ' : ''}${esc(g.status)}${g.homeWin != null ? `, ${esc(g.home.abbr)} ${Math.round(g.homeWin * 100)}% to win` : ''}</div>
   ${g.homeWin != null ? `<div class="wp" aria-hidden="true"><span style="width:${Math.round((1 - g.homeWin) * 100)}%"></span></div>` : ''}
   ${g.lastPlay ? `<div class="play">${esc(g.lastPlay)}</div>` : ''}
 </div>`;
@@ -225,7 +225,7 @@ export function drawMini(ctx: CanvasRenderingContext2D, d: MiniData) {
     font(single ? 26 : Math.max(14, px * 0.55), 500);
     ctx.fillStyle = g.live ? '#ff6b5e' : '#9aa3ad';
     const sy = y + (single ? 40 : line * 0.75) + 2 * line - (single ? 8 : line * 0.2);
-    const status = `${isClose(g) ? 'Close game. ' : ''}${g.status}${g.homeWin != null ? ` · ${g.home.abbr} ${Math.round(g.homeWin * 100)}%` : ''}`;
+    const status = `${isClose(g) ? 'Close game. ' : ''}${g.status}${g.homeWin != null ? `, ${g.home.abbr} ${Math.round(g.homeWin * 100)}%` : ''}`;
     ctx.fillText(status, 20, sy);
     if (single && g.lastPlay) {
       font(22, 400);
@@ -274,7 +274,7 @@ function drawDetail(ctx: CanvasRenderingContext2D, g: MiniGame, font: (px: numbe
   });
   font(22, 600);
   ctx.fillStyle = g.live ? '#ff6b5e' : '#9aa3ad';
-  ctx.fillText(`${isClose(g) ? 'Close game. ' : ''}${g.status}${g.homeWin != null ? ` · ${g.home.abbr} ${Math.round(g.homeWin * 100)}% to win` : ''}`, 20, 196);
+  ctx.fillText(`${isClose(g) ? 'Close game. ' : ''}${g.status}${g.homeWin != null ? `, ${g.home.abbr} ${Math.round(g.homeWin * 100)}% to win` : ''}`, 20, 196);
   if (g.homeWin != null) {
     ctx.fillStyle = '#333a44';
     ctx.fillRect(20, 214, w - 40, 6);
@@ -301,7 +301,7 @@ function drawDetail(ctx: CanvasRenderingContext2D, g: MiniGame, font: (px: numbe
   }
   if (g.away.fouls != null) {
     ctx.fillStyle = '#9aa3ad';
-    ctx.fillText(`Team fouls: ${g.away.abbr} ${g.away.fouls} · ${g.home.abbr} ${g.home.fouls}`, 20, y);
+    ctx.fillText(`Team fouls: ${g.away.abbr} ${g.away.fouls}, ${g.home.abbr} ${g.home.fouls}`, 20, y);
     y += 28;
   }
   if (g.lastPlay && y < 390) {

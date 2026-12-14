@@ -138,7 +138,7 @@ export function PerfectSeason({ graph, era }: { graph: Graph; era: Era }) {
                   <b>{name(c.player)}</b>
                   <div className="small muted">
                     {seasonLabel(c.season)} {c.team}
-                    {distance(c.pos, s) >= 2 ? <span className="loss"> · out of position</span> : null}
+                    {distance(c.pos, s) >= 2 ? <span className="loss">, out of position</span> : null}
                   </div>
                   <div className="small">{c.ppg.toFixed(1)} / {c.rpg.toFixed(1)} / {c.apg.toFixed(1)}</div>
                 </>

@@ -60,7 +60,7 @@ export function TradeGrades() {
       <div className={`tg-side${lead >= CALL ? ' ahead' : ''}`}>
         <div className="tg-team">
           {t && <TeamLogo team={t} size={20} />} <b>{t?.abbr ?? s.teamId}</b> got
-          {lead >= CALL && <span className="win small"> · ahead so far</span>}
+          {lead >= CALL && <span className="win small">, ahead so far</span>}
         </div>
         <ul>
           {s.got.length === 0 && <li className="muted small">Not listed</li>}
@@ -69,12 +69,11 @@ export function TradeGrades() {
               {'since' in a && a.since?.id ? <Link to={`/player/${a.since.id}`}>{a.name}</Link> : a.name}
               {'since' in a && a.since ? (
                 <span className="muted small">
-                  {' '}
-                  · {a.since.games ? `${a.since.games} g, ${(a.since.pts / a.since.games).toFixed(1)} pts, Game Score ${a.since.gmsc.toFixed(0)}` : 'no games for them yet'}
-                  {a.since.salary ? ` · ${money(a.since.salary)}` : ''}
+                  , {a.since.games ? `${a.since.games} g, ${(a.since.pts / a.since.games).toFixed(1)} pts, Game Score ${a.since.gmsc.toFixed(0)}` : 'no games for them yet'}
+                  {a.since.salary ? `, ${money(a.since.salary)}` : ''}
                 </span>
               ) : a.kind === 'pick' && pickValue(a.name) > 0 ? (
-                <span className="muted small"> · worth about {pickValue(a.name).toFixed(0)}</span>
+                <span className="muted small">, worth about {pickValue(a.name).toFixed(0)}</span>
               ) : null}
             </li>
           ))}
@@ -82,7 +81,7 @@ export function TradeGrades() {
         <div className="small">
           Value: <b>{s.value.toFixed(0)}</b>
           {s.picks > 0 ? ` (${(s.value - s.picks).toFixed(0)} Game Score so far + ${s.picks.toFixed(0)} in picks)` : ' Game Score so far'}
-          {s.salaryIn ? ` · ${money(s.salaryIn)} this season` : ''}
+          {s.salaryIn ? `, ${money(s.salaryIn)} this season` : ''}
         </div>
       </div>
     );

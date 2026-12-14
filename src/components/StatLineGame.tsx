@@ -85,7 +85,7 @@ export function StatLineGame({ graph, era }: { graph: Graph; era: Era }) {
   const hints = [
     `The ${Math.floor((season - 1) / 10) * 10}s`,
     POSITIONS[data.pos?.[target.player] ?? ''] ?? 'Position not recorded',
-    `Age ${r[COL.age]} that season · ${stars}× All-Star in his career`,
+    `Age ${r[COL.age]} that season, ${stars}× All-Star in his career`,
     `Played for: ${teams.join(', ') || 'unknown'}`,
     `Initials: ${name.split(' ').map((w) => w[0]).join('.')}.`,
   ];

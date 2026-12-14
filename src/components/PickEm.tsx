@@ -51,7 +51,7 @@ export function PickEm({ model, season }: { model: Model; season: number }) {
           </div>
           <div className="tile">
             <div className={`tile-value ${lead > 0 ? 'win' : lead < 0 ? 'loss' : ''}`}>{lead > 0 ? `+${lead}` : lead < 0 ? `−${-lead}` : 'Level'}</div>
-            <div className="tile-label">{lead > 0 ? 'Ahead of the model' : lead < 0 ? 'Behind the model' : 'With the model'}{score.against[0] ? ` · ${score.against[1]} of ${score.against[0]} right when you went against it` : ''}</div>
+            <div className="tile-label">{lead > 0 ? 'Ahead of the model' : lead < 0 ? 'Behind the model' : 'With the model'}{score.against[0] ? `, ${score.against[1]} of ${score.against[0]} right when you went against it` : ''}</div>
           </div>
         </div>
       )}
@@ -63,7 +63,7 @@ export function PickEm({ model, season }: { model: Model; season: number }) {
             const mine = picks[g.id];
             return (
               <li key={g.id} className="card pick-row">
-                <span className="muted small pick-when">{formatShortDate(g.date)} · {formatTime(g.date)}</span>
+                <span className="muted small pick-when">{formatShortDate(g.date)}, {formatTime(g.date)}</span>
                 {[
                   [g.away, 1 - p],
                   [g.home, p],

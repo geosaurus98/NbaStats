@@ -86,9 +86,9 @@ export function GuessTeam({ graph, era }: { graph: Graph; era: Era }) {
   const pct = (v: number | null | undefined) => (v == null ? '–' : `${(v * 100).toFixed(1)}%`);
   const clues: [string, string][] = [
     ['Record', `${w}-${l}${playoffs ? ', made the playoffs' : ', missed the playoffs'}`],
-    ['Ratings', `SRS ${srs == null ? '–' : `${srs > 0 ? '+' : ''}${srs.toFixed(2)}`} · offence ${fmt(ortg)} · defence ${fmt(drtg)} per 100`],
-    ['Style', `pace ${fmt(pace)} · ${pct(d[DETAIL.par3] as number | null)} of shots from three${lg?.[4] != null ? ` (league ${pct(lg[4] as number)})` : ''} · average age ${fmt(d[DETAIL.age] as number | null)}`],
-    ['Top scorers', scorers.slice(0, 3).map((s) => `${(s[2] / 10).toFixed(1)} / ${(s[3] / 10).toFixed(1)} / ${(s[4] / 10).toFixed(1)}`).join(' · ') + ' (pts/reb/ast)'],
+    ['Ratings', `SRS ${srs == null ? '–' : `${srs > 0 ? '+' : ''}${srs.toFixed(2)}`}, offence ${fmt(ortg)}, defence ${fmt(drtg)} per 100`],
+    ['Style', `pace ${fmt(pace)}, ${pct(d[DETAIL.par3] as number | null)} of shots from three${lg?.[4] != null ? ` (league ${pct(lg[4] as number)})` : ''}, average age ${fmt(d[DETAIL.age] as number | null)}`],
+    ['Top scorers', scorers.slice(0, 3).map((s) => `${(s[2] / 10).toFixed(1)} / ${(s[3] / 10).toFixed(1)} / ${(s[4] / 10).toFixed(1)}`).join(', ') + ' (pts/reb/ast)'],
     ['Decade', `The ${Math.floor((year - 1) / 10) * 10}s`],
     ['Best player', graph.data.players[scorers[0]?.[0]]?.[0] ?? 'unknown'],
   ];

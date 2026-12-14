@@ -115,7 +115,7 @@ export function PlayerDevelopment({ playerId, season }: { playerId: string; seas
           { id: 'league', label: 'League average', values: list.map((p) => league.get(p.season)?.[metric] ?? null) },
           { id: 'player', label: 'This player', values: list.map((p) => p[metric]), color: 'var(--series-1)' },
         ]}
-        xLabel={(i) => `${label(list[i].season)} · ${list[i].g} games, ${list[i].mpg.toFixed(1)} min`}
+        xLabel={(i) => `${label(list[i].season)}, ${list[i].g} games, ${list[i].mpg.toFixed(1)} min`}
         xTick={(i) => `'${String(list[i].season).slice(2)}`}
         yFormat={(v) => m.fmt(v)}
         contextLabel="League average"

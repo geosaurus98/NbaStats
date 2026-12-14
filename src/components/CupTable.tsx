@@ -65,7 +65,7 @@ export function CupTable({ season, conferences }: { season: number; conferences:
           </div>
         ))}
       </div>
-      <p className="muted small">★ group leader · WC best second-placed team in the conference{done ? '' : ' (positions while group play is on)'}.</p>
+      <p className="muted small">★ group leader, WC best second-placed team in the conference{done ? '' : ' (positions while group play is on)'}.</p>
       {knockout.length > 0 && (
         <div className="cup-bracket">
           {rounds.filter((r) => r.games.length).map((r) => (

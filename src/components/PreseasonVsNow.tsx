@@ -50,7 +50,7 @@ export function PreseasonVsNow({ model, season }: { model: Model; season: number
                   <li key={r.team.id}>
                     <Link to={`/team/${r.team.id}`} className="team-cell"><TeamLogo team={r.team} size={18} />{r.team.abbr}</Link>{' '}
                     <b className={r.diff >= 0 ? 'win' : 'loss'}>{r.diff >= 0 ? '+' : ''}{r.diff.toFixed(1)} wins</b>{' '}
-                    <span className="muted small">{r.pre.avgWins.toFixed(1)} → {r.now.avgWins.toFixed(1)} projected · {r.w}-{r.l}</span>
+                    <span className="muted small">{r.pre.avgWins.toFixed(1)} → {r.now.avgWins.toFixed(1)} projected, {r.w}-{r.l}</span>
                   </li>
                 ))}
               </ul>

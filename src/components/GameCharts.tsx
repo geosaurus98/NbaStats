@@ -27,7 +27,7 @@ export function GameFlow({ game, pbp }: { game: Game; pbp: PlayByPlay }) {
   const home = game.home.team.abbr;
   const away = game.away.team.abbr;
   const lead = (v: number) => (v === 0 ? 'Tied' : v > 0 ? `${home} +${v}` : `${away} +${-v}`);
-  const label = (i: number) => `${periodName(pts[i].period)} ${pts[i].clock} · ${away} ${pts[i].away}-${pts[i].home} ${home}`;
+  const label = (i: number) => `${periodName(pts[i].period)} ${pts[i].clock}, ${away} ${pts[i].away}-${pts[i].home} ${home}`;
   const ticks = periodTicks(end);
   const hasWin = pts.filter((p) => p.homeWin != null).length > 10;
   let lastWin = 0.5;

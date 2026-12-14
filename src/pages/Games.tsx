@@ -250,7 +250,7 @@ function GridGame({ graph, era }: { graph: Graph; era: Era }) {
 
       <div className="actions">
         <span className="chip static">
-          {solved}/9 · {state.guessesLeft} guesses left · obscurity score {total}
+          {solved}/9, {state.guessesLeft} guesses left, obscurity score {total}
         </span>
         {!over && <button className="chip" onClick={() => setState((s) => ({ ...s, gaveUp: true }))}>Give up & show answers</button>}
         {over && <button className="chip" onClick={() => setState(fresh)}>Play this grid again</button>}

@@ -65,7 +65,7 @@ export function PlayerCard({ playerId, name, team, season, seasonLabel }: { play
         <rect width={W} height={H} rx="14" fill={colors.bg} stroke={colors.track} />
         <text x="24" y="40" fontFamily="system-ui, sans-serif" fontSize="24" fontWeight="800" fill={colors.text}>{name}</text>
         <text x="24" y="64" fontFamily="system-ui, sans-serif" fontSize="14" fill={colors.muted}>
-          {[team, seasonLabel, `${model.gp} games`, `${model.mpg.toFixed(1)} min`].filter(Boolean).join(' · ')}
+          {[team, seasonLabel, `${model.gp} games`, `${model.mpg.toFixed(1)} min`].filter(Boolean).join(', ')}
         </text>
         <text x={W - 24} y="40" textAnchor="end" fontFamily="system-ui, sans-serif" fontSize="12" fill={colors.muted}>Percentile among {model.poolSize} regulars</text>
         {model.rows.map((r, i) => {

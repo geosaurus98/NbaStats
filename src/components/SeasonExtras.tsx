@@ -51,7 +51,7 @@ export function InjuryTable({ season }: { season: number }) {
               <th className="left">Team</th>
               <th title="Player-games missed">Games missed</th>
               <th title="Win Shares lost to absences">Wins lost</th>
-              <th className="left">Biggest absences (games missed · team record with / without)</th>
+              <th className="left">Biggest absences (games missed, team record with / without)</th>
             </tr>
           </thead>
           <tbody>
@@ -63,7 +63,7 @@ export function InjuryTable({ season }: { season: number }) {
                 <td><b>{t.wsLost.toFixed(1)}</b></td>
                 <td className="left small">
                   {t.players.filter((p) => p.missed > 0).slice(0, 3).map((p, k) => (
-                    <span key={p.playerId}>{k > 0 && ' · '}<Link to={`/player/${p.playerId}`}>{names[p.playerId] ?? p.playerId}</Link> {p.missed} <span className="muted">({rec(p.withRec)} / {rec(p.withoutRec)})</span></span>
+                    <span key={p.playerId}>{k > 0 && ', '}<Link to={`/player/${p.playerId}`}>{names[p.playerId] ?? p.playerId}</Link> {p.missed} <span className="muted">({rec(p.withRec)} / {rec(p.withoutRec)})</span></span>
                   ))}
                 </td>
               </tr>
@@ -305,7 +305,7 @@ export function ComebacksCard({ teamId, season }: { teamId: string; season: numb
     <ul className="recap-list small">
       {xs.map((x) => (
         <li key={x.gameId}>
-          <Link to={`/game/${x.gameId}`}>{verb} {x.margin}</Link> {x.home ? 'v' : '@'} {teams.get(x.opponentId)?.abbr} <span className="muted">· {x.score} · {formatShortDate(x.date)}</span>
+          <Link to={`/game/${x.gameId}`}>{verb} {x.margin}</Link> {x.home ? 'v' : '@'} {teams.get(x.opponentId)?.abbr} <span className="muted">({x.score}, {formatShortDate(x.date)})</span>
         </li>
       ))}
       {!xs.length && <li className="muted">None this season.</li>}

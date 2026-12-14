@@ -146,7 +146,7 @@ export function ChordDiagram({
               <span>players</span>
             </div>
             <div className="tt-title">
-              {ids[hoverRibbon.i]} ↔ {ids[hoverRibbon.j]} · click for the list
+              {ids[hoverRibbon.i]} ↔ {ids[hoverRibbon.j]}, click for the list
             </div>
           </div>
         )}
