@@ -28,8 +28,8 @@ export function TeamPayroll({ teamId }: { teamId: string }) {
     <div className="card">
       <h3>Payroll</h3>
       <p>
-        <b>{money(row.total)}</b> · {ZONE_LABELS[capZone(row.total, levels)]}
-        {next ? <span className="muted"> · {money(next.gap)} below the {next.label.toLowerCase()}</span> : null}
+        <b>{money(row.total)}</b>, {ZONE_LABELS[capZone(row.total, levels)]}
+        {next ? <span className="muted">, {money(next.gap)} below the {next.label.toLowerCase()}</span> : null}
       </p>
       <PayrollChart rows={[row]} levels={levels} />
       <div className="table-wrap flat">
@@ -88,14 +88,14 @@ export function SalaryHistory({ playerId }: { playerId: string }) {
     <div className="card salary-history">
       <h3>Salary</h3>
       <p>
-        {now ? <><b>{money(now)}</b> this season{levels ? <span className="muted"> · {((now / levels.cap) * 100).toFixed(1)}% of the cap</span> : null}</> : 'No contract listed this season'}
-        {contract && future.length > 1 ? <span className="muted"> · signed through {DEFAULT_SEASON - 2 + future.length}-{String(DEFAULT_SEASON - 1 + future.length).slice(2)}, {money(contract.guaranteed)} guaranteed</span> : null}
+        {now ? <><b>{money(now)}</b> this season{levels ? <span className="muted">, {((now / levels.cap) * 100).toFixed(1)}% of the cap</span> : null}</> : 'No contract listed this season'}
+        {contract && future.length > 1 ? <span className="muted">, signed through {DEFAULT_SEASON - 2 + future.length}-{String(DEFAULT_SEASON - 1 + future.length).slice(2)}, {money(contract.guaranteed)} guaranteed</span> : null}
       </p>
       <ColumnChart
         ariaLabel="Salary by season"
         height={170}
         xLabels
-        columns={rows.map(([y, v, flag]) => ({ value: Math.round(v / 1e5) / 10, label: `${y - 1}-${String(y).slice(2)}${y > DEFAULT_SEASON ? ' (future)' : ''}`, tick: `'${String(y).slice(2)}`, detail: `${money(v, 2)}${flag ? ` · ${FLAG[flag]}` : ''}` }))}
+        columns={rows.map(([y, v, flag]) => ({ value: Math.round(v / 1e5) / 10, label: `${y - 1}-${String(y).slice(2)}${y > DEFAULT_SEASON ? ' (future)' : ''}`, tick: `'${String(y).slice(2)}`, detail: `${money(v, 2)}${flag ? `, ${FLAG[flag]}` : ''}` }))}
         yFormat={(v) => `$${v}M`}
       />
       <p className="muted small">Past seasons from ESPN; this season and beyond from the team's payroll (Basketball-Reference).</p>

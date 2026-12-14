@@ -44,7 +44,7 @@ export function ShotSituations({ season, type }: { season: number; type: SeasonT
               <span className="sit-label">{l.label}</span>
               <span className="sit-track"><span className="sit-fill" style={{ width: `${(l.efg / max) * 100}%` }} /></span>
               <b>{pct1(l.efg)}</b>
-              <span className="muted small">{l.att.toLocaleString()} shots · {Math.round(l.threeShare * 100)}% threes</span>
+              <span className="muted small">{l.att.toLocaleString()} shots, {Math.round(l.threeShare * 100)}% threes</span>
             </button>
           ))}
         </div>

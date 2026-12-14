@@ -65,7 +65,7 @@ export function Scores() {
               // Live games first, then the favourite team's, then by tip-off.
               const order = (g: Game) => (g.state === 'in' ? 0 : g.state === 'pre' ? 1 : 2) - (isFav(g) ? 0.5 : 0);
               const sorted = [...games].sort((a, b) => order(a) - order(b) || a.date.localeCompare(b.date));
-              return { title: `Games · ${formatShortDate(`${date}T12:00Z`)}`, games: sorted.map((g) => fromGame(g)), updated: new Date() };
+              return { title: `Games, ${formatShortDate(`${date}T12:00Z`)}`, games: sorted.map((g) => fromGame(g)), updated: new Date() };
             }}
           />
         </p>

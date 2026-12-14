@@ -116,7 +116,7 @@ export function AssistNetwork({ data, title, maxPlayers = MAX_PLAYERS }: { data:
       <div className="legend">
         <span><i className="key-line" style={{ background: 'var(--series-1)' }} />Passes to</span>
         <span><i className="key-line" style={{ background: 'var(--series-2)' }} />Assisted by</span>
-        <span className="muted">Thicker line = more assists · bigger dot = more assists made · tap a player</span>
+        <span className="muted">Thicker line = more assists, bigger dot = more assists made, tap a player</span>
       </div>
       <div className="network-body">
         <svg width={size} height={size} role="img" aria-label="Assist network: arrows point from passer to scorer" onClick={() => setPinned(null)}>
@@ -174,7 +174,7 @@ export function AssistNetwork({ data, title, maxPlayers = MAX_PLAYERS }: { data:
             </div>
             <div className="tt-row">
               <b>{edgeTip.e.count}</b>
-              <span>assists · {edgeTip.e.points} pts</span>
+              <span>assists, {edgeTip.e.points} pts</span>
             </div>
           </div>
         )}
@@ -184,7 +184,7 @@ export function AssistNetwork({ data, title, maxPlayers = MAX_PLAYERS }: { data:
               <div className="network-who">
                 <Link to={`/player/${f.id}`}>{f.name}</Link>
                 <div className="muted small">
-                  {f.given} assists made · {f.received} baskets assisted
+                  {f.given} assists made, {f.received} baskets assisted
                 </div>
               </div>
               <PartnerBars title="Passes to" list={outList.map((e) => ({ id: e.to, name: names.get(e.to) ?? e.to, n: e.count }))} color="var(--series-1)" />
@@ -251,7 +251,7 @@ export function AssistMatrix({ data }: { data: AssistPairs }) {
       <table className="matrix">
         <thead>
           <tr>
-            <th className="left">Passer ↓ · Scorer →</th>
+            <th className="left">Passer ↓, Scorer →</th>
             {ids.map((id) => (
               <th key={id} title={names.get(id)}>{short(id)}</th>
             ))}

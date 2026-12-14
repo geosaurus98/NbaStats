@@ -42,7 +42,7 @@ describe('mini scoreboard', () => {
     expect(html).toContain('<th>3</th>');
     expect(html).toContain('BONUS');
     expect(html).toContain('OKC on a 10-0 run');
-    expect(html).toContain('Team fouls this period: DEN 5 · OKC 0');
+    expect(html).toContain('Team fouls this period: DEN 5, OKC 0');
   });
   it('shows the latest play and win chance for a live game', () => {
     const g = fromGame(game('in', 80, 76), [

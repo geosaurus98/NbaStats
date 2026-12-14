@@ -58,7 +58,7 @@ export function ContinuityHeatmap({ data, from, onPick }: { data: Map<string, Co
             <span>returning</span>
           </div>
           <div className="tt-title">
-            {tip.id} {seasonLabel(tip.c.season)} · {tip.c.returning} of {tip.c.roster} players were there the year before
+            {tip.id} {seasonLabel(tip.c.season)}, {tip.c.returning} of {tip.c.roster} players were there the year before
           </div>
         </div>
       )}

@@ -127,8 +127,8 @@ export function DraftLottery({ model, season }: { model: Model; season: number }
                   {format === '321' && (
                     <div className="muted small">
                       {slots[i].group}
-                      {slots[i].noFirst ? ' · can’t win No. 1 (won it last year)' : ''}
-                      {slots[i].noTop5 ? ' · can’t pick top five (top five the last two years)' : ''}
+                      {slots[i].noFirst ? ', can’t win No. 1 (won it last year)' : ''}
+                      {slots[i].noTop5 ? ', can’t pick top five (top five the last two years)' : ''}
                     </div>
                   )}
                 </td>

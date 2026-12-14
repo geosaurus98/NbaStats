@@ -218,7 +218,7 @@ function TeamCharts({ id, results, onSelect }: { id: string; results: Game[]; on
         <LineChart
           ariaLabel="Wins minus losses after each game"
           series={[{ id, label: 'Games above .500', values: race, color: 'var(--series-1)' }]}
-          xLabel={(i) => (results[i] ? `Game ${i + 1} · ${label(results[i])}` : '')}
+          xLabel={(i) => (results[i] ? `Game ${i + 1}, ${label(results[i])}` : '')}
           xTick={(i) => `G${i + 1}`}
           yFormat={(v) => (v > 0 ? `+${v}` : String(v))}
           zeroLine

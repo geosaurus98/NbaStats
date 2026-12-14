@@ -125,8 +125,8 @@ export function Home() {
               );
             })}
           </ol>
-          <p className="small">
-            <button className="link" onClick={() => setLayout({ order: [], hidden: [] })}>Reset to the default</button> · <button className="link" onClick={() => setEditing(false)}>Done</button>
+          <p className="small links">
+            <button className="link" onClick={() => setLayout({ order: [], hidden: [] })}>Reset to the default</button> <button className="link" onClick={() => setEditing(false)}>Done</button>
           </p>
         </div>
       )}
@@ -315,7 +315,7 @@ function OnThisDayCard() {
           <b>A year ago:</b> {finals.length} game{finals.length === 1 ? '' : 's'}
           {best && (
             <>
-              {' '}· top scorer {best.top!.athlete} ({best.c.team.abbr}) with {best.top!.value} in{' '}
+              , top scorer {best.top!.athlete} ({best.c.team.abbr}) with {best.top!.value} in{' '}
               <Link to={`/game/${best.g.id}`}>{best.g.away.team.abbr} {best.g.away.score} @ {best.g.home.team.abbr} {best.g.home.score}</Link>
             </>
           )}
@@ -339,9 +339,9 @@ function NightCard({ season }: { season: number }) {
       <div className="muted small">{formatDay(night.day)}</div>
       <div className="home-night">
         <div>
-          <Link to={`/player/${b.playerId}`}><b>{name(b.playerId)}</b></Link> <span className="muted small">{teams.get(b.teamId)?.abbr} vs {teams.get(b.oppId)?.abbr} · {b.won ? 'W' : 'L'}</span>
+          <Link to={`/player/${b.playerId}`}><b>{name(b.playerId)}</b></Link> <span className="muted small">{teams.get(b.teamId)?.abbr} vs {teams.get(b.oppId)?.abbr}, {b.won ? 'W' : 'L'}</span>
           <div>
-            <b>{l[L.pts]}</b> pts · <b>{l[L.oreb] + l[L.dreb]}</b> reb · <b>{l[L.ast]}</b> ast <span className="muted small">· {l[L.fgm]}/{l[L.fga]} FG</span>
+            <b>{l[L.pts]}</b> pts, <b>{l[L.oreb] + l[L.dreb]}</b> reb, <b>{l[L.ast]}</b> ast <span className="muted small">, {l[L.fgm]}/{l[L.fga]} FG</span>
           </div>
         </div>
         <span className="night-score" title="Game Score">{b.gmsc.toFixed(1)}</span>
@@ -403,7 +403,7 @@ function Puzzles() {
   const trivia = stored(`trivia-${day}`) as unknown as number[] | undefined;
   const gridFilled = grid?.picks?.filter((p) => p != null).length ?? 0;
   const items = [
-    { tab: 'grid', label: 'Played for both', status: grid?.gaveUp || grid?.guessesLeft === 0 || gridFilled === 9 ? `Done · ${gridFilled}/9` : gridFilled ? `${gridFilled}/9 so far` : 'Not started' },
+    { tab: 'grid', label: 'Played for both', status: grid?.gaveUp || grid?.guessesLeft === 0 || gridFilled === 9 ? `Done, ${gridFilled}/9` : gridFilled ? `${gridFilled}/9 so far` : 'Not started' },
     { tab: 'connect', label: 'Connect the players', status: connect?.gaveUp ? 'Gave up' : (connect?.chain?.length ?? 0) > 1 ? `${connect!.chain!.length - 1} links so far` : 'Not started' },
     { tab: 'guess', label: 'Guess the player', status: guess?.done ? 'Done' : guess?.guesses?.length ? `${guess.guesses.length}/6 guesses` : 'Not started' },
     { tab: 'trivia', label: 'Trivia', status: trivia?.length ? (trivia.length >= 5 ? 'Done' : `${trivia.length}/5 answered`) : 'Not started' },

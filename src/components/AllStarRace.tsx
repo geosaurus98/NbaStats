@@ -37,7 +37,7 @@ export function AllStarRace({ season, done }: { season: number; done: boolean })
     return (
       <li key={p.c.id}>
         {t && <TeamLogo team={t} size={16} />} <Link to={`/player/${p.c.id}`}>{p.c.name}</Link>{' '}
-        <span className="muted small">{p.court === 'G' ? 'G' : 'F/C'} · {t?.abbr} · {p.c.ppg.toFixed(1)}/{p.c.rpg.toFixed(1)}/{p.c.apg.toFixed(1)}</span>
+        <span className="muted small">{p.court === 'G' ? 'G' : 'F/C'}, {t?.abbr}, {p.c.ppg.toFixed(1)}/{p.c.rpg.toFixed(1)}/{p.c.apg.toFixed(1)}</span>
       </li>
     );
   };

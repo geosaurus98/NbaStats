@@ -65,7 +65,7 @@ export function gameEvents(prev: Game | undefined, now: Game, teamId: string, cl
   const line = `${now.away.team.abbr} ${now.away.score ?? 0} – ${now.home.score ?? 0} ${now.home.team.abbr}`;
   const out: GameEvent[] = [];
   if (prev?.state === 'pre' && now.state === 'in') out.push({ kind: 'start', title: `${us.team.shortName} tip off`, body: `${now.away.team.abbr} @ ${now.home.team.abbr} has started.` });
-  if (!closeSent && isCloseLate(now)) out.push({ kind: 'close', title: 'Close game!', body: `${line} · ${now.statusDetail}` });
+  if (!closeSent && isCloseLate(now)) out.push({ kind: 'close', title: 'Close game!', body: `${line}, ${now.statusDetail}` });
   if (prev && prev.state !== 'post' && now.state === 'post') {
     const won = (us.score ?? 0) > (them.score ?? 0);
     out.push({ kind: 'final', title: `${us.team.shortName} ${won ? 'win' : 'lose'}`, body: `Final: ${line}` });

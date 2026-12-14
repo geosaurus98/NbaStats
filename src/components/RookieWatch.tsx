@@ -103,7 +103,7 @@ export function RookieWatch({ season }: { season: number }) {
           <b>At this point before:</b>{' '}
           {d.past.map((p, i) => (
             <span key={p.year}>
-              {i > 0 && ' · '}
+              {i > 0 && ', '}
               {label(p.year)}: {top(p.rows).map((r) => `${r.name} ${f1(r.gmsc)}`).join(', ')}
             </span>
           ))}

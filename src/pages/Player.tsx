@@ -88,7 +88,7 @@ export function Player() {
             )}
             {[p?.jersey, p?.position, p?.height, p?.weight, p?.age ? `Age ${p.age}` : undefined]
               .filter(Boolean)
-              .map((x) => ` · ${x}`)
+              .map((x) => `, ${x}`)
               .join('')}
           </p>
         </div>

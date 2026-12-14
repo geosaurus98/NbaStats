@@ -154,7 +154,7 @@ export function DefenseByZone({ season, type, teamId }: { season: number; type: 
           </tbody>
         </table>
       </div>
-      <p className="muted small">Team overall: {zones.map((z) => `${z.label.toLowerCase()} ${pct1(team[z.i * 2 + 1] / Math.max(1, team[z.i * 2]))}`).join(' · ')}.</p>
+      <p className="muted small">Team overall: {zones.map((z) => `${z.label.toLowerCase()} ${pct1(team[z.i * 2 + 1] / Math.max(1, team[z.i * 2]))}`).join(', ')}.</p>
     </div>
   );
 }

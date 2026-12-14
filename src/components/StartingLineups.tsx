@@ -84,7 +84,7 @@ export function StartingLineups({ teamId, season }: { teamId: string; season: nu
                   <th className="left">From</th>
                   <th className="left">Change</th>
                   <th>G</th>
-                  <th title="Record and average margin with that five">W-L · net</th>
+                  <th title="Record and average margin with that five">W-L, net</th>
                 </tr>
               </thead>
               <tbody>
@@ -139,7 +139,7 @@ export function StarterStability({ season }: { season: number }) {
               <th title="Games where the starting five differed from the game before">Changes</th>
               <th className="left">Most-used five</th>
               <th>G</th>
-              <th>W-L · net</th>
+              <th>W-L, net</th>
               <th title="Record and average margin with any other five">Other fives</th>
             </tr>
           </thead>

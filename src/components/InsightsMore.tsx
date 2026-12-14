@@ -39,7 +39,7 @@ const statLine = (l: number[]) => {
   if (l[L.blk] >= 3) parts.push(`${l[L.blk]} blk`);
   parts.push(`${l[L.fgm]}/${l[L.fga]} FG`);
   if (l[L.tpm] >= 3) parts.push(`${l[L.tpm]} threes`);
-  return parts.join(' · ');
+  return parts.join(', ');
 };
 
 // ---------------------------------------------------------------- Player of the night
@@ -59,7 +59,7 @@ export function PlayerOfTheNight({ season }: { season: number }) {
       <div>
         {i != null && <span className="muted">{i + 1}. </span>}
         <Link to={`/player/${b.playerId}`}><b>{name(b.playerId)}</b></Link> <TeamTag team={teams.get(b.teamId)} />
-        <span className="muted small"> vs {teams.get(b.oppId)?.abbr} · <Link to={`/game/${b.gameId}`}>{b.won ? 'W' : 'L'}</Link></span>
+        <span className="muted small"> vs {teams.get(b.oppId)?.abbr}, <Link to={`/game/${b.gameId}`}>{b.won ? 'W' : 'L'}</Link></span>
         <div className="small">{statLine(b.line)}</div>
       </div>
       <span className="night-score" title="Game Score">{b.gmsc.toFixed(1)}</span>

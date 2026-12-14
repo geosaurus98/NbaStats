@@ -303,12 +303,12 @@ export function QuarterSplits({ season, type, teamId }: { season: number; type: 
             <div key={label} className="q-cell" style={i < 4 ? rankShade(rankIn(i, teamId), n) : undefined}>
               <span className="muted small">{label}</span>
               <b>{signed(r.net[i])}</b>
-              <span className="muted small">{i < 4 ? `won ${r.t.won[i]}, lost ${r.t.lost[i]} · ${rankIn(i, teamId)} of ${n}` : `${r.t.ot} OT game${r.t.ot === 1 ? '' : 's'}`}</span>
+              <span className="muted small">{i < 4 ? `won ${r.t.won[i]}, lost ${r.t.lost[i]}, ${rankIn(i, teamId)} of ${n}` : `${r.t.ot} OT game${r.t.ot === 1 ? '' : 's'}`}</span>
             </div>
           ))}
         </div>
         <p className="small">
-          Leading at half-time: <b>{rec(r.t.leadHalf)}</b> · trailing at half-time: <b>{rec(r.t.trailHalf)}</b> · leading after three: <b>{rec(r.t.lead3)}</b> · trailing after three: <b>{rec(r.t.trail3)}</b>
+          Leading at half-time: <b>{rec(r.t.leadHalf)}</b>, trailing at half-time: <b>{rec(r.t.trailHalf)}</b>, leading after three: <b>{rec(r.t.lead3)}</b>, trailing after three: <b>{rec(r.t.trail3)}</b>
         </p>
         <p className="muted small">Average point margin per quarter (overtime: per game that went to overtime). Shaded by league rank: blue = among the best.</p>
       </div>
@@ -404,7 +404,7 @@ export function GarbageTime({ season, type }: { season: number; type: SeasonType
                 <th title="…without garbage time">Without</th>
                 <th title="Without minus all">Change</th>
                 <td />
-                <th title="Games with garbage time / its minutes">Games · min</th>
+                <th title="Games with garbage time / its minutes">Games, min</th>
               </tr>
             </thead>
             <tbody>
@@ -417,7 +417,7 @@ export function GarbageTime({ season, type }: { season: number; type: SeasonType
                     <td><b>{signed(r.clean)}</b></td>
                     <td>{signed(r.diff)}</td>
                     <td className="net-cell"><NetBar v={r.diff} max={max} /></td>
-                    <td className="muted">{r.games} · {Math.round(r.min)}</td>
+                    <td className="muted">{r.games}, {Math.round(r.min)}</td>
                   </tr>
                 );
               })}

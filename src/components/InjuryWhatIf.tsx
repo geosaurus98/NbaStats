@@ -86,7 +86,7 @@ export function InjuryWhatIf({ model, season }: { model: Model; season: number }
                   <li key={p.id}>
                     <label className={on ? 'active' : undefined}>
                       <input type="checkbox" checked={on} onChange={() => toggle(p.id)} />
-                      <span className="trade-name">{names[p.id] ?? p.id}{p.out ? <span className="muted small"> · out</span> : null}</span>
+                      <span className="trade-name">{names[p.id] ?? p.id}{p.out ? <span className="muted small">, out</span> : null}</span>
                       <span className="muted small">{p.ws.toFixed(1)} WS</span>
                       <span className="trade-salary small">{p.out ? (on ? 'Back' : 'Bring back') : on ? 'Sitting' : 'Sit'}</span>
                     </label>
@@ -103,7 +103,7 @@ export function InjuryWhatIf({ model, season }: { model: Model; season: number }
                   {([['Wins', b.avgWins.toFixed(1), a.avgWins.toFixed(1)], ['Playoffs', oddsPct(b.playoffs), oddsPct(a.playoffs)], ['Title', oddsPct(b.champion), oddsPct(a.champion)]] as const).map(([label, x, y]) => (
                     <div key={label} className="tile">
                       <div className="tile-value">{y}</div>
-                      <div className="tile-label">{label}{x !== y ? ` · was ${x}` : ''}</div>
+                      <div className="tile-label">{label}{x !== y ? `, was ${x}` : ''}</div>
                     </div>
                   ))}
                 </div>
