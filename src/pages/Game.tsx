@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { teamColor } from '../lib/franchises';
 import { CloseAlertToggle, MiniScoreboardButton, useCloseAlerts } from '../components/MiniScoreboard';
 import { fromGame } from '../lib/miniBoard';
 import { RefCrew } from '../components/Officiating';
@@ -71,15 +72,16 @@ export function Game() {
       </p>
       <h1 className="sr-only">{game.away.team.name} at {game.home.team.name}</h1>
       <h2 className="sr-only">Score and game details</h2>
-      <div className="scorebug">
+      <div className="board">
         <BugTeam c={game.away} showScore={game.state !== 'pre'} />
-        <div className={`bug-status${game.state === 'in' ? ' live' : ''}`}>
-          {game.state === 'pre' ? formatTime(game.date) : game.statusDetail}
-          {game.state === 'in' && (
-            <div className="updated muted">● Live · refreshes every 30s · {updated.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', second: '2-digit' })}</div>
-          )}
+        <div className={`bug-status ${game.state === 'in' ? 'live' : game.state === 'pre' ? 'pre' : 'final'}`}>
+          <span className="bug-clock">
+            {game.state === 'in' && <span className="live-dot" aria-hidden />}
+            {game.state === 'pre' ? formatTime(game.date) : game.statusDetail || 'Final'}
+          </span>
+          {game.state === 'in' && <span className="updated">Updated {updated.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', second: '2-digit' })}, every 30 seconds</span>}
         </div>
-        <BugTeam c={game.home} showScore={game.state !== 'pre'} />
+        <BugTeam c={game.home} showScore={game.state !== 'pre'} home />
       </div>
       {game.state !== 'post' && (
         <p className="mini-row">
@@ -175,15 +177,15 @@ export function Game() {
   );
 }
 
-function BugTeam({ c, showScore }: { c: Competitor; showScore: boolean }) {
+function BugTeam({ c, showScore, home = false }: { c: Competitor; showScore: boolean; home?: boolean }) {
   return (
-    <Link to={`/team/${c.team.id}`} className={`bug-team${c.winner === false ? ' lost' : ''}`}>
-      <TeamLogo team={c.team} size={56} />
+    <Link to={`/team/${c.team.id}`} className={`bug-team${home ? ' home' : ''}${c.winner === false ? ' lost' : ''}`} style={{ '--team': teamColor(c.team) } as React.CSSProperties}>
+      <TeamLogo team={c.team} size={48} />
       <div>
         <div className="bug-name">{c.team.shortName}</div>
-        {c.record && <div className="muted small">{c.record}</div>}
+        {c.record && <div className="bug-rec">{c.record}</div>}
       </div>
-      {showScore && <div className="bug-score">{c.score ?? '-'}</div>}
+      {showScore && <div className="bug-score">{c.score ?? '–'}</div>}
     </Link>
   );
 }

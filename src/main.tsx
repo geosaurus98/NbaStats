@@ -4,6 +4,11 @@ import { HashRouter } from 'react-router-dom';
 import { App } from './App';
 import { FavouriteProvider } from './FavouriteContext';
 import { SeasonProvider } from './SeasonContext';
+import '@fontsource/barlow/latin-400.css';
+import '@fontsource/barlow/latin-500.css';
+import '@fontsource/barlow/latin-600.css';
+import '@fontsource/barlow-condensed/latin-600.css';
+import '@fontsource/barlow-condensed/latin-700.css';
 import './styles.css';
 import { applyTheme, storedTheme } from './components/ThemeToggle';
 

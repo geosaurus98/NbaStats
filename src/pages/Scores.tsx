@@ -80,21 +80,21 @@ export function Scores() {
       {error && <ErrorBox error={error} />}
       {data && data.length === 0 && <Empty>No games on this date.</Empty>}
 
-      {live.length > 0 && <GameGrid title="Live" games={live} isFav={isFav} />}
-      {fixtures.length > 0 && <GameGrid title="Upcoming" games={fixtures} isFav={isFav} />}
+      {live.length > 0 && <GameGrid title="Live" games={live} isFav={isFav} favouriteId={favouriteId ?? undefined} />}
+      {fixtures.length > 0 && <GameGrid title="Upcoming" games={fixtures} isFav={isFav} favouriteId={favouriteId ?? undefined} />}
       {fixtures.length > 0 && <TonightProjections games={fixtures} season={season.year} />}
-      {results.length > 0 && <GameGrid title="Results" games={results} isFav={isFav} />}
+      {results.length > 0 && <GameGrid title="Results" games={results} isFav={isFav} favouriteId={favouriteId ?? undefined} />}
     </section>
   );
 }
 
-function GameGrid({ title, games, isFav }: { title: string; games: Game[]; isFav: (g: Game) => boolean }) {
+function GameGrid({ title, games, isFav, favouriteId }: { title: string; games: Game[]; isFav: (g: Game) => boolean; favouriteId?: string }) {
   return (
     <>
       <h2>{title}</h2>
-      <div className="grid">
+      <div className="sr-list">
         {games.map((g) => (
-          <GameCard key={g.id} game={g} favourite={isFav(g)} />
+          <GameCard key={g.id} game={g} favourite={isFav(g)} favouriteId={favouriteId} />
         ))}
       </div>
     </>
