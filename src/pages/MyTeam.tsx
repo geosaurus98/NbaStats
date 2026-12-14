@@ -10,7 +10,7 @@ import { TeamLogo } from '../components/TeamLogo';
 import { useFavourite } from '../FavouriteContext';
 import { useAsync } from '../hooks/useAsync';
 import { formatShortDate, formatTime } from '../lib/dates';
-import { FRANCHISES } from '../lib/franchises';
+import { FRANCHISES, teamColor } from '../lib/franchises';
 import { isFinal } from '../lib/league';
 import { lotteryField, lotteryFormat } from '../lib/lottery';
 import { scheduleAhead } from '../lib/scheduleAhead';
@@ -82,7 +82,7 @@ function Hub({ teamId }: { teamId: string }) {
   return (
     <section>
       <div className="page-head">
-        <h1 className="team-title">
+        <h1 className="team-title has-team" style={{ '--team': teamColor(team) } as React.CSSProperties}>
           <TeamLogo team={team} size={44} /> {team.name} <span className="muted">{season.label}</span>
         </h1>
         <h2 className="sr-only">Your team</h2>

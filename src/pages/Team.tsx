@@ -29,7 +29,7 @@ import { PageTabs, usePageTab, type PageTab } from '../components/PageTabs';
 import { formatShortDate, formatTime, parseISODate, toISODate } from '../lib/dates';
 import { downloadFile, gamesToICS } from '../lib/ics';
 import { countsInStandings, isFinal, raceSeries, sides, won } from '../lib/league';
-import { FRANCHISES } from '../lib/franchises';
+import { FRANCHISES, teamColor } from '../lib/franchises';
 import { useSeason } from '../SeasonContext';
 import { SeasonTypeToggle } from '../components/SeasonTypeToggle';
 import { signed } from '../lib/format';
@@ -77,7 +77,7 @@ export function Team() {
   return (
     <section>
       <div className="page-head">
-        <h1 className="team-title">
+        <h1 className={team ? 'team-title has-team' : 'team-title'} style={team ? ({ '--team': teamColor(team) } as React.CSSProperties) : undefined}>
           {team && <TeamLogo team={team} size={40} />}
           {team?.name ?? 'Team'} <span className="muted">{season.label}</span>
           {team && <FavouriteStar teamId={team.id} teamName={team.name} />}

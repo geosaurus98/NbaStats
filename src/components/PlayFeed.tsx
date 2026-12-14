@@ -2,6 +2,7 @@
 // scoring plays or a single period.
 import { useState } from 'react';
 import type { FeedItem, Game } from '../api/types';
+import { teamColor } from '../lib/franchises';
 
 const periodName = (p: number) => (p <= 4 ? `Q${p}` : `OT${p - 4}`);
 
@@ -13,6 +14,7 @@ export function PlayFeed({ game, feed }: { game: Game; feed: FeedItem[] }) {
   const live = game.state === 'in';
   const shown = feed.filter((f) => (!scoringOnly || f.scoring) && (period === 'all' || f.period === period));
   const ordered = live ? [...shown].reverse() : shown;
+  const side = (id: string) => (id === game.home.team.id ? game.home.team : id === game.away.team.id ? game.away.team : undefined);
   const abbr = (id: string) => (id === game.home.team.id ? game.home.team.abbr : id === game.away.team.id ? game.away.team.abbr : '');
 
   return (
@@ -31,7 +33,7 @@ export function PlayFeed({ game, feed }: { game: Game; feed: FeedItem[] }) {
         {ordered.map((f) => (
           <li key={f.id} className={f.scoring ? 'scoring' : undefined}>
             <span className="feed-time muted small">{periodName(f.period)} {f.clock}</span>
-            <span className="feed-team small">{abbr(f.teamId)}</span>
+            <span className="feed-team small" style={side(f.teamId) ? ({ '--team': teamColor(side(f.teamId)!) } as React.CSSProperties) : undefined}>{abbr(f.teamId)}</span>
             <span className="feed-text">{f.text}</span>
             <span className="feed-score small">{game.away.team.abbr} {f.away}-{f.home} {game.home.team.abbr}</span>
           </li>
