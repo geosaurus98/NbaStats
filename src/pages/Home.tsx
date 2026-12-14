@@ -6,14 +6,14 @@ import { fetchLeaders, fetchScoreboard, fetchStandings, seasonSnapshot } from '.
 import type { Game } from '../api/types';
 import { MyTeamCard } from '../components/MyTeamCard';
 import { LastNight } from '../components/LastNight';
-import { Empty, ErrorBox, Loading } from '../components/Status';
+import { ErrorBox, Loading } from '../components/Status';
 import { TeamLogo } from '../components/TeamLogo';
 import { useFavourite } from '../FavouriteContext';
 import { useAsync } from '../hooks/useAsync';
-import { addDays, formatDay, formatTime, slateLabel, toISODate } from '../lib/dates';
+import { addDays, formatDay, formatTime, toISODate } from '../lib/dates';
 import { loadOnThisDay } from '../lib/careers';
 import { CHAMPIONS } from '../lib/franchiseData';
-import { espnLogo, franchiseOf, FRANCHISES } from '../lib/franchises';
+import { espnLogo, franchiseOf, FRANCHISES, teamColor } from '../lib/franchises';
 import { AWARDS, candidates, rankAward } from '../lib/awards';
 import { L } from '../lib/boxTotals';
 import { todayKey } from '../lib/games';
@@ -35,7 +35,7 @@ export function Home() {
   const [editing, setEditing] = useState(false);
   const cards: { id: string; label: string; wide?: boolean; node: ReactNode }[] = [
     { id: 'myteam', label: 'My team', wide: true, node: <MyTeamCard season={season.year} /> },
-    { id: 'games', label: "Today's games", wide: true, node: <TodayGames date={date} /> },
+    { id: 'games', label: "Today's games", wide: true, node: null },
     { id: 'lastnight', label: 'Last night in brief', wide: true, node: <LastNight season={season.year} /> },
     { id: 'standings', label: 'Standings', node: <StandingsSnapshot season={season.year} /> },
     {
@@ -89,7 +89,9 @@ export function Home() {
   ];
   const order = arrange(cards.map((c) => c.id), layout);
   const byId = new Map(cards.map((c) => [c.id, c]));
-  const shown = order.filter((id) => !layout.hidden.includes(id));
+  const shown = order.filter((id) => !layout.hidden.includes(id) && id !== 'games');
+  // Today's games lead the page as the scoreboard strip (unless hidden in Customise).
+  const showTonight = !layout.hidden.includes('games');
 
   return (
     <section>
@@ -128,6 +130,7 @@ export function Home() {
           </p>
         </div>
       )}
+      {showTonight && <TonightBoard date={date} />}
       <div className="dash">
         {shown.map((id) => (
           <div key={id} className={byId.get(id)!.wide ? 'dash-cell wide' : 'dash-cell'}>{byId.get(id)!.node}</div>
@@ -137,7 +140,8 @@ export function Home() {
   );
 }
 
-function TodayGames({ date }: { date: string }) {
+/** The day's games as a strip of the scoreboard: live first, then upcoming, then finals. */
+function TonightBoard({ date }: { date: string }) {
   const { data, error, loading } = useAsync(
     (fresh) => fetchScoreboard(date, fresh),
     [date],
@@ -145,35 +149,44 @@ function TodayGames({ date }: { date: string }) {
   );
   const order = { in: 0, pre: 1, post: 2 } as const;
   const games = [...(data ?? [])].sort((a, b) => order[a.state] - order[b.state] || a.date.localeCompare(b.date));
+  const live = games.filter((g) => g.state === 'in').length;
   return (
-    <div className="card home-row">
-      <h3>Games · {slateLabel(date, games.map((g) => g.date))}</h3>
+    <section className="tonight" aria-labelledby="tonight-title">
+      <div className="tonight-head">
+        <h2 id="tonight-title">{live ? `${live} live now` : 'Games'}, {formatDay(date)}</h2>
+        <Link to={`/scores?date=${date}`}>All scores</Link>
+      </div>
       {loading && !data && <Loading />}
       {error && <ErrorBox error={error} />}
-      {data && games.length === 0 && <Empty>No games on this date. <Link to={`/scores?date=${date}`}>Browse other days →</Link></Empty>}
-      <div className="home-games">
-        {games.map((g) => (
-          <GameRow key={g.id} game={g} />
-        ))}
-      </div>
-    </div>
+      {data && games.length === 0 && <p className="tn-status">No games on this date. <Link to={`/scores?date=${date}`}>Browse other days</Link></p>}
+      {games.length > 0 && (
+        <div className="tonight-games">
+          {games.map((g) => (
+            <TonightGame key={g.id} game={g} />
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
 
-function GameRow({ game: g }: { game: Game }) {
-  const status = g.state === 'pre' ? formatTime(g.date) : g.statusDetail || 'Final';
-  const side = (c: Game['home']) => (
-    <span className={g.state === 'post' && !c.winner ? 'home-side muted' : 'home-side'}>
-      <TeamLogo team={c.team} size={20} /> {c.team.abbr}
-      {g.state !== 'pre' && <b className="home-score">{c.score}</b>}
-    </span>
+function TonightGame({ game: g }: { game: Game }) {
+  const line = (c: Game['home']) => (
+    <div className={`tn-line${g.state === 'post' && !c.winner ? ' lost' : ''}`}>
+      <i style={{ background: teamColor(c.team) }} aria-hidden />
+      <b>{c.team.abbr}</b>
+      {g.state !== 'pre' && <span>{c.score}</span>}
+    </div>
   );
+  const status = g.state === 'pre' ? formatTime(g.date) : g.statusDetail || 'Final';
   return (
-    <Link to={`/game/${g.id}`} className="home-game">
-      {side(g.away)}
-      <span className="muted">@</span>
-      {side(g.home)}
-      <span className={g.state === 'in' ? 'live small home-status' : 'muted small home-status'}>{status}</span>
+    <Link to={`/game/${g.id}`} className="tonight-game" aria-label={`${g.away.team.name} at ${g.home.team.name}, ${status}`}>
+      {line(g.away)}
+      {line(g.home)}
+      <div className={`tn-status${g.state === 'in' ? ' live' : ''}`}>
+        {g.state === 'in' && <span className="live-dot" aria-hidden />}
+        {status}
+      </div>
     </Link>
   );
 }

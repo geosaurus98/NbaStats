@@ -27,6 +27,8 @@ export default defineConfig(({ mode }) => ({
   base: './',
   plugins: [react(), ...(mode === 'standalone' ? [gzipData()] : [])],
   build: {
+    // The standalone file can't load font files beside it, so inline them (and other small assets) as data.
+    assetsInlineLimit: mode === 'standalone' ? 200_000 : 4096,
     // The double-click standalone file must be a single script, so it can't
     // load data chunks on demand; the hosted site splits them out.
     rollupOptions: mode === 'standalone' ? { output: { inlineDynamicImports: true } } : {},
