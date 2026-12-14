@@ -99,7 +99,7 @@ const sgn = (v: number) => { const r = Math.round(v * 10) / 10; return `${r > 0 
 export function MoreAwardRace({ award, season, done }: { award: MoreAwardId; season: number; done: boolean }) {
   const races = useRaces(season);
   const staff = useStaff();
-  if (!seasonSnapshot(season)?.box) return <Empty>No box-score totals for this season yet.</Empty>;
+  if (!seasonSnapshot(season)?.box) return <Empty>No box-score totals for this season yet. Pick an earlier season from the menu at the top.</Empty>;
   if (!races) return <Loading />;
   const { teams } = races;
   const intro = done ? 'The model’s final ladder for the season.' : 'The model’s ladder so far. Early on, a hot week moves it a lot.';
@@ -278,7 +278,7 @@ export function YourBallot({ season }: { season: number }) {
       // Private browsing: the ballot lasts until the page closes.
     }
   };
-  if (!seasonSnapshot(season)?.box) return <Empty>No box-score totals for this season yet.</Empty>;
+  if (!seasonSnapshot(season)?.box) return <Empty>No box-score totals for this season yet. Pick an earlier season from the menu at the top.</Empty>;
   if (!races) return <Loading />;
   // The model's order and the names to pick from, for each award.
   const options = (k: BallotKey): { id: string; label: string }[] => {

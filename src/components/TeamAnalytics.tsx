@@ -52,7 +52,7 @@ export function FourFactorsTable({ season, type }: { season: number; type: Seaso
   const teams = useTeams(season);
   const [sort, setSort] = useState('net');
   if (data.loading) return <Loading />;
-  if (!data.data || data.data.seasons.size < 2) return <Empty>No box scores for this season yet.</Empty>;
+  if (!data.data || data.data.seasons.size < 2) return <Empty>No box scores for this season yet. Pick an earlier season from the menu at the top.</Empty>;
   const rows = [...data.data.seasons.values()].map((t) => {
     const poss = possessions(t.own, t.opp);
     const off = fourFactors(t.own, t.opp);
@@ -184,7 +184,7 @@ export function LuckMeter({ season }: { season: number }) {
   const teams = useTeams(season);
   const navigate = useNavigate();
   if (data.loading) return <Loading />;
-  if (!data.data || data.data.seasons.size < 2) return <Empty>No box scores for this season yet.</Empty>;
+  if (!data.data || data.data.seasons.size < 2) return <Empty>No box scores for this season yet. Pick an earlier season from the menu at the top.</Empty>;
   const all = [...data.data.seasons.values()];
   const lgOpp3 = all.reduce((s, t) => s + t.opp.tpm, 0) / Math.max(1, all.reduce((s, t) => s + t.opp.tpa, 0));
   const lgOppFt = all.reduce((s, t) => s + t.opp.ftm, 0) / Math.max(1, all.reduce((s, t) => s + t.opp.fta, 0));
@@ -361,7 +361,7 @@ export function GarbageTime({ season, type }: { season: number; type: SeasonType
   const gt = snap?.garbage?.[String(type)];
   const box = type === 2 ? snap?.box?.['2'] : undefined;
   if (!gt) return <Empty>Garbage-time numbers start with the next daily data update.</Empty>;
-  if (!data.data) return data.loading ? <Loading /> : <Empty>No box scores for this season yet.</Empty>;
+  if (!data.data) return data.loading ? <Loading /> : <Empty>No box scores for this season yet. Pick an earlier season from the menu at the top.</Empty>;
   const teamRows = [...data.data.seasons.values()]
     .map((t) => {
       const poss = possessions(t.own, t.opp);

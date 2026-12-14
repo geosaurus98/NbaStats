@@ -20,7 +20,7 @@ export function ShootingZones({ season, type }: { season: number; type: SeasonTy
     const teamRows = Object.entries(shots.teams).map(([id, bins]) => ({ id, name: teams.get(id)?.name ?? id, team: id, z: zoneTotals(bins, shots.teamSize) }));
     return { league, players, teams: teamRows };
   }, [shots, teams]);
-  if (!shots || !model) return <Empty>No shot data for this season yet.</Empty>;
+  if (!shots || !model) return <Empty>No shot data for this season yet. Pick an earlier season from the menu at the top.</Empty>;
   const lg = model.league[zone];
   const lgPct = lg.att ? lg.made / lg.att : 0;
   const pool = who === 'players' ? model.players : model.teams;

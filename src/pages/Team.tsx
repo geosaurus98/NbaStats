@@ -77,9 +77,9 @@ export function Team() {
   return (
     <section>
       <div className="page-head">
-        <h1 className={team ? 'team-title has-team' : 'team-title'} style={team ? ({ '--team': teamColor(team) } as React.CSSProperties) : undefined}>
+        <h1 className="team-title has-team" style={{ '--team': teamColor(team ?? { id }) } as React.CSSProperties}>
           {team && <TeamLogo team={team} size={40} />}
-          {team?.name ?? 'Team'} <span className="muted">{season.label}</span>
+          {team?.name ?? FRANCHISES.find((f) => f.espnId === id)?.name ?? 'Team'} <span className="muted">{season.label}</span>
           {team && <FavouriteStar teamId={team.id} teamName={team.name} />}
         </h1>
       <h2 className="sr-only">Team details</h2>

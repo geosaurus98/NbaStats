@@ -37,7 +37,7 @@ export function SrsTable({ season }: { season: number }) {
   const teams = useTeams(season);
   const champs = useAsync(() => loadFranchiseData().then(championDna), []);
   if (data.loading) return <Loading />;
-  if (!data.data || data.data.seasons.size < 2) return <Empty>No box scores for this season yet.</Empty>;
+  if (!data.data || data.data.seasons.size < 2) return <Empty>No box scores for this season yet. Pick an earlier season from the menu at the top.</Empty>;
   const ratings = srs(data.data.games);
   const dna = currentDna(data.data.seasons);
   const rows = [...ratings].sort((a, b) => b[1].srs - a[1].srs);
@@ -88,7 +88,7 @@ export function RestTravel({ season }: { season: number }) {
   const teams = useTeams(season);
   const abbr = useMemo(() => new Map([...teams].map(([id, t]) => [id, t.abbr])), [teams]);
   if (data.loading) return <Loading />;
-  if (!data.data || data.data.seasons.size < 2) return <Empty>No box scores for this season yet.</Empty>;
+  if (!data.data || data.data.seasons.size < 2) return <Empty>No box scores for this season yet. Pick an earlier season from the menu at the top.</Empty>;
   const rows = restAndTravel(data.data.games, abbr).sort((a, b) => b.miles - a.miles);
   const sum = (f: (t: (typeof rows)[number]) => Record2) => rows.reduce((s, t) => ({ w: s.w + f(t).w, l: s.l + f(t).l, margin: s.margin + f(t).margin }), { w: 0, l: 0, margin: 0 });
   const lg = [0, 1, 2, 3].map((i) => sum((t) => t.byRest[i]));

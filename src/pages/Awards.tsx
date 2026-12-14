@@ -93,9 +93,9 @@ export function Awards() {
       ) : ballot ? (
         <YourBallot season={season.year} />
       ) : allTeams ? (
-        model?.list.length ? <AllTeams list={model.list} leagueDrtg={model.leagueDrtg} teams={teams} done={done} /> : <Empty>No box-score totals for this season yet.</Empty>
+        model?.list.length ? <AllTeams list={model.list} leagueDrtg={model.leagueDrtg} teams={teams} done={done} /> : <Empty>No box-score totals for this season yet. Pick an earlier season from the menu at the top.</Empty>
       ) : !model?.list.length ? (
-        <Empty>No box-score totals for this season yet.</Empty>
+        <Empty>No box-score totals for this season yet. Pick an earlier season from the menu at the top.</Empty>
       ) : (
         <>
           <p className="muted">

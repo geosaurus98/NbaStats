@@ -71,7 +71,7 @@ export function ShotTypeLeaders({ season, type }: { season: number; type: Season
   const [shot, setShot] = useState<ShotTypeId>('stepback');
   const [sort, setSort] = useState<'att' | 'pct'>('att');
   const teamOf = useMemo(() => new Map((snap?.box?.['2']?.players ?? []).map((r) => [r[0], r[1]])), [snap]);
-  if (!splits) return <Empty>No shot descriptions for this season yet.</Empty>;
+  if (!splits) return <Empty>No shot descriptions for this season yet. Pick an earlier season from the menu at the top.</Empty>;
   const abbr = new Map(snap!.teams.map((t) => [t.id, t.abbr]));
   const name = (id: string) => snap!.players?.[id] ?? id;
   const lg = splits.league[shot];
@@ -221,7 +221,7 @@ export function PointsBySource({ season, teamId }: { season: number; teamId?: st
   const snap = seasonSnapshot(season);
   const [hover, setHover] = useState<string | null>(null);
   const rows = snap ? pointsBySource(snap, 2) : [];
-  if (!rows.length) return teamId ? null : <Empty>No team box scores for this season yet.</Empty>;
+  if (!rows.length) return teamId ? null : <Empty>No team box scores for this season yet. Pick an earlier season from the menu at the top.</Empty>;
   const teams = new Map(snap!.teams.map((t) => [t.id, t]));
   const avg = Object.fromEntries(['total', 'paint', 'mid', 'three', 'ft', 'fastBreak'].map((k) => [k, rows.reduce((a, r) => a + ((r as unknown as Record<string, number>)[k] ?? 0), 0) / rows.length])) as Record<string, number>;
   const shown = teamId ? rows.filter((r) => r.teamId === teamId) : [...rows].sort((a, b) => b.total - a.total);
