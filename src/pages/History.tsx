@@ -247,7 +247,7 @@ function Careers({ graph, params, setParam }: ParamProps) {
                   <span className="muted small">
                     {s.from === s.to ? seasonLabel(s.from) : `${seasonLabel(s.from)} – ${seasonLabel(s.to)}`}
                     {!s.defunct && s.code !== s.key ? ` (as ${s.code})` : ''}
-                    {s.league !== 'NBA' ? ` · ${s.league}` : ''}
+                    {s.league !== 'NBA' ? `, ${s.league}` : ''}
                   </span>
                 </li>
               ))}

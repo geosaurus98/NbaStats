@@ -110,7 +110,7 @@ export function Franchise() {
           columns={seasons.map((s) => ({
             value: Math.round((pct(s) - 0.5) * 1000) / 10,
             label: `${seasonLabel(s[0])} ${s[3]}`,
-            detail: `${s[4]}-${s[5]}${titleSet.has(s[0]) ? ' · 🏆 champions' : s[6] ? ' · playoffs' : ''}`,
+            detail: `${s[4]}-${s[5]}${titleSet.has(s[0]) ? ', 🏆 champions' : s[6] ? ', playoffs' : ''}`,
           }))}
           yFormat={(v) => (v > 0 ? `+${v}` : String(v))}
         />
@@ -126,8 +126,8 @@ export function Franchise() {
               <div key={slot} className="five-player">
                 <span className="five-slot">{slot}</span>
                 <Link to={careerLink(player)}><b>{graph.data.players[player][0]}</b></Link>
-                <span className="muted small">{t.from - 1}–{t.to} · {t.g} g</span>
-                <span className="small">{(t.pts / t.g).toFixed(1)} pts · {(t.trb / t.g).toFixed(1)} reb · {(t.ast / t.g).toFixed(1)} ast</span>
+                <span className="muted small">{t.from - 1}–{t.to}, {t.g} g</span>
+                <span className="small">{(t.pts / t.g).toFixed(1)} pts, {(t.trb / t.g).toFixed(1)} reb, {(t.ast / t.g).toFixed(1)} ast</span>
               </div>
             );
           })}

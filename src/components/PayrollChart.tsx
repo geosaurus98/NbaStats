@@ -74,7 +74,7 @@ export function PayrollChart({ rows, levels, onPick }: { rows: PayrollRow[]; lev
                     height={BAR}
                     rx={w > 6 ? 3 : 0}
                     className="payroll-seg"
-                    onMouseMove={(e) => show(e, p.name, [`${money(p.salary)} · ${((p.salary / levels.cap) * 100).toFixed(1)}% of the cap`, `${r.team.abbr} · ${yearsLeft(p)} season${yearsLeft(p) === 1 ? '' : 's'} left`])}
+                    onMouseMove={(e) => show(e, p.name, [`${money(p.salary)}, ${((p.salary / levels.cap) * 100).toFixed(1)}% of the cap`, `${r.team.abbr}, ${yearsLeft(p)} season${yearsLeft(p) === 1 ? '' : 's'} left`])}
                   />
                 );
               })}

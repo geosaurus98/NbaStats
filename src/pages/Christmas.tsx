@@ -76,7 +76,7 @@ export function Christmas() {
               const done = g.state === 'post' && g.home.score != null;
               return (
                 <div key={g.id} className="card xmas-game">
-                  <div className="muted small">{formatTime(g.date)}{g.broadcasts.length ? ` · ${g.broadcasts.join(', ')}` : ''}</div>
+                  <div className="muted small">{formatTime(g.date)}{g.broadcasts.length ? `, ${g.broadcasts.join(', ')}` : ''}</div>
                   <div className="xmas-teams">
                     {team(g.away, records.get(g.away.team.id))}
                     <span className="muted">@</span>

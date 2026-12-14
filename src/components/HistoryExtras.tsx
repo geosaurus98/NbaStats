@@ -276,7 +276,7 @@ export function LotteryHistory() {
                   {open === y.year && (
                     <tr>
                       <td colSpan={5} className="left small">
-                        {y.picks.map((p) => `${p.pick}. ${p.player}`).join(' · ')}
+                        {y.picks.map((p) => `${p.pick}. ${p.player}`).join(', ')}
                         <br />
                         <span className="muted">By record: {y.order.map((t, i) => `${i + 1}. ${t[0]} ${t[2]}-${t[3]}`).join(', ')}</span>
                       </td>

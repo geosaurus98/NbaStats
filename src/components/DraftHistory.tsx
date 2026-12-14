@@ -47,7 +47,7 @@ export function DraftHistory({ graph }: { graph: Graph }) {
   const steals = pool.filter((p) => p.pick >= 15).sort((a, b) => b.pts - a.pts).slice(0, 15);
   const firsts = model.picks.filter((p) => p.pick === 1 && ofTeam(p)).sort((a, b) => b.season - a.season);
   const link = (p: { player: number; name: string }) => (p.player >= 0 ? <Link to={`/history?tab=careers&p=${encodeURIComponent(graph.data.players[p.player][0])}`}>{p.name}</Link> : <span>{p.name}</span>);
-  const career = (p: (typeof cls)[number]) => (p.player < 0 ? <span className="muted">never played</span> : `${p.seasons} season${p.seasons === 1 ? '' : 's'} · ${p.pts.toLocaleString()} pts${p.stars ? ` · ${p.stars}× All-Star` : ''}`);
+  const career = (p: (typeof cls)[number]) => (p.player < 0 ? <span className="muted">never played</span> : `${p.seasons} season${p.seasons === 1 ? '' : 's'}, ${p.pts.toLocaleString()} pts${p.stars ? `, ${p.stars}× All-Star` : ''}`);
 
   return (
     <>
@@ -79,7 +79,7 @@ export function DraftHistory({ graph }: { graph: Graph }) {
       {redraft && <Redraft picks={model.picks.filter((p) => p.season === year)} year={year} link={link} />}
       {!redraft && (
       <div className="table-wrap">
-        <h3 className="table-title">{year} draft{team ? ` · ${team}` : ''}</h3>
+        <h3 className="table-title">{year} draft{team ? `, ${team}` : ''}</h3>
         <table>
           <thead>
             <tr>
@@ -137,7 +137,7 @@ export function DraftHistory({ graph }: { graph: Graph }) {
           <div className="winners-list">
             {firsts.map((p) => (
               <div key={p.season} className="winner-row" title={p.player >= 0 ? `${p.pts.toLocaleString()} career points` : ''}>
-                <span className="muted small">{p.season}</span> {link(p)} <span className="muted small">{p.code}{p.stars ? ` · ${p.stars}× AS` : ''}</span>
+                <span className="muted small">{p.season}</span> {link(p)} <span className="muted small">{p.code}{p.stars ? `, ${p.stars}× AS` : ''}</span>
               </div>
             ))}
           </div>
@@ -193,7 +193,7 @@ function Redraft({ picks, year, link }: { picks: RedraftPick[]; year: number; li
               <td className="left">{link(p)} <span className="muted small">{p.code}</span></td>
               <td>{p.pick}</td>
               <td className="small">{p.move > 0 ? <span className="win">▲{p.move}</span> : p.move < 0 ? <span className="loss">▼{-p.move}</span> : '–'}</td>
-              <td className="left small">{p.player < 0 ? <span className="muted">never played</span> : `${p.seasons} season${p.seasons === 1 ? '' : 's'} · ${p.pts.toLocaleString()} pts${p.stars ? ` · ${p.stars}× All-Star` : ''}`}</td>
+              <td className="left small">{p.player < 0 ? <span className="muted">never played</span> : `${p.seasons} season${p.seasons === 1 ? '' : 's'}, ${p.pts.toLocaleString()} pts${p.stars ? `, ${p.stars}× All-Star` : ''}`}</td>
             </tr>
           ))}
         </tbody>
