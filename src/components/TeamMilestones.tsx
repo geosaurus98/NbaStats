@@ -39,7 +39,7 @@ export function TeamMilestones({ teamId, season }: { teamId: string; season: num
           ))}
         </ul>
       )}
-      <p className="muted small">Career totals including this season, at this season's per-game pace. Follow players (☆ on their page) to add them here. <Link to="/leaders?tab=milestones">Every milestone →</Link></p>
+      <p className="muted small">Career totals including this season, at this season's per-game pace. Follow players (☆ on their page) to add them here. <Link to="/leaders?tab=milestones">Every milestone</Link></p>
     </div>
   );
 }

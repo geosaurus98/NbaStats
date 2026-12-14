@@ -67,7 +67,7 @@ export function LastNight({ season }: { season: number }) {
   if (!digest || !digest.items.length) return null;
   return (
     <div className="card">
-      <h3>Last night in brief <span className="muted small">{formatDay(digest.day)} · {digest.games} game{digest.games === 1 ? '' : 's'}</span></h3>
+      <h3>Last night in brief <span className="muted small">{formatDay(digest.day)}, {digest.games} game{digest.games === 1 ? '' : 's'}</span></h3>
       <ul className="digest">
         {digest.items.map((i) => (
           <li key={i.id + i.kind}>
@@ -75,7 +75,7 @@ export function LastNight({ season }: { season: number }) {
           </li>
         ))}
       </ul>
-      <p className="small"><Link to="/leaders?tab=milestones">Milestones coming up →</Link> · <Link to="/leaders?tab=streaks">All streaks →</Link></p>
+      <p className="small links"><Link to="/leaders?tab=milestones">Milestones coming up</Link> <Link to="/leaders?tab=streaks">All streaks</Link></p>
     </div>
   );
 }

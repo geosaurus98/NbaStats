@@ -225,7 +225,7 @@ export function drawMini(ctx: CanvasRenderingContext2D, d: MiniData) {
     font(single ? 26 : Math.max(14, px * 0.55), 500);
     ctx.fillStyle = g.live ? '#ff6b5e' : '#9aa3ad';
     const sy = y + (single ? 40 : line * 0.75) + 2 * line - (single ? 8 : line * 0.2);
-    const status = `${isClose(g) ? 'CLOSE · ' : ''}${g.status}${g.homeWin != null ? ` · ${g.home.abbr} ${Math.round(g.homeWin * 100)}%` : ''}`;
+    const status = `${isClose(g) ? 'Close game. ' : ''}${g.status}${g.homeWin != null ? ` · ${g.home.abbr} ${Math.round(g.homeWin * 100)}%` : ''}`;
     ctx.fillText(status, 20, sy);
     if (single && g.lastPlay) {
       font(22, 400);
@@ -274,7 +274,7 @@ function drawDetail(ctx: CanvasRenderingContext2D, g: MiniGame, font: (px: numbe
   });
   font(22, 600);
   ctx.fillStyle = g.live ? '#ff6b5e' : '#9aa3ad';
-  ctx.fillText(`${isClose(g) ? 'CLOSE · ' : ''}${g.status}${g.homeWin != null ? ` · ${g.home.abbr} ${Math.round(g.homeWin * 100)}% to win` : ''}`, 20, 196);
+  ctx.fillText(`${isClose(g) ? 'Close game. ' : ''}${g.status}${g.homeWin != null ? ` · ${g.home.abbr} ${Math.round(g.homeWin * 100)}% to win` : ''}`, 20, 196);
   if (g.homeWin != null) {
     ctx.fillStyle = '#333a44';
     ctx.fillRect(20, 214, w - 40, 6);

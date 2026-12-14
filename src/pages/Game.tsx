@@ -64,11 +64,11 @@ export function Game() {
 
   return (
     <section>
-      <p className="muted">
+      <p className="muted links">
         <Link to={day ? `/scores?date=${day}` : '/scores'}>← {day ? formatDay(toISODate(new Date(game.date))) : 'Scores'}</Link>
-        {game.venue && ` · ${game.venue}`}
-        {game.note && ` · ${game.note}`}
-        {data.officials?.length ? <> · <Link to="/insights?tab=refs">Officials</Link>: {data.officials.join(', ')}</> : null}
+        {game.venue && <span>{game.venue}</span>}
+        {game.note && <span>{game.note}</span>}
+        {data.officials?.length ? <span><Link to="/insights?tab=refs">Officials</Link>: {data.officials.join(', ')}</span> : null}
       </p>
       <h1 className="sr-only">{game.away.team.name} at {game.home.team.name}</h1>
       <h2 className="sr-only">Score and game details</h2>
@@ -83,6 +83,33 @@ export function Game() {
         </div>
         <BugTeam c={game.home} showScore={game.state !== 'pre'} home />
       </div>
+      {periods > 0 && (
+        <div className="board-lines">
+          <table>
+            <caption className="sr-only">Points by quarter</caption>
+            <thead>
+              <tr>
+                <th className="left" scope="col">Team</th>
+                {Array.from({ length: periods }, (_, i) => (
+                  <th key={i} scope="col">{i < 4 ? `Q${i + 1}` : `OT${i > 4 ? i - 3 : ''}`}</th>
+                ))}
+                <th scope="col">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[game.away, game.home].map((c) => (
+                <tr key={c.team.id}>
+                  <th className="left" scope="row"><i style={{ background: teamColor(c.team) }} aria-hidden />{c.team.abbr}</th>
+                  {Array.from({ length: periods }, (_, i) => (
+                    <td key={i}>{c.linescores[i] ?? '-'}</td>
+                  ))}
+                  <td className="total">{c.score}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       {game.state !== 'post' && (
         <p className="mini-row">
           <CloseAlertToggle />{' '}
@@ -96,32 +123,6 @@ export function Game() {
         </p>
       )}
 
-      {periods > 0 && (
-        <div className="table-wrap narrow">
-          <table>
-            <thead>
-              <tr>
-                <th className="left">Team</th>
-                {Array.from({ length: periods }, (_, i) => (
-                  <th key={i}>{i < 4 ? `Q${i + 1}` : `OT${i > 4 ? i - 3 : ''}`}</th>
-                ))}
-                <th>T</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[game.away, game.home].map((c) => (
-                <tr key={c.team.id}>
-                  <td className="left">{c.team.abbr}</td>
-                  {Array.from({ length: periods }, (_, i) => (
-                    <td key={i}>{c.linescores[i] ?? '-'}</td>
-                  ))}
-                  <td><b>{c.score}</b></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
 
       {game.state === 'pre' ? (
         <>
@@ -229,7 +230,7 @@ function BoxScore({ box }: { box: TeamBox }) {
   const pf = box.labels.indexOf('PF');
   return (
     <>
-      <h2 className="team-title">
+      <h2 className="team-title has-team" style={{ '--team': teamColor(box.team) } as React.CSSProperties}>
         <TeamLogo team={box.team} size={24} /> {box.team.name}
       </h2>
       <div className="table-wrap">

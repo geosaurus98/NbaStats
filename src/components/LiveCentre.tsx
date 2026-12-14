@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import type { GameSummary, TeamBox } from '../api/types';
 import { currentRun, foulTrouble, fouledOut, mmss, onCourt, teamFouls } from '../lib/liveGame';
 import { TeamLogo } from './TeamLogo';
+import { teamColor } from '../lib/franchises';
 
 const periodName = (p: number) => (p <= 4 ? `Q${p}` : `OT${p - 4}`);
 
@@ -32,7 +33,7 @@ export function LiveCentre({ summary }: { summary: GameSummary }) {
         {favWp != null && (
           <div className="tile">
             <div className="tile-value">{Math.round(favWp * 100)}%</div>
-            <div className="tile-label">{fav.abbr} win probability{swing ? ` · ${swing > 0 ? home.abbr : away.abbr} +${Math.abs(swing)} in the last 5 min` : ''}</div>
+            <div className="tile-label">{fav.abbr} win probability{swing ? `, ${swing > 0 ? home.abbr : away.abbr} up ${Math.abs(swing)} points in the last 5 minutes` : ''}</div>
             <div className="wp-bar" aria-hidden>
               <span style={{ width: `${(1 - (wp ?? 0.5)) * 100}%`, background: 'var(--series-2)' }} />
               <span style={{ width: `${(wp ?? 0.5) * 100}%`, background: 'var(--series-1)' }} />
@@ -49,7 +50,7 @@ export function LiveCentre({ summary }: { summary: GameSummary }) {
           return (
             <div key={t.id} className="tile">
               <div className="tile-value">{n}</div>
-              <div className="tile-label">{t.abbr} team fouls in {periodName(period)}{n >= 5 ? ' · opponent in the bonus' : ''}</div>
+              <div className="tile-label">{t.abbr} team fouls in {periodName(period)}{n >= 5 ? <><br /><b className="bonus">{t.id === home.id ? away.abbr : home.abbr} in the bonus</b></> : null}</div>
             </div>
           );
         })}
@@ -66,7 +67,7 @@ export function LiveCentre({ summary }: { summary: GameSummary }) {
         {feed.slice(-8).reverse().map((f) => (
           <li key={f.id} className={f.scoring ? 'scoring' : undefined}>
             <span className="feed-time muted small">{periodName(f.period)} {f.clock}</span>
-            <span className="feed-team small">{f.teamId === home.id ? home.abbr : f.teamId === away.id ? away.abbr : ''}</span>
+            <span className="feed-team small" style={f.teamId === home.id || f.teamId === away.id ? ({ '--team': teamColor(f.teamId === home.id ? home : away) } as React.CSSProperties) : undefined}>{f.teamId === home.id ? home.abbr : f.teamId === away.id ? away.abbr : ''}</span>
             <span className="feed-text">{f.text}</span>
             <span className="feed-score small">{away.abbr} {f.away}-{f.home} {home.abbr}</span>
           </li>

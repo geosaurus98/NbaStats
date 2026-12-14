@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { teamColor } from '../lib/franchises';
 import { InjuryHistoryCard, VsTeamsCard } from '../components/PlayerHistory';
 import { PlayerDevelopment } from '../components/Development';
 import { RestCard } from '../components/SeasonExtras';
@@ -74,7 +75,7 @@ export function Player() {
   return (
     <section>
       {profile.error && <ErrorBox error={profile.error} />}
-      <div className="player-head">
+      <div className={p?.team ? 'player-head has-team' : 'player-head'} style={p?.team ? ({ '--team': teamColor(p.team) } as React.CSSProperties) : undefined}>
         {p?.headshot && <img className="headshot" src={p.headshot} alt="" width={96} height={70} />}
         <div>
           <h1>{p?.name ?? (profile.loading ? 'Loading…' : 'Player')} {(p?.name || snapshotName) && <FollowButton playerId={id} name={p?.name ?? snapshotName!} />}</h1>
@@ -223,7 +224,7 @@ export function Player() {
           {type === 'regular' && <AgingCurve playerId={id} season={season.year} />}
           <PlayerDevelopment playerId={id} season={season.year} />
           <SalaryHistory playerId={id} />
-          {p?.name && <p className="small"><Link to={`/history?tab=careers&p=${encodeURIComponent(p.name)}`}>Full career, season by season →</Link></p>}
+          {p?.name && <p className="small"><Link to={`/history?tab=careers&p=${encodeURIComponent(p.name)}`}>Full career, season by season</Link></p>}
         </>
       )}
     </section>

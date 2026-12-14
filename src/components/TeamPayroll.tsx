@@ -68,7 +68,7 @@ export function TeamPayroll({ teamId }: { teamId: string }) {
         columns={committed.map((v, y) => ({ value: Math.round(v / 1e5) / 10, label: seasonName(y), tick: seasonName(y), detail: `${money(v)} committed to ${all.filter((p) => p.salaries[y]).length} players` }))}
         yFormat={(v) => `$${v}M`}
       />
-      <p className="muted small">Future seasons drop as contracts end; options are counted as if picked up. <Link to="/salaries">Every team's payroll →</Link></p>
+      <p className="muted small">Future seasons drop as contracts end; options are counted as if picked up. <Link to="/salaries">Every team's payroll</Link></p>
     </div>
   );
 }

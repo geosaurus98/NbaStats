@@ -562,7 +562,7 @@ function ArchetypeLine({ a, also, inline }: { a: ArchetypeId; also: ArchetypeId;
   const line = (
     <p className="small">
       Plays like a <b>{info.label.toLowerCase()}</b> ({info.desc.toLowerCase()}), with a touch of {ARCHETYPES.find((x) => x.id === also)!.label.toLowerCase()}.{' '}
-      <Link to="/insights?tab=archetypes">All archetypes →</Link>
+      <Link to="/insights?tab=archetypes">All archetypes</Link>
     </p>
   );
   return inline ? line : <div className="card">{line}</div>;
@@ -589,7 +589,7 @@ export function StyleTwins({ playerId, season }: { playerId: string; season: num
           </li>
         ))}
       </ol>
-      <p className="small"><Link to={`/compare?p=${playerId},${twins[0].id}`}>Compare with {snap.players?.[twins[0].id]} →</Link> · <Link to="/history?tab=similar">Similar seasons in history →</Link></p>
+      <p className="small links"><Link to={`/compare?p=${playerId},${twins[0].id}`}>Compare with {snap.players?.[twins[0].id]}</Link> <Link to="/history?tab=similar">Similar seasons in history</Link></p>
     </div>
   );
 }

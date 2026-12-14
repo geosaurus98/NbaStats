@@ -48,12 +48,9 @@ export function Scores() {
           <button onClick={() => setDate(addDays(date, 1))} aria-label="Next day">›</button>
         </div>
       </div>
-      <p className="muted">
-        {slateLabel(date, (data ?? []).map((g) => g.date))}
-        {(date < season.start || date > season.end) && ` · outside the ${season.label} season`}
-        {' · '}
+      <p className="muted links">
+        <span>{slateLabel(date, (data ?? []).map((g) => g.date))}{(date < season.start || date > season.end) && `, outside the ${season.label} season`}</span>
         <button className="link" onClick={() => setDate(season.start)}>Opening night</button>
-        {' · '}
         <button className="link" onClick={() => setDate(season.regularEnd)}>Final regular-season day</button>
       </p>
       {data && data.some((g) => g.state !== 'post') && (

@@ -103,7 +103,7 @@ export function GuessPlayer({ graph, era }: { graph: Graph; era: Era }) {
     <>
       <p className="muted">Whose career is this? Teams in order (today's franchise names). {GUESSES} guesses; every miss unlocks a hint.</p>
       <div className="actions">
-        <span className="chip static">{daily ? `Daily · ${todayKey()}` : 'Random player'}</span>
+        <span className="chip static">{daily ? `Daily: ${todayKey()}` : 'Random player'}</span>
         <button className="chip" onClick={() => setSeed(randomKey('guess', era))}>🎲 New random player</button>
         {!daily && <button className="chip" onClick={() => setSeed(dailyKey('guess', era))}>Back to today's</button>}
       </div>

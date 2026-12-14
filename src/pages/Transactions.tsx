@@ -108,7 +108,7 @@ export function TeamMoves({ teamId }: { teamId: string }) {
           </li>
         ))}
       </ul>
-      <p className="muted small"><Link to={`/transactions?team=${teamId}`}>Every move this season →</Link></p>
+      <p className="muted small"><Link to={`/transactions?team=${teamId}`}>Every move this season</Link></p>
     </div>
   );
 }

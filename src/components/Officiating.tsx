@@ -175,7 +175,7 @@ export function RefCrew({ officials, season }: { officials: string[]; season: nu
           </tbody>
         </table>
       </div>
-      <p className="muted small">This season’s regular-season games each official has worked. <Link to="/insights?tab=refs">Every referee →</Link></p>
+      <p className="muted small">This season’s regular-season games each official has worked. <Link to="/insights?tab=refs">Every referee</Link></p>
     </div>
   );
 }

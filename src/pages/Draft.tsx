@@ -69,7 +69,7 @@ function Order({ season }: { season: number }) {
   return (
     <>
       <DraftLottery model={model.data} season={season} />
-      <p className="small"><Link to="/draft?tab=lotteries">Every lottery since 1985 →</Link> · <Link to="/draft?tab=classes">Every draft class →</Link></p>
+      <p className="small links"><Link to="/draft?tab=lotteries">Every lottery since 1985</Link> <Link to="/draft?tab=classes">Every draft class</Link></p>
     </>
   );
 }

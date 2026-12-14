@@ -10,7 +10,7 @@ import { TeamLogo } from '../components/TeamLogo';
 import { useFavourite } from '../FavouriteContext';
 import { useAsync } from '../hooks/useAsync';
 import { formatShortDate, formatTime } from '../lib/dates';
-import { FRANCHISES } from '../lib/franchises';
+import { FRANCHISES, teamColor } from '../lib/franchises';
 import { isFinal } from '../lib/league';
 import { lotteryField, lotteryFormat } from '../lib/lottery';
 import { scheduleAhead } from '../lib/scheduleAhead';
@@ -82,13 +82,13 @@ function Hub({ teamId }: { teamId: string }) {
   return (
     <section>
       <div className="page-head">
-        <h1 className="team-title">
+        <h1 className="team-title has-team" style={{ '--team': teamColor(team) } as React.CSSProperties}>
           <TeamLogo team={team} size={44} /> {team.name} <span className="muted">{season.label}</span>
         </h1>
         <h2 className="sr-only">Your team</h2>
         <div className="actions">
-          <Link className="chip" to={`/team/${teamId}`}>Team page →</Link>
-          {franchise && <Link className="chip" to={`/franchise/${franchise.id}`}>History →</Link>}
+          <Link className="chip" to={`/team/${teamId}`}>Team page</Link>
+          {franchise && <Link className="chip" to={`/franchise/${franchise.id}`}>History</Link>}
           <button className="chip" onClick={() => toggleFavourite(teamId)}>Change team</button>
         </div>
       </div>
@@ -127,7 +127,7 @@ function Hub({ teamId }: { teamId: string }) {
           {ahead && (
             <p className="muted small">
               {ahead.left} games left · {ahead.home} home, {ahead.road} road · opponents' win % {ahead.oppPct.toFixed(3).replace(/^0/, '')} · {ahead.backToBacks} back-to-backs ·{' '}
-              <Link to="/rankings?tab=schedule">compare →</Link>
+              <Link to="/rankings?tab=schedule">compare</Link>
             </p>
           )}
         </div>

@@ -29,7 +29,7 @@ import { PageTabs, usePageTab, type PageTab } from '../components/PageTabs';
 import { formatShortDate, formatTime, parseISODate, toISODate } from '../lib/dates';
 import { downloadFile, gamesToICS } from '../lib/ics';
 import { countsInStandings, isFinal, raceSeries, sides, won } from '../lib/league';
-import { FRANCHISES } from '../lib/franchises';
+import { FRANCHISES, teamColor } from '../lib/franchises';
 import { useSeason } from '../SeasonContext';
 import { SeasonTypeToggle } from '../components/SeasonTypeToggle';
 import { signed } from '../lib/format';
@@ -77,7 +77,7 @@ export function Team() {
   return (
     <section>
       <div className="page-head">
-        <h1 className="team-title">
+        <h1 className={team ? 'team-title has-team' : 'team-title'} style={team ? ({ '--team': teamColor(team) } as React.CSSProperties) : undefined}>
           {team && <TeamLogo team={team} size={40} />}
           {team?.name ?? 'Team'} <span className="muted">{season.label}</span>
           {team && <FavouriteStar teamId={team.id} teamName={team.name} />}
@@ -94,7 +94,7 @@ export function Team() {
         )}
         <Link className="chip" to={`/h2h?a=${id}`}>Compare head-to-head</Link>
         {FRANCHISES.find((f) => f.espnId === id) && (
-          <Link className="chip" to={`/franchise/${FRANCHISES.find((f) => f.espnId === id)!.id}`}>Franchise history →</Link>
+          <Link className="chip" to={`/franchise/${FRANCHISES.find((f) => f.espnId === id)!.id}`}>Franchise history</Link>
         )}
       </div>
       {loading && <Loading />}
@@ -162,7 +162,7 @@ export function Team() {
         </>
       )}
 
-      {tab === 'payroll' && (season.year === DEFAULT_SEASON ? <TeamPayroll teamId={id} /> : <Empty>Payrolls are for the current season ({seasonInfo(DEFAULT_SEASON).label}) only. <Link to={`/team/${id}?tab=payroll`} onClick={() => setSeasonYear(DEFAULT_SEASON)}>Switch to it →</Link></Empty>)}
+      {tab === 'payroll' && (season.year === DEFAULT_SEASON ? <TeamPayroll teamId={id} /> : <Empty>Payrolls are for the current season ({seasonInfo(DEFAULT_SEASON).label}) only. <Link to={`/team/${id}?tab=payroll`} onClick={() => setSeasonYear(DEFAULT_SEASON)}>Switch to it</Link></Empty>)}
 
       {tab === 'schedule' && games.length > 0 && (
         <>

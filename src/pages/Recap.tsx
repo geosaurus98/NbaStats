@@ -215,7 +215,7 @@ export function Recap() {
           )}
         </div>
       </div>
-      <p className="muted small">Weeks run Monday to Sunday on US dates. Upsets use each team's Elo rating going into the game, with home court. <Link to="/projections?tab=ratings">Power ratings →</Link></p>
+      <p className="muted small">Weeks run Monday to Sunday on US dates. Upsets use each team's Elo rating going into the game, with home court. <Link to="/projections?tab=ratings">Power ratings</Link></p>
     </section>
   );
 }

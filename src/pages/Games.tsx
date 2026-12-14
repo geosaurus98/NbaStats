@@ -187,7 +187,7 @@ function GridGame({ graph, era }: { graph: Graph; era: Era }) {
         Deeper cuts score more.
       </p>
       <div className="actions">
-        <span className="chip static">{daily ? `Daily grid · ${todayKey()}` : 'Random grid'}</span>
+        <span className="chip static">{daily ? `Daily grid: ${todayKey()}` : 'Random grid'}</span>
         <button className="chip" onClick={() => setSeed(randomKey('grid', era))}>🎲 New random grid</button>
         {!daily && <button className="chip" onClick={() => setSeed(dailyKey('grid', era))}>Back to today's</button>}
       </div>
@@ -345,7 +345,7 @@ function ConnectGame({ graph, era }: { graph: Graph; era: Era }) {
         shortest chain takes {puzzle.optimal} links.
       </p>
       <div className="actions">
-        <span className="chip static">{daily ? `Daily puzzle · ${todayKey()}` : 'Random puzzle'}</span>
+        <span className="chip static">{daily ? `Daily puzzle: ${todayKey()}` : 'Random puzzle'}</span>
         <button className="chip" onClick={() => setSeed(randomKey('connect', era))}>🎲 New random pair</button>
         {!daily && <button className="chip" onClick={() => setSeed(dailyKey('connect', era))}>Back to today's</button>}
       </div>
@@ -409,7 +409,7 @@ function ConnectGame({ graph, era }: { graph: Graph; era: Era }) {
         {over && (
           <p className="muted small">
             One shortest chain: {best.map((l) => players[l.player][0]).join(' → ')}.{' '}
-            <Link to={`/degrees?c=${encodeURIComponent(players[puzzle.start][0])}&t=${encodeURIComponent(players[puzzle.target][0])}`}>See it on the 6 Degrees map →</Link>
+            <Link to={`/degrees?c=${encodeURIComponent(players[puzzle.start][0])}&t=${encodeURIComponent(players[puzzle.target][0])}`}>See it on the 6 Degrees map</Link>
           </p>
         )}
       </div>

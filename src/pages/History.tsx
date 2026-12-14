@@ -320,7 +320,7 @@ function Compare({ graph, params, setParam }: ParamProps) {
               {result.shared.length
                 ? `Teammates on: ${result.shared.map((r) => `${seasonLabel(graph.data.rosters[r][0])} ${graph.data.rosters[r][2]}`).join(', ')} (shaded).`
                 : 'Never teammates.'}{' '}
-              <Link to={`/degrees?c=${encodeURIComponent(players[a][0])}&t=${encodeURIComponent(players[b][0])}`}>See the teammate chain →</Link>
+              <Link to={`/degrees?c=${encodeURIComponent(players[a][0])}&t=${encodeURIComponent(players[b][0])}`}>See the teammate chain</Link>
             </p>
           </div>
           <CareerArc graph={graph} players={[a, b]} />

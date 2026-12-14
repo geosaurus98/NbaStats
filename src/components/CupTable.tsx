@@ -32,7 +32,7 @@ export function CupTable({ season, conferences }: { season: number; conferences:
       <div className="cup-groups">
         {groups.map((g) => (
           <div key={`${g.conference}${g.index}`} className="table-wrap">
-            <h3 className="table-title">{g.conference} · Group {g.index}</h3>
+            <h3 className="table-title">{g.conference}, group {g.index}</h3>
             <table>
               <thead>
                 <tr>

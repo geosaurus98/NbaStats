@@ -51,7 +51,7 @@ export function Christmas() {
       {best.map((b) => (
         <li key={`${b.gameId}-${b.playerId}`}>
           <Link to={`/player/${b.playerId}`}>{names[b.playerId] ?? b.playerId}</Link> <span className="muted small">{teams.get(b.teamId)?.abbr}</span>: {b.pts} pts, {b.reb} reb, {b.ast} ast{' '}
-          <Link to={`/game/${b.gameId}`} className="small">game →</Link>
+          <Link to={`/game/${b.gameId}`} className="small">game</Link>
         </li>
       ))}
     </ol>
@@ -87,7 +87,7 @@ export function Christmas() {
                   ) : (
                     <p>Model pick: <b>{fav.team.abbr}</b> {Math.round(Math.max(p, 1 - p) * 100)}%</p>
                   )}
-                  <Link to={`/game/${g.id}`} className="small">{done ? 'Box score →' : 'Preview →'}</Link>
+                  <Link to={`/game/${g.id}`} className="small">{done ? 'Box score' : 'Preview'}</Link>
                 </div>
               );
             })}

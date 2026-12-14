@@ -122,7 +122,7 @@ export function PerfectSeason({ graph, era }: { graph: Graph; era: Era }) {
         {era === 'all' ? ' Eras run from the 1970s (1973-74 on, when steals and blocks start in the records) to the 2020s.' : ' Eras: the 2000s, 2010s and 2020s.'}
       </p>
       <div className="actions">
-        <span className="chip static">{daily ? `Daily draft · ${seed.slice(-10)}` : 'Random draft'}</span>
+        <span className="chip static">{daily ? `Daily draft: ${seed.slice(-10)}` : 'Random draft'}</span>
         <button className="chip" onClick={() => setSeed(randomKey('perfect', era))}>🎲 New random draft</button>
         {!daily && <button className="chip" onClick={() => setSeed(dailyKey('perfect', era))}>Back to today's</button>}
       </div>
@@ -227,7 +227,7 @@ export function PerfectSeason({ graph, era }: { graph: Graph; era: Era }) {
               label="Share result"
               text={`🏀 NBA Stats Hub · Perfect Season ${daily ? seed.slice(-10) : ''}${era === 'modern' ? ' (since 2000)' : ''}\n${result.wins}-${result.losses} ${result.wins === 82 ? '🏆' : ''}\n${SLOTS.map((s) => `${s} ${name(team[s]!.player)} '${String(team[s]!.season).slice(2)}`).join('\n')}`}
             />{' '}
-            <Link to="/history" className="small">See their careers in History →</Link>
+            <Link to="/history" className="small">See their careers in History</Link>
           </p>
         </div>
       )}

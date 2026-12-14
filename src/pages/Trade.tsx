@@ -232,7 +232,7 @@ export function Trade() {
       )}
       <p className="muted small">
         Salary matching is simplified from the 2023 agreement: under the cap afterwards, anything goes; over it, a team can take back 200% + $250K of small outgoing salary, outgoing + $7.5M in the middle band and 125% + $250K at the top (bands grown with the cap); above the first apron afterwards, no more than it sends. With three teams each team is checked on everything it sends and gets. Roster limits, trade kickers, cash and aggregation limits aren't checked, and picks are each team's own (protections and picks already traded aren't tracked). Odds after the trade move each team's Elo by the players' Win Shares per game over the games left, then simulate the season {SIMS.toLocaleString()} times. {levels.estimated ? 'Cap figures are estimates. ' : ''}
-        <Link to="/salaries">Every team's payroll →</Link>
+        <Link to="/salaries">Every team's payroll</Link>
       </p>
     </section>
   );

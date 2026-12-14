@@ -42,7 +42,7 @@ export function CoachCard({ teamId }: { teamId: string }) {
         </p>
       )}
       {execs.length > 0 && <p className="small"><b>Front office:</b> {execs.map((e) => `${e.name} (since ${year(e.start)})`).join(', ')}</p>}
-      <p className="muted small"><Link to={`/franchise/${f.id}#staff`}>Every coach and executive in team history →</Link></p>
+      <p className="muted small"><Link to={`/franchise/${f.id}#staff`}>Every coach and executive in team history</Link></p>
     </div>
   );
 }

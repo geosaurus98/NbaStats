@@ -54,9 +54,9 @@ export function MyTeamCard({ season }: { season: number }) {
   const team = data.team ?? us.team;
 
   let headline: string;
-  if (g === live) headline = `LIVE · ${g.statusDetail} · ${us.score}-${them.score}`;
-  else if (g === next) headline = `Next game ${countdown(new Date(g.date).getTime() - now)} · ${formatDay(toISODate(new Date(g.date)))} ${formatTime(g.date)}`;
-  else headline = `Last game: ${won(g, favouriteId) ? 'W' : 'L'} ${us.score}-${them.score} · ${formatDay(toISODate(new Date(g.date)))}`;
+  if (g === live) headline = `Live: ${g.statusDetail}, ${us.score}-${them.score}`;
+  else if (g === next) headline = `Next game ${countdown(new Date(g.date).getTime() - now)}, ${formatDay(toISODate(new Date(g.date)))} ${formatTime(g.date)}`;
+  else headline = `Last game: ${won(g, favouriteId) ? 'W' : 'L'} ${us.score}-${them.score}, ${formatDay(toISODate(new Date(g.date)))}`;
 
   // A mini scoreboard for today's game: live now, or tipping off within 12 hours.
   const soon = g === live || (g === next && new Date(g.date).getTime() - now < 12 * 36e5);
@@ -64,7 +64,7 @@ export function MyTeamCard({ season }: { season: number }) {
     <Link to={`/game/${g.id}`} className="my-team card">
       <TeamLogo team={team} size={40} />
       <div>
-        <div className="muted small">★ My team · {team.name}</div>
+        <div className="muted small">★ {team.name}</div>
         <div className="my-team-line">
           {us.homeAway === 'home' ? 'vs' : '@'} {them.team.name}
         </div>

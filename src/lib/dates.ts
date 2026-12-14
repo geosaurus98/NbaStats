@@ -54,5 +54,5 @@ export function slateLabel(usDay: string, gameTimes: string[]): string {
   const local = [...new Set(gameTimes.map((t) => toISODate(new Date(t))))].sort();
   if (!local.length || (local.length === 1 && local[0] === usDay)) return formatDay(usDay);
   const days = local.length === 1 ? formatDay(local[0]) : `${formatDay(local[0])} – ${formatDay(local[local.length - 1])}`;
-  return `${days} your time · ${formatDay(usDay)} in the US`;
+  return `${days} your time (${formatDay(usDay)} in the US)`;
 }
