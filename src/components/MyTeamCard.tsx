@@ -82,7 +82,7 @@ export function MyTeamCard({ season }: { season: number }) {
           live={g === live}
           load={async () => {
             const s = await fetchSummary(g.id, true);
-            return { title: `${s.game.away.team.abbr} @ ${s.game.home.team.abbr}`, games: [fromGame(s.game, s.pbp.feed)], updated: new Date() };
+            return { title: `${s.game.away.team.abbr} @ ${s.game.home.team.abbr}`, games: [fromGame(s.game, s.pbp.feed, s.teams)], updated: new Date() };
           }}
         />{' '}
         <CloseAlertToggle />

@@ -88,7 +88,7 @@ export function Game() {
             live={game.state === 'in'}
             load={async () => {
               const s = await fetchSummary(id, true);
-              return { title: `${s.game.away.team.abbr} @ ${s.game.home.team.abbr}`, games: [fromGame(s.game, s.pbp.feed)], updated: new Date() };
+              return { title: `${s.game.away.team.abbr} @ ${s.game.home.team.abbr}`, games: [fromGame(s.game, s.pbp.feed, s.teams)], updated: new Date() };
             }}
           />
         </p>

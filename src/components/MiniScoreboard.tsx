@@ -32,7 +32,7 @@ export function MiniScoreboardButton({ load, games = 1, label = 'Mini scoreboard
     setError('');
     stop.current();
     const mode = miniMode();
-    const height = games === 1 ? 190 : Math.min(420, 60 + games * 72);
+    const height = games === 1 ? 340 : Math.min(420, 60 + games * 72);
     let render: (d: MiniData) => void;
     let closeWindow: () => void;
     let onClosed: (cb: () => void) => void;
@@ -50,7 +50,7 @@ export function MiniScoreboardButton({ load, games = 1, label = 'Mini scoreboard
       } else if (mode === 'video') {
         const canvas = document.createElement('canvas');
         canvas.width = 640;
-        canvas.height = games === 1 ? 360 : 400;
+        canvas.height = 400;
         const ctx = canvas.getContext('2d')!;
         drawMini(ctx, { title: 'Loading…', games: [], updated: new Date() });
         const video = document.createElement('video');
