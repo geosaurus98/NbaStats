@@ -33,7 +33,7 @@ export function Fantasy() {
   const rows = useMemo(() => (data ? fantasyTable(data, mode === 'nine' ? 'espn' : mode) : []), [data, mode]);
   const abbr = useMemo(() => new Map((snap?.teams ?? []).map((t) => [t.id, t.abbr])), [snap]);
   if (loading) return <Loading />;
-  if (!rows.length) return <Empty>No games for this season yet.</Empty>;
+  if (!rows.length) return <Empty>No games for this season yet. Pick an earlier season from the menu at the top.</Empty>;
   const maxG = Math.max(...rows.map((r) => r.games));
   const qualified = rows.filter((r) => r.games >= Math.max(1, maxG * 0.3));
   const value = (r: (typeof rows)[number]) => (mode === 'nine' ? r.nineCat : r.fppg);

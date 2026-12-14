@@ -11,7 +11,7 @@ export function SeasonHighs({ season, seasonType }: { season: number; seasonType
 
   if (loading) return <Loading label="Loading game logs for the league's top players… (this takes a few seconds)" />;
   if (error) return <ErrorBox error={error} />;
-  if (!data || data.poolSize === 0) return <Empty>No games yet.</Empty>;
+  if (!data || data.poolSize === 0) return <Empty>No games yet. Pick an earlier season from the menu at the top.</Empty>;
 
   return (
     <>

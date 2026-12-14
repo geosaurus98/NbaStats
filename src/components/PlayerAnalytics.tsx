@@ -30,7 +30,7 @@ export function OnOffLeaders({ season, type }: { season: number; type: SeasonTyp
   const abbr = useAbbr(season);
   const [worst, setWorst] = useState(false);
   const teams = snap?.lineups?.[String(type)];
-  if (!teams) return <Empty>No lineup data for this season yet.</Empty>;
+  if (!teams) return <Empty>No lineup data for this season yet. Pick an earlier season from the menu at the top.</Empty>;
   const all = Object.entries(teams).flatMap(([team, t]) =>
     t.onOff.map(([id, on, opf, opa, g, gpf, gpa]) => ({ id, team, on, off: g - on, onNet: per48(opf, opa, on), offNet: per48(gpf - opf, gpa - opa, g - on) })),
   );
@@ -107,7 +107,7 @@ export function ShotQuality({ season, type }: { season: number; type: SeasonType
       return [{ id, name: p.name, team: p.team, att, quality, efg, making: efg - quality }];
     });
   }, [shots]);
-  if (!model?.length) return <Empty>No shot locations for this season yet.</Empty>;
+  if (!model?.length) return <Empty>No shot locations for this season yet. Pick an earlier season from the menu at the top.</Empty>;
   const byMaking = [...model].sort((a, b) => b.making - a.making);
   const labelled = new Set([...byMaking.slice(0, 6), ...byMaking.slice(-4)].map((p) => p.id));
   const points: ScatterPoint[] = model.map((p) => ({
@@ -195,7 +195,7 @@ export function AdvancedLeaders({ season }: { season: number }) {
   const [sort, setSort] = useState<AdvKey>('ws');
   const rows = useMemo(() => (snap?.box?.['2'] && data.data ? playerAdvanced(snap.box['2'], data.data.seasons) : []), [snap, data.data]);
   if (data.loading) return <Loading />;
-  if (!rows.length) return <Empty>No box scores for this season yet.</Empty>;
+  if (!rows.length) return <Empty>No box scores for this season yet. Pick an earlier season from the menu at the top.</Empty>;
   const maxG = Math.max(...rows.map((r) => r.g));
   const qualified = rows.filter((r) => r.g >= Math.max(1, maxG * 0.4) && r.min / r.g >= 15);
   const sorted = [...qualified].sort((a, b) => (sort === 'drtg' ? a[sort] - b[sort] : b[sort] - a[sort])).slice(0, 50);
@@ -307,7 +307,7 @@ export function BuildYourOwn({ season }: { season: number }) {
     ) as Record<BuildKey, { m: number; sd: number }>;
     return raw.map((p) => ({ ...p, z: Object.fromEntries(BUILD.map(({ id }) => [id, (p.stats[id] - z[id].m) / z[id].sd])) as Record<BuildKey, number> }));
   }, [snap]);
-  if (!pool.length) return <Empty>No box scores for this season yet.</Empty>;
+  if (!pool.length) return <Empty>No box scores for this season yet. Pick an earlier season from the menu at the top.</Empty>;
   const total = BUILD.reduce((s, b) => s + w[b.id], 0) || 1;
   const ranked = pool
     .map((p) => ({ ...p, score: BUILD.reduce((s, b) => s + w[b.id] * p.z[b.id], 0) / total }))

@@ -154,7 +154,7 @@ export function ModelReportCard({ model }: { model: Model }) {
     [model],
   );
   const team = new Map(model.teams.map((t) => [t.id, t]));
-  if (!report.overall.games) return <Empty>No games yet.</Empty>;
+  if (!report.overall.games) return <Empty>No games yet. Pick an earlier season from the menu at the top.</Empty>;
   const o = report.overall;
   return (
     <>

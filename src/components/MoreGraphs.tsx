@@ -41,7 +41,7 @@ export function UsageEfficiency({ season }: { season: number }) {
   const navigate = useNavigate();
   const snap = seasonSnapshot(season);
   const box = snap?.box?.['2'];
-  if (!box) return <Empty>No box scores for this season yet.</Empty>;
+  if (!box) return <Empty>No box scores for this season yet. Pick an earlier season from the menu at the top.</Empty>;
   const rows = usageRows(box, snap.players ?? {});
   if (rows.length < 5) return <Empty>Too early in the season: players need a few more games.</Empty>;
   const abbr = new Map(snap.teams.map((t) => [t.id, t.abbr]));

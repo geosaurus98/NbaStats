@@ -78,7 +78,7 @@ export function Player() {
       <div className={p?.team ? 'player-head has-team' : 'player-head'} style={p?.team ? ({ '--team': teamColor(p.team) } as React.CSSProperties) : undefined}>
         {p?.headshot && <img className="headshot" src={p.headshot} alt="" width={96} height={70} />}
         <div>
-          <h1>{p?.name ?? (profile.loading ? 'Loading…' : 'Player')} {(p?.name || snapshotName) && <FollowButton playerId={id} name={p?.name ?? snapshotName!} />}</h1>
+          <h1>{p?.name ?? snapshotName ?? (profile.loading ? 'Loading…' : 'Player')} {(p?.name || snapshotName) && <FollowButton playerId={id} name={p?.name ?? snapshotName!} />}</h1>
       <h2 className="sr-only">Season</h2>
           <p className="muted">
             {p?.team && (
@@ -108,7 +108,7 @@ export function Player() {
       <PageTabs tabs={PLAYER_TABS} active={tab} onChange={setTab} label="Player sections" />
 
       {log.loading && (tab === 'overview' || tab === 'games') && <Loading label="Loading game log…" />}
-      {log.error && (tab === 'overview' || tab === 'games') && <ErrorBox error={log.error} />}
+      {log.error && !profile.error && (tab === 'overview' || tab === 'games') && <ErrorBox error={log.error} />}
       {log.data && games.length === 0 && (tab === 'overview' || tab === 'games') && <Empty>No {type === 'playoffs' ? 'playoff' : 'regular-season'} games in {season.label}.</Empty>}
 
       {tab === 'overview' && (

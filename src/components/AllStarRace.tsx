@@ -29,7 +29,7 @@ export function AllStarRace({ season, done }: { season: number; done: boolean })
       return { name: c.name, ...pickTeam(list.filter((x) => ids.has(x.teamId)), pos.data!) };
     });
   }, [snap, pos.data]);
-  if (!snap?.box?.['2']) return <Empty>No box-score totals for this season yet.</Empty>;
+  if (!snap?.box?.['2']) return <Empty>No box-score totals for this season yet. Pick an earlier season from the menu at the top.</Empty>;
   if (!conferences) return <Loading />;
   const teams = new Map(snap.teams.map((t) => [t.id, t]));
   const row = (p: AllStar) => {

@@ -178,8 +178,10 @@ select, input[type='date'] { background: var(--surface); border: 1px solid var(-
 .date-nav { display: flex; gap: .4rem; }
 .date-nav button { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; width: 2.2rem; font-size: 1.2rem; }
 
-.status { padding: 2rem; text-align: center; color: var(--muted); background: var(--surface); border: 1px dashed var(--border); border-radius: 12px; margin: 1rem 0; }
-.status.error { color: var(--loss); border-style: solid; }
+.status { padding: .7rem 0 .7rem 1rem; color: var(--muted); border-left: 3px solid var(--border); margin: 1rem 0; max-width: 70ch; }
+.status p { margin: 0 0 .5rem; }
+.status.error { color: var(--text); border-left-color: var(--loss); }
+.status.error b { color: var(--loss); }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .8rem; }
 .state-in { border-left: 3px solid var(--live); }

@@ -369,7 +369,7 @@ export function StreaksView({ season }: { season: number }) {
   const { data, loading } = useAsync(() => loadLines(season), [season]);
   const list = useMemo(() => (data ? streaks(data, which) : []), [data, which]);
   if (loading) return <Loading />;
-  if (!list.length) return <Empty>No games for this season yet.</Empty>;
+  if (!list.length) return <Empty>No games for this season yet. Pick an earlier season from the menu at the top.</Empty>;
   const team = new Map((snap?.box?.['2']?.players ?? []).map((r) => [r[0], r[1]]));
   const abbr = new Map((snap?.teams ?? []).map((t) => [t.id, t.abbr]));
   const active = list.filter((s) => s.active >= 2).sort((a, b) => b.active - a.active).slice(0, 20);
