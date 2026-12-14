@@ -67,9 +67,10 @@ export function TeamReport() {
         <TeamLogo team={team} size={56} />
         <div>
           <h1>{team.name}</h1>
-          <p className="muted">{season.label} season report · {me.wins}-{me.losses}{standing ? ` · ${ordinal(standing.rank)} in the ${standing.conf.replace(' Conference', '')}` : ''}</p>
+          <p className="muted">{season.label} season report, {me.wins}-{me.losses}{standing ? `, ${ordinal(standing.rank)} in the ${standing.conf.replace(' Conference', '')}` : ''}</p>
         </div>
       </header>
+      <h2 className="sr-only">The season in numbers</h2>
       <div className="report-tiles">
         {[
           ['SRS', signed(model.srs.srs), model.srsRank],
@@ -77,11 +78,11 @@ export function TeamReport() {
           ['Defensive rating', me.drtg.toFixed(1), rankBy((r) => r.drtg, false)],
           ['Net rating', signed(me.ortg - me.drtg), rankBy((r) => r.ortg - r.drtg)],
           ['Pace', me.pace.toFixed(1), rankBy((r) => r.pace)],
-          [`Expected wins · luck ${signed(me.wins - me.exp)}`, me.exp.toFixed(1), 0],
+          [`Expected wins (luck ${signed(me.wins - me.exp)})`, me.exp.toFixed(1), 0],
         ].map(([label, v, r]) => (
           <div key={label as string} className="tile">
             <div className="tile-value">{v}</div>
-            <div className="tile-label">{label}{r ? ` · ${ordinal(r as number)}` : ''}</div>
+            <div className="tile-label">{label}{r ? `, ${ordinal(r as number)}` : ''}</div>
           </div>
         ))}
       </div>
