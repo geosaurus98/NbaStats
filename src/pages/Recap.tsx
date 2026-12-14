@@ -84,25 +84,25 @@ export function Recap() {
         </div>
       </div>
       <h2 className="sr-only">Summary</h2>
-      <p className="muted">{formatDay(week)} to {formatDay(addDays(week, 6))} (US dates) · {games} game{games === 1 ? '' : 's'}{i === 0 ? ' · the latest week, so far' : ''}</p>
+      <p className="muted">{formatDay(week)} to {formatDay(addDays(week, 6))} (US dates), {games} game{games === 1 ? '' : 's'}{i === 0 ? '. The latest week, so far.' : ''}</p>
 
       <div className="stat-tiles">
         {top && (
           <div className="tile">
             <div className="tile-value"><T id={top.teamId} /></div>
-            <div className="tile-label">Team of the week · {top.w}-{top.l}, {top.margin > 0 ? '+' : ''}{top.margin} points</div>
+            <div className="tile-label">Team of the week, {top.w}-{top.l}, {top.margin > 0 ? '+' : ''}{top.margin} points</div>
           </div>
         )}
         {pow && (
           <div className="tile">
             <div className="tile-value"><Link to={`/player/${pow.playerId}`}>{name(pow.playerId)}</Link></div>
-            <div className="tile-label">Player of the week · {pow.pts.toFixed(1)} pts, {pow.reb.toFixed(1)} reb, {pow.ast.toFixed(1)} ast in {pow.games} games</div>
+            <div className="tile-label">Player of the week: {pow.pts.toFixed(1)} pts, {pow.reb.toFixed(1)} reb, {pow.ast.toFixed(1)} ast in {pow.games} games</div>
           </div>
         )}
         {model.upsets[0] && (
           <div className="tile">
             <div className="tile-value"><Link to={`/game/${model.upsets[0].game.id}`}>{model.upsets[0].winner.team.abbr} over {model.upsets[0].loser.team.abbr}</Link></div>
-            <div className="tile-label">Upset of the week · {pct(model.upsets[0].p)} chance beforehand</div>
+            <div className="tile-label">Upset of the week, {pct(model.upsets[0].p)} chance beforehand</div>
           </div>
         )}
       </div>
@@ -113,9 +113,9 @@ export function Recap() {
           <ol className="recap-list">
             {model.best.map((b) => (
               <li key={`${b.gameId}-${b.playerId}`}>
-                <Link to={`/player/${b.playerId}`}>{name(b.playerId)}</Link> <span className="muted small">{team(b.teamId)?.abbr} · {formatShortDate(`${b.day}T12:00:00Z`)}</span>
+                <Link to={`/player/${b.playerId}`}>{name(b.playerId)}</Link> <span className="muted small">{team(b.teamId)?.abbr}, {formatShortDate(`${b.day}T12:00:00Z`)}</span>
                 <div className="small">
-                  <Link to={`/game/${b.gameId}`}>{b.line[L.pts]} pts, {b.line[L.oreb] + b.line[L.dreb]} reb, {b.line[L.ast]} ast</Link> <span className="muted">· Game Score {b.gameScore.toFixed(1)}</span>
+                  <Link to={`/game/${b.gameId}`}>{b.line[L.pts]} pts, {b.line[L.oreb] + b.line[L.dreb]} reb, {b.line[L.ast]} ast</Link> <span className="muted">(Game Score {b.gameScore.toFixed(1)})</span>
                 </div>
               </li>
             ))}
@@ -206,7 +206,7 @@ export function Recap() {
             <ul className="recap-list">
               {model.upsets.map((u) => (
                 <li key={u.game.id}>
-                  <Link to={`/game/${u.game.id}`}>{u.winner.team.abbr} {u.winner.score}, {u.loser.team.abbr} {u.loser.score}</Link> <span className="muted small">· {pct(u.p)} chance beforehand</span>
+                  <Link to={`/game/${u.game.id}`}>{u.winner.team.abbr} {u.winner.score}, {u.loser.team.abbr} {u.loser.score}</Link> <span className="muted small">({pct(u.p)} chance beforehand)</span>
                 </li>
               ))}
             </ul>

@@ -95,7 +95,7 @@ export function Halfway() {
                     {r.surprise ? (
                       <>
                         <Link to={`/player/${r.surprise.c.id}`}>{r.surprise.c.name}</Link>{' '}
-                        <span className="muted">{r.surprise.before ? `${sgn(r.surprise.change)} Game Score a game` : `new · ${r.surprise.c.gmsc.toFixed(1)} Game Score a game`}</span>
+                        <span className="muted">{r.surprise.before ? `${sgn(r.surprise.change)} Game Score a game` : `new, ${r.surprise.c.gmsc.toFixed(1)} Game Score a game`}</span>
                       </>
                     ) : (
                       '–'

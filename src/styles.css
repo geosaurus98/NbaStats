@@ -39,6 +39,7 @@
   --board-text: #eef1f7;
   --board-muted: #9aa6bf;
   --led: #ffb31a;
+  --sorted-col: rgba(26, 34, 56, .06);
   font-size: 15px;
 }
 /* Dark theme: follows the device unless the viewer picked one (data-theme on <html>). */
@@ -57,6 +58,7 @@
     --live: #ff6b5e;
     --series-1: #3987e5;
     --on-accent: #16181d;
+    --sorted-col: rgba(232, 234, 238, .07);
     --series-2: #d95926;
     --series-3: #199e70;
     --series-4: #c98500;
@@ -90,6 +92,7 @@
   --loss: #f87171;
   --live: #ff6b5e;
   --on-accent: #16181d;
+  --sorted-col: rgba(232, 234, 238, .07);
   --series-1: #3987e5;
   --series-2: #d95926;
   --series-3: #199e70;
@@ -197,7 +200,7 @@ th { color: var(--muted); font-weight: 600; font-size: .8rem; border-bottom: 2px
 td { border-bottom: 1px solid var(--border); }
 tr:last-child td { border-bottom: 0; }
 .left { text-align: left; }
-th.sorted, td.sorted { font-weight: 700; color: var(--accent); }
+th.sorted, td.sorted { font-weight: 700; color: var(--text); background: var(--sorted-col); }
 tr.cut td { border-bottom: 2px solid var(--muted); }
 tr.cut.playin td { border-bottom-style: dashed; }
 tr.totals td { font-weight: 700; }
@@ -206,7 +209,7 @@ tr.totals td { font-weight: 700; }
 
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
 .chip, .segmented button { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: .35rem .8rem; }
-.chip.active, .segmented button.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
+.chip.active, .segmented button.active { background: var(--text); border-color: var(--text); color: var(--bg); }
 .segmented { display: flex; gap: .3rem; }
 
 .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .7rem; margin-top: 1rem; }
@@ -902,7 +905,7 @@ table.zones td.left { white-space: normal; } table.zones { max-width: 100%; }
 .nav-panel-heading { font-family: var(--font-num); font-size: 1rem; color: var(--text); font-weight: 600; padding: .4rem .6rem .15rem; }
 .nav-panel-all .nav-panel-link { padding: .35rem .6rem; }
 th button.link { color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; padding: 0; }
-th.sorted button.link { color: var(--accent); }
+th.sorted button.link { color: var(--text); }
 
 /* Roster continuity bar */
 .cont-bar { display: inline-block; width: 80px; height: 8px; border-radius: 4px; background: var(--neutral); vertical-align: middle; overflow: hidden; }
