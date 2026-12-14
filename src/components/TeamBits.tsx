@@ -114,7 +114,7 @@ export function GamePreview({ game, season }: { game: Game; season: number }) {
             ))
           : 'first meeting'}
         {' · '}
-        <Link to={`/h2h?a=${game.away.team.id}&b=${game.home.team.id}`}>Full head-to-head →</Link>
+        <Link to={`/h2h?a=${game.away.team.id}&b=${game.home.team.id}`}>Full head-to-head</Link>
       </p>
     </div>
   );

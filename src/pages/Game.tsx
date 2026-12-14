@@ -64,11 +64,11 @@ export function Game() {
 
   return (
     <section>
-      <p className="muted">
+      <p className="muted links">
         <Link to={day ? `/scores?date=${day}` : '/scores'}>← {day ? formatDay(toISODate(new Date(game.date))) : 'Scores'}</Link>
-        {game.venue && ` · ${game.venue}`}
-        {game.note && ` · ${game.note}`}
-        {data.officials?.length ? <> · <Link to="/insights?tab=refs">Officials</Link>: {data.officials.join(', ')}</> : null}
+        {game.venue && <span>{game.venue}</span>}
+        {game.note && <span>{game.note}</span>}
+        {data.officials?.length ? <span><Link to="/insights?tab=refs">Officials</Link>: {data.officials.join(', ')}</span> : null}
       </p>
       <h1 className="sr-only">{game.away.team.name} at {game.home.team.name}</h1>
       <h2 className="sr-only">Score and game details</h2>

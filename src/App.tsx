@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Home } from './pages/Home';
 import { Scores } from './pages/Scores';
 
-import { NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { LiveBar } from './components/LiveBar';
 import { ShareButton } from './components/ShareButton';
 import { SnapshotGate } from './components/SnapshotGate';
@@ -120,6 +120,15 @@ export function App() {
           <Route path="/christmas" element={<Christmas />} />
           <Route path="/halfway" element={<Halfway />} />
           <Route path="/draft" element={<Draft />} />
+          <Route
+            path="*"
+            element={
+              <section>
+                <h1>Page not found</h1>
+                <p>There’s no page at this address. <Link to="/">Go to the home page</Link> or press / to search.</p>
+              </section>
+            }
+          />
         </Routes>
         </Suspense>
         </SnapshotGate>

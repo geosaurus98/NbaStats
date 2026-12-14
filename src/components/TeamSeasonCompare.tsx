@@ -181,7 +181,7 @@ function Head({ data, side, color }: { data: FranchiseData; side: Side; color: s
         <div>
           <b>{s[4]}-{s[5]}</b> {champ ? '🏆 Champions' : s[6] ? '· made playoffs' : '· missed playoffs'}
         </div>
-        <div className="small"><Link to={`/franchise/${f.id}`}>Franchise history →</Link></div>
+        <div className="small"><Link to={`/franchise/${f.id}`}>Franchise history</Link></div>
       </div>
     </div>
   );

@@ -49,7 +49,7 @@ export function Home() {
             <div>
               <div className="muted small">{season.label} NBA champions</div>
               <div className="champion-name">{champ.name}</div>
-              <div className="small">See the bracket →</div>
+              <div className="small">See the bracket</div>
             </div>
           </Link>
         </div>
@@ -100,7 +100,7 @@ export function Home() {
       <h2 className="sr-only">Dashboard</h2>
         <div className="actions">
           <Link className="chip" to="/myteam">★ My team</Link>
-          <Link className="chip" to={`/scores?date=${date}`}>All scores →</Link>
+          <Link className="chip" to={`/scores?date=${date}`}>All scores</Link>
           <button className={editing ? 'chip active' : 'chip'} aria-pressed={editing} onClick={() => setEditing(!editing)} aria-expanded={editing}>⚙ Customise</button>
         </div>
       </div>
@@ -216,7 +216,7 @@ function StandingsSnapshot({ season }: { season: number }) {
           </div>
         ))}
       </div>
-      <p className="small"><Link to="/standings">Full standings →</Link></p>
+      <p className="small"><Link to="/standings">Full standings</Link></p>
     </div>
   );
 }
@@ -243,7 +243,7 @@ function TitleOdds({ season }: { season: Season }) {
           );
         })}
       </div>
-      <p className="small"><Link to="/projections">All playoff odds →</Link></p>
+      <p className="small"><Link to="/projections">All playoff odds</Link></p>
     </div>
   );
 }
@@ -267,7 +267,7 @@ function ScoringRace({ season }: { season: number }) {
           ))}
         </tbody>
       </table>
-      <p className="small"><Link to="/leaders">All leaders →</Link></p>
+      <p className="small"><Link to="/leaders">All leaders</Link></p>
     </div>
   );
 }
@@ -351,7 +351,7 @@ function NightCard({ season }: { season: number }) {
           also: <Link to={`/player/${x.playerId}`}>{name(x.playerId)}</Link> {x.line[L.pts]} pts, {x.line[L.oreb] + x.line[L.dreb]} reb, {x.line[L.ast]} ast
         </div>
       ))}
-      <p className="small"><Link to="/insights?tab=night">Every night →</Link></p>
+      <p className="small"><Link to="/insights?tab=night">Every night</Link></p>
     </div>
   );
 }
@@ -379,7 +379,7 @@ function AwardRace({ season }: { season: number }) {
           </div>
         ) : null,
       )}
-      <p className="small"><Link to="/awards">Full ladders →</Link></p>
+      <p className="small"><Link to="/awards">Full ladders</Link></p>
     </div>
   );
 }

@@ -107,7 +107,7 @@ export function GuessTeam({ graph, era }: { graph: Graph; era: Era }) {
     <>
       <p className="muted">Which team-season is this? Pick the franchise and the season. {GUESSES} guesses; each miss tells you if the team and the season are right, and shows another clue. Teams count as today’s franchise (Seattle is OKC).</p>
       <div className="actions">
-        <span className="chip static">{daily ? `Daily · ${todayKey()}` : 'Random team'}</span>
+        <span className="chip static">{daily ? `Daily: ${todayKey()}` : 'Random team'}</span>
         <button className="chip" onClick={() => setSeed(randomKey('team', era))}>🎲 New random team</button>
         {!daily && <button className="chip" onClick={() => setSeed(dailyKey('team', era))}>Back to today's</button>}
       </div>

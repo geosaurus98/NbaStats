@@ -104,7 +104,7 @@ export function CareerReveal({ graph, era }: { graph: Graph; era: Era }) {
     <>
       <p className="muted">Whose career is this? It starts with their rookie season; every wrong guess, or a skip, shows the next one. Years and teams stay hidden until the end. {GUESSES} wrong guesses allowed.</p>
       <div className="actions">
-        <span className="chip static">{daily ? `Daily · ${todayKey()}` : 'Random career'}</span>
+        <span className="chip static">{daily ? `Daily: ${todayKey()}` : 'Random career'}</span>
         <button className="chip" onClick={() => setSeed(randomKey('reveal', era))}>🎲 New random career</button>
         {!daily && <button className="chip" onClick={() => setSeed(dailyKey('reveal', era))}>Back to today's</button>}
       </div>

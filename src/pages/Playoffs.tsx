@@ -66,11 +66,11 @@ export function Playoffs() {
         <Ctx.Provider value={{ elo: data.elo, lines: data.lines, names: seasonSnapshot(season.year)?.players ?? {}, picks, setPicks }}>
         <div className="bracket">
           {[1, 2, 3].map((round) => (
-            <BracketColumn key={`w${round}`} title={`West · ${ROUND_NAMES[round - 1]}`} series={pick(west, round)} />
+            <BracketColumn key={`w${round}`} title={`${ROUND_NAMES[round - 1]}, West`} series={pick(west, round)} />
           ))}
           <BracketColumn title={ROUND_NAMES[3]} series={finals ? [finals] : []} finals />
           {[3, 2, 1].map((round) => (
-            <BracketColumn key={`e${round}`} title={`East · ${ROUND_NAMES[round - 1]}`} series={pick(east, round)} />
+            <BracketColumn key={`e${round}`} title={`${ROUND_NAMES[round - 1]}, East`} series={pick(east, round)} />
           ))}
         </div>
         </Ctx.Provider>

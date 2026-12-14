@@ -93,7 +93,7 @@ export function GreatestTeams({ graph }: { graph: Graph }) {
                   <td className="left hide-sm small">{top?.length ? `${graph.data.players[top[0]][0]} ${(top[2] / 10).toFixed(1)}` : '–'}</td>
                   <td className="left nowrap">{champ ? '🏆 Champions' : s[6] ? 'Playoffs' : <span className="muted">Missed playoffs</span>}</td>
                   <td>
-                    <Link className="small nowrap" to={`/history?tab=teams&a=${f!.id}-${s[0]}&b=${k === 0 ? (rows[1] ? `${rows[1].f!.id}-${rows[1].s[0]}` : 'GSW-2017') : `${rows[0].f!.id}-${rows[0].s[0]}`}`}>Compare →</Link>
+                    <Link className="small nowrap" to={`/history?tab=teams&a=${f!.id}-${s[0]}&b=${k === 0 ? (rows[1] ? `${rows[1].f!.id}-${rows[1].s[0]}` : 'GSW-2017') : `${rows[0].f!.id}-${rows[0].s[0]}`}`}>Compare</Link>
                   </td>
                 </tr>
               );

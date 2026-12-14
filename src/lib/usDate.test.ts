@@ -14,7 +14,7 @@ describe('US game day', () => {
     const tz = env.TZ;
     env.TZ = 'Pacific/Auckland';
     // 7pm and 10pm Eastern on Saturday 31 October are Sunday afternoon in New Zealand.
-    expect(slateLabel('2026-10-31', ['2026-10-31T23:00Z', '2026-11-01T02:00Z'])).toMatch(/^Sun, Nov 1, 2026 your time · Sat, Oct 31, 2026 in the US$/);
+    expect(slateLabel('2026-10-31', ['2026-10-31T23:00Z', '2026-11-01T02:00Z'])).toMatch(/^Sun, Nov 1, 2026 your time \(Sat, Oct 31, 2026 in the US\)$/);
     env.TZ = 'America/New_York';
     expect(slateLabel('2026-10-31', ['2026-10-31T23:00Z', '2026-11-01T02:00Z'])).toBe(slateLabel('2026-10-31', []));
     env.TZ = tz;

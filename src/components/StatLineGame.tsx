@@ -115,7 +115,7 @@ export function StatLineGame({ graph, era }: { graph: Graph; era: Era }) {
     <>
       <p className="muted">Whose season is this? {GUESSES} guesses; every miss reveals a hint. "–" means the stat wasn't recorded yet (steals and blocks start in 1973-74, threes in 1979-80).</p>
       <div className="actions">
-        <span className="chip static">{daily ? `Daily · ${todayKey()}` : 'Random season'}</span>
+        <span className="chip static">{daily ? `Daily: ${todayKey()}` : 'Random season'}</span>
         <button className="chip" onClick={() => setSeed(randomKey('statline', era))}>🎲 New random season</button>
         {!daily && <button className="chip" onClick={() => setSeed(dailyKey('statline', era))}>Back to today's</button>}
       </div>

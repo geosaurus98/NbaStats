@@ -46,7 +46,7 @@ export function TriviaGame({ graph, era }: { graph: Graph; era: Era }) {
     <>
       <p className="muted">Five questions a day from NBA history: a champion, a scoring leader, an MVP, a No. 1 pick and a win total.</p>
       <div className="actions">
-        <span className="chip static">{daily ? `Daily · ${todayKey()}` : 'Random quiz'}</span>
+        <span className="chip static">{daily ? `Daily: ${todayKey()}` : 'Random quiz'}</span>
         <button className="chip" onClick={() => setSeed(randomKey('trivia', era))}>🎲 New random quiz</button>
         {!daily && <button className="chip" onClick={() => setSeed(dailyKey('trivia', era))}>Back to today's</button>}
       </div>

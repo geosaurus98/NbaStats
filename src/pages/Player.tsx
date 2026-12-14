@@ -223,7 +223,7 @@ export function Player() {
           {type === 'regular' && <AgingCurve playerId={id} season={season.year} />}
           <PlayerDevelopment playerId={id} season={season.year} />
           <SalaryHistory playerId={id} />
-          {p?.name && <p className="small"><Link to={`/history?tab=careers&p=${encodeURIComponent(p.name)}`}>Full career, season by season →</Link></p>}
+          {p?.name && <p className="small"><Link to={`/history?tab=careers&p=${encodeURIComponent(p.name)}`}>Full career, season by season</Link></p>}
         </>
       )}
     </section>

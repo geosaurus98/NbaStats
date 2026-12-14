@@ -145,7 +145,7 @@ export function Status() {
           </table>
         )}
       </div>
-      <p className="small"><Link to="/guide">What's on this site →</Link></p>
+      <p className="small"><Link to="/guide">What's on this site</Link></p>
     </section>
   );
 }

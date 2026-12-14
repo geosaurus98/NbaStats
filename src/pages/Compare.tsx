@@ -104,13 +104,13 @@ export function Compare() {
         ))}
       </datalist>
       <div className="page-head">
-        <h1>Compare players · {season.label}</h1>
+        <h1>Compare players, {season.label}</h1>
         <div className="segmented">
           <button className={type === 'regular' ? 'active' : ''} aria-pressed={type === 'regular'} onClick={() => setType('regular')}>Regular season</button>
           <button className={type === 'playoffs' ? 'active' : ''} aria-pressed={type === 'playoffs'} onClick={() => setType('playoffs')}>Playoffs</button>
         </div>
       </div>
-      <p className="small muted">Comparing teams? <Link to="/h2h">Team head-to-head →</Link></p>
+      <p className="small muted">Comparing teams? <Link to="/h2h">Team head-to-head</Link></p>
       <div className="actions">
         {ids.map((id, i) => (
           <span key={id} className="chip picked">

@@ -94,7 +94,7 @@ export function Team() {
         )}
         <Link className="chip" to={`/h2h?a=${id}`}>Compare head-to-head</Link>
         {FRANCHISES.find((f) => f.espnId === id) && (
-          <Link className="chip" to={`/franchise/${FRANCHISES.find((f) => f.espnId === id)!.id}`}>Franchise history →</Link>
+          <Link className="chip" to={`/franchise/${FRANCHISES.find((f) => f.espnId === id)!.id}`}>Franchise history</Link>
         )}
       </div>
       {loading && <Loading />}
@@ -162,7 +162,7 @@ export function Team() {
         </>
       )}
 
-      {tab === 'payroll' && (season.year === DEFAULT_SEASON ? <TeamPayroll teamId={id} /> : <Empty>Payrolls are for the current season ({seasonInfo(DEFAULT_SEASON).label}) only. <Link to={`/team/${id}?tab=payroll`} onClick={() => setSeasonYear(DEFAULT_SEASON)}>Switch to it →</Link></Empty>)}
+      {tab === 'payroll' && (season.year === DEFAULT_SEASON ? <TeamPayroll teamId={id} /> : <Empty>Payrolls are for the current season ({seasonInfo(DEFAULT_SEASON).label}) only. <Link to={`/team/${id}?tab=payroll`} onClick={() => setSeasonYear(DEFAULT_SEASON)}>Switch to it</Link></Empty>)}
 
       {tab === 'schedule' && games.length > 0 && (
         <>

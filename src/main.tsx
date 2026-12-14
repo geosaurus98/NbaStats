@@ -14,6 +14,27 @@ import { applyTheme, storedTheme } from './components/ThemeToggle';
 
 applyTheme(storedTheme());
 
+// Tables that scroll sideways need to take keyboard focus so they can be
+// scrolled without a mouse. Checked whenever the page changes.
+let tableCheck = 0;
+new MutationObserver(() => {
+  cancelAnimationFrame(tableCheck);
+  tableCheck = requestAnimationFrame(() => {
+    for (const el of document.querySelectorAll<HTMLElement>('.table-wrap')) {
+      const scrolls = el.scrollWidth > el.clientWidth + 1;
+      if (scrolls && !el.hasAttribute('tabindex')) {
+        el.tabIndex = 0;
+        el.setAttribute('role', 'region');
+        el.setAttribute('aria-label', el.querySelector('caption, h2, h3')?.textContent?.trim() || 'Table, scrolls sideways');
+      } else if (!scrolls && el.getAttribute('role') === 'region' && el.tabIndex === 0) {
+        el.removeAttribute('tabindex');
+        el.removeAttribute('role');
+        el.removeAttribute('aria-label');
+      }
+    }
+  });
+}).observe(document.documentElement, { childList: true, subtree: true });
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <HashRouter>
