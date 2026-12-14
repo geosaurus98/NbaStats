@@ -178,7 +178,7 @@ function Missed({ season, award, shown }: { season: number; award: AwardId; show
 function Row({ r, rank, best, award, team, actual, showActual, odds }: { r: Ranked; rank: number; best: number; award: AwardId; team?: { id: string; name: string; shortName: string; abbr: string; logo?: string }; actual?: { share: number; rank: number }; showActual: boolean; odds?: number }) {
   const c = r.c;
   const f1 = (v: number | undefined) => (v == null ? '–' : v.toFixed(1));
-  const why = r.parts.filter((p) => Math.abs(p.value) >= 0.5).sort((a, b) => b.value - a.value).map((p) => `${p.label} ${p.value > 0 ? '+' : ''}${p.value.toFixed(1)}`).join(' · ');
+  const why = r.parts.filter((p) => Math.abs(p.value) >= 0.5).sort((a, b) => b.value - a.value).map((p) => `${p.label} ${p.value > 0 ? '+' : ''}${p.value.toFixed(1)}`).join(', ');
   return (
     <tr>
       <td>{rank}</td>
@@ -214,7 +214,7 @@ function Row({ r, rank, best, award, team, actual, showActual, odds }: { r: Rank
         <b>{r.score.toFixed(1)}</b>
       </td>
       {odds != null && <td className={odds >= 0.2 ? 'strong' : odds < 0.01 ? 'muted' : undefined}>{odds < 0.01 ? '<1%' : `${Math.round(odds * 100)}%`}</td>}
-      {showActual && <td>{actual ? `${Math.round(actual.share * 100)}% · #${actual.rank}` : <span className="muted">–</span>}</td>}
+      {showActual && <td>{actual ? `${Math.round(actual.share * 100)}% (${ordinalRank(actual.rank)})` : <span className="muted">–</span>}</td>}
     </tr>
   );
 }
@@ -243,7 +243,7 @@ function AllTeams({ list, leagueDrtg, teams, done }: { list: Parameters<typeof r
                       const t = teams.get(r.c.teamId);
                       return (
                         <li key={r.c.id}>
-                          {t && <TeamLogo team={t} size={16} />} <Link to={`/player/${r.c.id}`}>{r.c.name}</Link> <span className="muted small">{t?.abbr} · {r.c.ppg.toFixed(1)}/{r.c.rpg.toFixed(1)}/{r.c.apg.toFixed(1)}</span>
+                          {t && <TeamLogo team={t} size={16} />} <Link to={`/player/${r.c.id}`}>{r.c.name}</Link> <span className="muted small">{t?.abbr}, {r.c.ppg.toFixed(1)}/{r.c.rpg.toFixed(1)}/{r.c.apg.toFixed(1)}</span>
                         </li>
                       );
                     })}
@@ -258,3 +258,5 @@ function AllTeams({ list, leagueDrtg, teams, done }: { list: Parameters<typeof r
     </>
   );
 }
+
+const ordinalRank = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;

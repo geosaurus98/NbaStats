@@ -146,7 +146,7 @@ function Odds({ model, season }: { model: Model; season: number }) {
                         <span className="muted small">{record(o.teamId)}</span>
                       </td>
                       <td>{o.avgWins.toFixed(1)}</td>
-                      <td title={`Top 6: ${oddsPct(o.top6)} · via play-in: ${oddsPct(o.playoffs - o.top6)}`}><OddsBar v={o.playoffs} /></td>
+                      <td title={`Top 6: ${oddsPct(o.top6)}, via the play-in: ${oddsPct(o.playoffs - o.top6)}`}><OddsBar v={o.playoffs} /></td>
                       <td><OddsBar v={o.confFinals} /></td>
                       <td><OddsBar v={o.finals} /></td>
                       <td><OddsBar v={o.champion} /></td>

@@ -137,7 +137,7 @@ function SeriesCard({ s }: { s: Series }) {
           {order.map((i) => s.teams[i]).map((t) => (
             <div key={t.id}>
               <b>{t.abbr}</b>{' '}
-              {leaders.filter((l) => l.teamId === t.id).slice(0, 2).map((l) => `${names[l.id] ?? ''} ${l.pts.toFixed(1)}/${l.reb.toFixed(1)}/${l.ast.toFixed(1)}`).join(' · ')}
+              {leaders.filter((l) => l.teamId === t.id).slice(0, 2).map((l) => `${names[l.id] ?? ''} ${l.pts.toFixed(1)}/${l.reb.toFixed(1)}/${l.ast.toFixed(1)}`).join(', ')}
             </div>
           ))}
         </div>
@@ -149,7 +149,7 @@ function SeriesCard({ s }: { s: Series }) {
               G{n + 1}:{' '}
               {g.state === 'post'
                 ? `${g.away.team.abbr} ${g.away.score} @ ${g.home.team.abbr} ${g.home.score}`
-                : `${g.away.team.abbr} @ ${g.home.team.abbr} · ${g.statusDetail}`}
+                : `${g.away.team.abbr} @ ${g.home.team.abbr}, ${g.statusDetail}`}
             </Link>
           </li>
         ))}
@@ -208,7 +208,7 @@ function Projected({ standings, elo }: { standings: Conference[]; elo: EloRun })
             <div key={c.name} className="table-wrap">
               <h3 className="table-title">{c.name}</h3>
               <p className="small muted playin-games">
-                7 v 8: {rows[6].team.abbr} {Math.round(pA * 100)}% · 9 v 10: {rows[8].team.abbr} {Math.round(pB * 100)}%
+                7 v 8: {rows[6].team.abbr} {Math.round(pA * 100)}%; 9 v 10: {rows[8].team.abbr} {Math.round(pB * 100)}%
               </p>
               <table>
                 <thead>

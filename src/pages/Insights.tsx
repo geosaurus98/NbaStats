@@ -161,8 +161,8 @@ function Drama({ season, type }: { season: number; type: SeasonType }) {
                     <span className="team-cell">
                       <TeamLogo team={g.away.team} size={18} /> {g.away.team.abbr} {g.away.score} @ {g.home.team.abbr} {g.home.score}
                     </span>
-                    {row[5] > 4 && <span className="muted small"> · {row[5] === 5 ? 'OT' : `${row[5] - 4}OT`}</span>}
-                    <span className="muted small"> · {winner.team.abbr} won</span>
+                    {row[5] > 4 && <span className="muted small">, {row[5] === 5 ? 'OT' : `${row[5] - 4}OT`}</span>}
+                    <span className="muted small">, {winner.team.abbr} won</span>
                     {g.note && <div className="muted small">{g.note}</div>}
                   </td>
                   <td className="left nowrap">{formatShortDate(g.date)}</td>
@@ -231,7 +231,7 @@ function DramaScatter({ games, highlight, onPick }: { games: DramaGame[]; highli
             </b>
           </div>
           <div className="tt-title">
-            {formatShortDate(hover.game.date)} · swing {hover.row[1].toFixed(2)} · late {hover.row[4].toFixed(2)} · comeback {hover.row[2]}
+            {formatShortDate(hover.game.date)}: swing {hover.row[1].toFixed(2)}, late {hover.row[4].toFixed(2)}, comeback {hover.row[2]}
           </div>
         </div>
       )}
@@ -390,7 +390,7 @@ function StyleScatter({ styles, abbr }: { styles: { team: string; assistedShare:
         <div className="tooltip" style={{ left: Math.min(x(h.assistedShare) + 12, width - 220), top: y(h.topShare) + 10 }}>
           <div className="tt-row"><b>{abbr(h.team)}</b></div>
           <div className="tt-title">
-            {pct(h.assistedShare)} of baskets assisted · {pct(h.topShare)} of assists by {h.top}
+            {pct(h.assistedShare)} of baskets assisted, {pct(h.topShare)} of assists by {h.top}
           </div>
         </div>
       )}
