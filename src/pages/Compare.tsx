@@ -139,7 +139,7 @@ export function Compare() {
                 <div>
                   <b>{nameOf(p)}</b>
                   <div className="muted small">
-                    {p.profile?.team?.abbr} · {p.avg.gp} games
+                    {p.profile?.team?.abbr}, {p.avg.gp} games
                   </div>
                 </div>
               </Link>

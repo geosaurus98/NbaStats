@@ -244,7 +244,7 @@ export function TeammateGalaxy({
               <b>{h[0]}</b>
             </div>
             <div className="tt-title">
-              {h[1] === h[2] ? h[1] : `${h[1]}–${h[2]}`} · {search.dist[hover]} link{search.dist[hover] === 1 ? '' : 's'} away
+              {h[1] === h[2] ? h[1] : `${h[1]}–${h[2]}`}, {search.dist[hover]} link{search.dist[hover] === 1 ? '' : 's'} away
             </div>
           </div>
         )}

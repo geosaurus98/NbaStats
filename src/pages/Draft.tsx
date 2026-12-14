@@ -150,16 +150,16 @@ function Grades({ tab, params, set }: { tab: 'grades' | 'teams'; params: URLSear
             {years.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
         </label>
-        {year > latest - 4 && <span className="muted small"> · careers are only a few seasons in, so these grades will move</span>}
+        {year > latest - 4 && <span className="muted small"> (careers are only a few seasons in, so these grades will move)</span>}
       </p>
       <div className="two-col">
         <div className="card">
           <h3>Biggest steals</h3>
-          <ol className="small">{steals.map((p) => <li key={p.name}>{name(p)} <span className="muted">No. {p.pick}, {p.team} · {k(p.surplus)}</span></li>)}</ol>
+          <ol className="small">{steals.map((p) => <li key={p.name}>{name(p)} <span className="muted">No. {p.pick}, {p.team}, {k(p.surplus)}</span></li>)}</ol>
         </div>
         <div className="card">
           <h3>Lottery disappointments</h3>
-          <ol className="small">{busts.map((p) => <li key={p.name}>{name(p)} <span className="muted">No. {p.pick}, {p.team} · {k(p.surplus)}</span></li>)}</ol>
+          <ol className="small">{busts.map((p) => <li key={p.name}>{name(p)} <span className="muted">No. {p.pick}, {p.team}, {k(p.surplus)}</span></li>)}</ol>
         </div>
       </div>
       <div className="table-wrap">
@@ -178,7 +178,7 @@ function Grades({ tab, params, set }: { tab: 'grades' | 'teams'; params: URLSear
                 <td><b className={c.grade.startsWith('A') ? 'win' : c.grade === 'D' || c.grade === 'F' ? 'loss' : undefined}>{c.grade}</b></td>
                 <td className="left small">
                   {c.picks.map((p, i) => (
-                    <span key={p.pick}>{i > 0 && ' · '}No. {p.pick} {name(p)} <span className={p.surplus >= 0 ? 'win' : 'loss'}>{k(p.surplus)}</span></span>
+                    <span key={p.pick}>{i > 0 && ', '}No. {p.pick} {name(p)} <span className={p.surplus >= 0 ? 'win' : 'loss'}>{k(p.surplus)}</span></span>
                   ))}
                 </td>
               </tr>

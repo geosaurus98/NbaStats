@@ -138,7 +138,7 @@ function Comparison({ a, b, meetings, seasonA, seasonB }: { a: TeamRef; b: TeamR
                   <td className="left nowrap">{formatShortDate(g.date)}</td>
                   <td className="left">
                     {g.away.team.abbr} @ {g.home.team.abbr}
-                    {g.note && <span className="muted small"> · {g.note}</span>}
+                    {g.note && <span className="muted small">, {g.note}</span>}
                   </td>
                   <td className="left">
                     <Link to={`/game/${g.id}`}>

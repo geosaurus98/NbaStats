@@ -38,7 +38,7 @@ export function CoachCard({ teamId }: { teamId: string }) {
         <p>
           <b>{c.name}</b>, head coach{c.seasonsWithTeam ? ` (season ${c.seasonsWithTeam} with the team, ${c.seasons} in all)` : ''}
           <br />
-          <span className="small">This season {rec(c.season)} · with the team {rec(c.withTeam)} ({pct(c.withTeam)}) · career {rec(c.career)} ({pct(c.career)}) · playoffs {rec(c.playoffsCareer)}</span>
+          <span className="small">This season {rec(c.season)}, with the team {rec(c.withTeam)} ({pct(c.withTeam)}), career {rec(c.career)} ({pct(c.career)}), playoffs {rec(c.playoffsCareer)}</span>
         </p>
       )}
       {execs.length > 0 && <p className="small"><b>Front office:</b> {execs.map((e) => `${e.name} (since ${year(e.start)})`).join(', ')}</p>}
@@ -111,7 +111,7 @@ export function FranchiseStaff({ franchise }: { franchise: Franchise }) {
                 const best = [...picks].sort((a, b) => b.value - a.value)[0];
                 return (
                   <tr key={`${e.bref}-${e.start}`}>
-                    <td className="left nowrap">{e.name}{e.notes ? <span className="muted small"> · {e.notes}</span> : null}</td>
+                    <td className="left nowrap">{e.name}{e.notes ? <span className="muted small">, {e.notes}</span> : null}</td>
                     <td className="left muted small nowrap">{year(e.start)}–{e.end === 'present' || !e.end ? 'now' : year(e.end)}</td>
                     <td>{graded ? (picks.length || Number(year(e.end === 'present' || !e.end ? '9999' : e.end)) >= 1990 ? picks.length : '–') : ''}</td>
                     <td className={picks.length ? (surplus >= 0 ? 'win' : 'loss') : 'muted'}>{graded && picks.length ? k(surplus) : '–'}</td>

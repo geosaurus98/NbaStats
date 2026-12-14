@@ -82,8 +82,8 @@ export function CareerTimeline({ rows, shared = [] }: { rows: TimelineRow[]; sha
           </div>
           <div className="tt-title">
             {tip.s.from === tip.s.to ? seasonLabel(tip.s.from) : `${seasonLabel(tip.s.from)} to ${seasonLabel(tip.s.to)}`}
-            {tip.s.code !== tip.s.key && !tip.s.defunct ? ` · as ${tip.s.code}` : ''}
-            {tip.s.league !== 'NBA' ? ` · ${tip.s.league}` : ''}
+            {tip.s.code !== tip.s.key && !tip.s.defunct ? `, as ${tip.s.code}` : ''}
+            {tip.s.league !== 'NBA' ? `, ${tip.s.league}` : ''}
           </div>
         </div>
       )}

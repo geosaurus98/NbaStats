@@ -96,10 +96,10 @@ export function CompareReport({ ids, season, names }: { ids: string[]; season: n
             })}
             {types.map((t) => (
               <tr key={t.id}>
-                <td className="left muted">{t.label} (share · FG%)</td>
+                <td className="left muted">{t.label} (share, FG%)</td>
                 {rows.map((r) => {
                   const c = r.splits?.types[t.id];
-                  return <td key={r.id} className="small">{c && r.att ? `${Math.round((c[0] / r.att) * 100)}% · ${c[0] >= 5 ? pct1(c[1] / c[0]) : '–'}` : '–'}</td>;
+                  return <td key={r.id} className="small">{c && r.att ? `${Math.round((c[0] / r.att) * 100)}%, ${c[0] >= 5 ? pct1(c[1] / c[0]) : '–'}` : '–'}</td>;
                 })}
               </tr>
             ))}

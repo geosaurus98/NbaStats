@@ -58,7 +58,7 @@ export function PlayerHeadToHead({ players }: { players: { id: string; name: str
                 <ul className="recap-list small">
                   {r.games.slice(0, 6).map((g) => (
                     <li key={g.gameId}>
-                      <Link to={`/game/${g.gameId}`}>{formatShortDate(g.date)}</Link>: {g.lines.map((l, i) => `${[a, b][i].name.split(' ').pop()} ${l[0]}/${l[1]}/${l[2]}`).join(' · ')} <span className="muted">({[a, b][g.winner].name.split(' ').pop()}'s team won)</span>
+                      <Link to={`/game/${g.gameId}`}>{formatShortDate(g.date)}</Link>: {g.lines.map((l, i) => `${[a, b][i].name.split(' ').pop()} ${l[0]}/${l[1]}/${l[2]}`).join(', ')} <span className="muted">({[a, b][g.winner].name.split(' ').pop()}'s team won)</span>
                     </li>
                   ))}
                 </ul>

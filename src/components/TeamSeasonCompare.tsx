@@ -96,7 +96,7 @@ export function TeamSeasonCompare({ graph }: { graph: Graph }) {
       <div className="card era-matchup">
         <h3>If they met (neutral court)</h3>
         <p>
-          <b>{fav[3]}</b> by <b>{Math.abs(m.margin).toFixed(1)}</b> points a game · win one game <b>{Math.round(odds.gameProb * 100)}%</b> · win a best-of-seven{' '}
+          <b>{fav[3]}</b> by <b>{Math.abs(m.margin).toFixed(1)}</b> points a game, win one game <b>{Math.round(odds.gameProb * 100)}%</b>, win a best-of-seven{' '}
           <b>{Math.round(odds.seriesProb * 100)}%</b>
         </p>
         <div className="era-tug" aria-label={`Series odds: ${sa[3]} ${Math.round(m.seriesProb * 100)}%, ${sb[3]} ${Math.round((1 - m.seriesProb) * 100)}%`}>

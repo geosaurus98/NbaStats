@@ -205,7 +205,7 @@ export function Trade() {
                   <div className="stat-tiles">
                     <div className="tile">
                       <div className="tile-value">{money(side.verdict.after)}</div>
-                      <div className="tile-label">Payroll after (was {money(side.before)}) · {ZONE_LABELS[capZone(side.verdict.after, levels)]}</div>
+                      <div className="tile-label">Payroll after (was {money(side.before)}), {ZONE_LABELS[capZone(side.verdict.after, levels)]}</div>
                     </div>
                     <div className="tile">
                       <div className={`tile-value ${side.wsNet > 0 ? 'win' : side.wsNet < 0 ? 'loss' : ''}`}>{side.wsNet > 0 ? '+' : ''}{side.wsNet.toFixed(1)}</div>
@@ -214,7 +214,7 @@ export function Trade() {
                     {b && a && (
                       <div className="tile">
                         <div className="tile-value">{oddsPct(a.champion)}</div>
-                        <div className="tile-label">Title odds (was {oddsPct(b.champion)}) · playoffs {oddsPct(a.playoffs)} (was {oddsPct(b.playoffs)})</div>
+                        <div className="tile-label">Title odds (was {oddsPct(b.champion)}), playoffs {oddsPct(a.playoffs)} (was {oddsPct(b.playoffs)})</div>
                       </div>
                     )}
                   </div>
@@ -227,7 +227,7 @@ export function Trade() {
             })}
           </div>
           {model.loading && <p className="small muted">Working out the title odds…</p>}
-          <p className="small"><button className="link" onClick={() => write({ p: new Map(), k: new Map() })}>Clear the trade</button> · copy the address to share it</p>
+          <p className="small"><button className="link" onClick={() => write({ p: new Map(), k: new Map() })}>Clear the trade</button>. To share it, copy the address.</p>
         </>
       )}
       <p className="muted small">

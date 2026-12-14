@@ -110,6 +110,7 @@ export function SeasonReview() {
       <h1>{season.label} season review</h1>
       <p className="muted">{done ? 'The whole season on one page.' : `The season so far: ${review.played.toLocaleString()} of ${review.total.toLocaleString()} regular-season games played.`}</p>
 
+      {!review.champion && <h2 className="sr-only">The season so far</h2>}
       {review.champion && (
         <div className="card review-champ">
           <h2>🏆 Champions: {teams.get(review.champion.championId)?.name}</h2>
@@ -186,7 +187,7 @@ export function SeasonReview() {
               return (
                 <li key={g.gameId}>
                   <Link to={`/game/${g.gameId}`}>{game ? `${game.away.team.abbr} ${game.away.score} @ ${game.home.team.abbr} ${game.home.score}` : g.gameId}</Link>{' '}
-                  <span className="muted small">{game && formatShortDate(game.date)}{g.comeback >= 10 ? ` · ${g.comeback}-point comeback` : ''}</span>
+                  <span className="muted small">{game && formatShortDate(game.date)}{g.comeback >= 10 ? `, ${g.comeback}-point comeback` : ''}</span>
                 </li>
               );
             })}
@@ -200,7 +201,7 @@ export function SeasonReview() {
               return (
                 <li key={g.id}>
                   <Link to={`/game/${g.id}`}>{teams.get(u.winnerId)?.abbr} beat {u.winnerId === g.home.team.id ? g.away.team.abbr : g.home.team.abbr}</Link>{' '}
-                  <span className="muted small">{g.away.score}-{g.home.score} · had a {Math.round(u.chance * 100)}% chance · {formatShortDate(g.date)}</span>
+                  <span className="muted small">{g.away.score}-{g.home.score}, had a {Math.round(u.chance * 100)}% chance, {formatShortDate(g.date)}</span>
                 </li>
               );
             })}
