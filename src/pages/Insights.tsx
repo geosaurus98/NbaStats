@@ -21,6 +21,7 @@ import { TeamLogo } from '../components/TeamLogo';
 import { formatShortDate } from '../lib/dates';
 import type { DramaRow } from '../lib/pbpStats';
 import { useSeason } from '../SeasonContext';
+import { withParts } from '../lib/snapshotParts';
 
 const TABS = [
   { id: 'drama', label: 'Most exciting games' },
@@ -239,7 +240,7 @@ function DramaScatter({ games, highlight, onPick }: { games: DramaGame[]; highli
   );
 }
 
-function Duos({ season, type }: { season: number; type: SeasonType }) {
+function DuosBody({ season, type }: { season: number; type: SeasonType }) {
   const byTeam = seasonAssists(season, type) ?? {};
   const shots = seasonShots(season, type);
   const teams = new Map((snapshotTeams(season) ?? []).map((t) => [t.id, t]));
@@ -397,3 +398,5 @@ function StyleScatter({ styles, abbr }: { styles: { team: string; assistedShare:
     </div>
   );
 }
+
+const Duos = withParts(DuosBody, ['assists', 'shots'], (p) => p.season);

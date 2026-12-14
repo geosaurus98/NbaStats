@@ -9,6 +9,7 @@ import { SnapshotGate } from './components/SnapshotGate';
 import { ThemeToggle } from './components/ThemeToggle';
 import { SearchBox } from './components/SearchBox';
 import { SEASONS } from './lib/seasons';
+import { routeParts } from './lib/routeParts';
 import { useSeason } from './SeasonContext';
 import { Loading } from './components/Status';
 import { OfflineBar } from './components/AppStatus';
@@ -83,7 +84,7 @@ export function App() {
       <OfflineBar />
       <LiveBar />
       <main key={season.year} id="main" tabIndex={-1}>
-        <SnapshotGate season={season.year}>
+        <SnapshotGate season={season.year} needs={routeParts(location.pathname, season.year)}>
         <Suspense fallback={<Loading />}>
         <Routes>
           <Route path="/" element={<Home />} />

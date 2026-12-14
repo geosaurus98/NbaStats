@@ -17,10 +17,11 @@ import { LineChart } from './Charts';
 import { useTeamSeasons } from './TeamAnalytics';
 import { per48 } from './TeamLineups';
 import { pct1 } from '../lib/format';
+import { withParts } from '../lib/snapshotParts';
 
 const COLORS = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)'];
 
-export function CompareReport({ ids, season, names }: { ids: string[]; season: number; names: (id: string) => string }) {
+function CompareReportBody({ ids, season, names }: { ids: string[]; season: number; names: (id: string) => string }) {
   const snap = seasonSnapshot(season);
   const teams = useTeamSeasons(season, 2);
   const capYear = DEFAULT_SEASON;
@@ -123,3 +124,5 @@ export function CompareReport({ ids, season, names }: { ids: string[]; season: n
     </>
   );
 }
+
+export const CompareReport = withParts(CompareReportBody, ['shotSplits'], (p) => p.season);

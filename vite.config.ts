@@ -15,7 +15,7 @@ function gzipData(): Plugin {
     name: 'gzip-data',
     enforce: 'post',
     transform(_code, id) {
-      if (!/[\\/]src[\\/]data[\\/][^\\/]+\.json$/.test(id)) return;
+      if (!/[\\/]src[\\/]data[\\/](?:[^\\/]+[\\/])?[^\\/]+\.json$/.test(id)) return;
       const b64 = gzipSync(readFileSync(id), { level: 9 }).toString('base64');
       return { code: `import { gunzipJson } from ${JSON.stringify(gunzip)};\nexport default gunzipJson(${JSON.stringify(b64)});\n`, map: null };
     },

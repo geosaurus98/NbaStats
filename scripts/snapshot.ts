@@ -1,11 +1,11 @@
 // Builds src/data/season-<year>.json for completed seasons. Run in GitHub
 // Actions (ESPN isn't reachable from every environment):
 //   npx tsx scripts/snapshot.ts 2026 2025
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { seasonYearFor } from '../src/lib/seasons';
 import * as live from '../src/api/live';
 import { aggregateAssists } from '../src/api/normalize';
-import { compactGame, type SeasonSnapshot } from '../src/api/snapshot';
+import { carriedElo, compactGame, SNAPSHOT_PARTS, splitSnapshot, type SeasonSnapshot } from '../src/api/snapshot';
 import type { AssistEvent, RosterContract } from '../src/api/types';
 import { parseBrefContracts, type PayrollPlayer } from '../src/lib/brefContracts';
 import { FRANCHISES } from '../src/lib/franchises';
@@ -321,6 +321,20 @@ async function brefPayrolls(teamIds: string[], espnRosters: Record<string, Roste
   return Object.keys(out).length >= 28 ? out : undefined;
 }
 
+/** Writes the main file and one file for each big part (see SNAPSHOT_PARTS), clearing parts the snapshot no longer has. */
+function writeSnapshot(snap: SeasonSnapshot): string {
+  const { core, parts } = splitSnapshot(snap);
+  mkdirSync('src/data/parts', { recursive: true });
+  for (const part of SNAPSHOT_PARTS) {
+    const file = `src/data/parts/season-${snap.year}-${part}.json`;
+    if (parts[part] !== undefined) writeFileSync(file, JSON.stringify(parts[part]));
+    else if (existsSync(file)) unlinkSync(file);
+  }
+  const json = JSON.stringify(core);
+  writeFileSync(`src/data/season-${snap.year}.json`, json);
+  return json;
+}
+
 // Seasons to build: given years, "current" (the season in progress), or by
 // default the current season and the two before it. The season in progress is
 // worked out from today's date, so a new season needs no code change.
@@ -337,7 +351,8 @@ for (const year of years) {
     if (Object.keys(snap.assists?.['2'] ?? {}).length < 30) throw new Error(`Snapshot ${year} is missing assist data`);
     if ((snap.drama?.['2']?.length ?? 0) < 1000) throw new Error(`Snapshot ${year} is missing game drama data`);
   }
-  const json = JSON.stringify(snap);
-  writeFileSync(`src/data/season-${year}.json`, json);
+  const prevFile = `src/data/season-${year - 1}.json`;
+  if (existsSync(prevFile)) snap.startElo = carriedElo(JSON.parse(readFileSync(prevFile, 'utf8')));
+  const json = writeSnapshot(snap);
   console.log(`wrote src/data/season-${year}.json (${(json.length / 1024).toFixed(0)} KB, ${snap.complete ? 'complete' : 'in progress'}, ${Object.keys(snap.players!).length} players)`);
 }

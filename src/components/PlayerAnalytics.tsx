@@ -17,6 +17,7 @@ import { Empty, Loading } from './Status';
 import { useTeamSeasons } from './TeamAnalytics';
 import { NetBar, per48, signed } from './TeamLineups';
 import { pct1 } from '../lib/format';
+import { withParts } from '../lib/snapshotParts';
 
 
 function useAbbr(season: number) {
@@ -82,7 +83,7 @@ export function OnOffLeaders({ season, type }: { season: number; type: SeasonTyp
   );
 }
 
-export function ShotQuality({ season, type }: { season: number; type: SeasonType }) {
+function ShotQualityBody({ season, type }: { season: number; type: SeasonType }) {
   const shots = seasonShots(season, type);
   const abbr = useAbbr(season);
   const navigate = useNavigate();
@@ -458,3 +459,5 @@ export function AgingCurve({ playerId, season }: { playerId: string; season: num
     </div>
   );
 }
+
+export const ShotQuality = withParts(ShotQualityBody, ['shots'], (p) => p.season);

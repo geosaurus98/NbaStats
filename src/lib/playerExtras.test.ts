@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import type { SeasonSnapshot } from '../api/snapshot';
+import { applyPart, type SeasonSnapshot } from '../api/snapshot';
 import lines2026 from '../data/lines-2026.json';
+import detail2026 from '../data/parts/season-2026-lineupDetail.json';
+import splits2026 from '../data/parts/season-2026-shotSplits.json';
 import season2026 from '../data/season-2026.json';
 import type { SeasonLines } from './boxTotals';
 import { archetypes, comboTotals, streaks, styleTwins } from './playerExtras';
 
 const snap = season2026 as unknown as SeasonSnapshot;
+applyPart(snap, 'shotSplits', splits2026);
+applyPart(snap, 'lineupDetail', detail2026);
 const lines = lines2026 as unknown as SeasonLines;
 const byName = (n: string) => Object.entries(snap.players!).find(([, v]) => v === n)![0];
 

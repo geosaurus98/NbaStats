@@ -19,6 +19,7 @@ import type { Situations } from '../lib/situations';
 import type { NightBest } from '../lib/gameLines';
 import type { TeamLineupSeason } from '../lib/lineups';
 import type { DramaRow, ShotBins } from '../lib/pbpStats';
+import { carryOver, runElo } from '../lib/projections';
 import type { AssistPairs, Conference, Game, LeaderTable, TeamRef, TeamStatTable } from './types';
 
 /** [id, date, homeId, awayId, homeScore, awayScore, note, broadcasts] */
@@ -82,6 +83,67 @@ export interface SeasonSnapshot {
   payroll?: Record<string, PayrollPlayer[]>;
   /** Season in progress: [season, salary] by ESPN athlete id, newest first (ESPN contracts). */
   salaryHistory?: Record<string, [number, number][]>;
+  /** Each team's Elo at the start of this season: last season's final ratings, carried over at 75% (see carriedElo). */
+  startElo?: Record<string, number>;
+}
+
+/**
+ * The biggest sections of a snapshot live in files of their own
+ * (src/data/parts/season-<year>-<part>.json) so a page that doesn't use them
+ * doesn't download them. `lineupDetail` is everything in `lineups` except each
+ * team's on/off splits, which stay in the main file.
+ */
+export const SNAPSHOT_PARTS = ['lineupDetail', 'shots', 'assists', 'shotSplits', 'hotHand', 'payroll', 'salaryHistory'] as const;
+export type SnapshotPart = (typeof SNAPSHOT_PARTS)[number];
+export type LineupDetail = Record<string, Record<string, Omit<TeamLineupSeason, 'onOff'>>>;
+
+/** Splits a full snapshot into the main file and its parts (only the parts it has). */
+export function splitSnapshot(snap: SeasonSnapshot): { core: SeasonSnapshot; parts: Partial<Record<SnapshotPart, unknown>> } {
+  const { lineups, shots, assists, shotSplits, hotHand, payroll, salaryHistory, ...rest } = snap;
+  const core: SeasonSnapshot = { ...rest };
+  const parts: Partial<Record<SnapshotPart, unknown>> = {};
+  if (shots) parts.shots = shots;
+  if (assists) parts.assists = assists;
+  if (shotSplits) parts.shotSplits = shotSplits;
+  if (hotHand) parts.hotHand = hotHand;
+  if (payroll) parts.payroll = payroll;
+  if (salaryHistory) parts.salaryHistory = salaryHistory;
+  if (lineups) {
+    core.lineups = {};
+    const detail: LineupDetail = {};
+    for (const [type, teams] of Object.entries(lineups)) {
+      core.lineups[type] = {};
+      detail[type] = {};
+      for (const [id, { onOff, ...more }] of Object.entries(teams)) {
+        core.lineups[type][id] = { onOff, lineups: [] };
+        detail[type][id] = more;
+      }
+    }
+    parts.lineupDetail = detail;
+  }
+  return { core, parts };
+}
+
+/** Puts a loaded part back where the pages expect it. */
+export function applyPart(snap: SeasonSnapshot, part: SnapshotPart, data: unknown): void {
+  if (part === 'lineupDetail') {
+    for (const [type, teams] of Object.entries(data as LineupDetail)) {
+      for (const [id, more] of Object.entries(teams)) {
+        const team = snap.lineups?.[type]?.[id];
+        if (team) Object.assign(team, more);
+      }
+    }
+    return;
+  }
+  Object.defineProperty(snap, part, { value: data, writable: true, enumerable: true, configurable: true });
+}
+
+/** A snapshot's `startElo`: the previous season's final ratings, carried over. Needs the previous snapshot's games. */
+export function carriedElo(prev: Pick<SeasonSnapshot, 'teams' | 'games'>): Record<string, number> {
+  const teams = new Map(prev.teams.map((t) => [t.id, t]));
+  // Same as snapshotGames: postponed games were once kept as 0-0 "finals".
+  const games = (prev.games['2'] ?? []).filter((c) => !(c[4] === 0 && c[5] === 0)).map((c) => expandGame(c, teams));
+  return Object.fromEntries([...carryOver(runElo(games).ratings)].map(([id, r]) => [id, r]));
 }
 
 export function compactGame(g: Game): CompactGame {

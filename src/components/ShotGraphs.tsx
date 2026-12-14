@@ -9,12 +9,13 @@ import { T } from '../lib/boxTotals';
 import { SHOT_TYPES, type ShotTypeId, type TypeCounts } from '../lib/shotTypes';
 import { Empty } from './Status';
 import { TeamLogo } from './TeamLogo';
+import { withParts } from '../lib/snapshotParts';
 
 const pct = (m: number, a: number) => (a ? `${((m / a) * 100).toFixed(1)}%` : '–');
 const typeLabel = (id: ShotTypeId) => SHOT_TYPES.find((t) => t.id === id)!.label;
 
 /** Player page: shot mix with accuracy against the league, assisted share, and quarter by quarter. */
-export function PlayerShotTypes({ playerId, season, type }: { playerId: string; season: number; type: SeasonType }) {
+function PlayerShotTypesBody({ playerId, season, type }: { playerId: string; season: number; type: SeasonType }) {
   const splits = seasonSnapshot(season)?.shotSplits?.[String(type)];
   const me = splits?.players[playerId];
   if (!splits || !me) return null;
@@ -64,7 +65,7 @@ export function PlayerShotTypes({ playerId, season, type }: { playerId: string; 
 }
 
 /** Insights → Shot types: leaders by shot type, and who creates their own scoring. */
-export function ShotTypeLeaders({ season, type }: { season: number; type: SeasonType }) {
+function ShotTypeLeadersBody({ season, type }: { season: number; type: SeasonType }) {
   const navigate = useNavigate();
   const snap = seasonSnapshot(season);
   const splits = snap?.shotSplits?.[String(type)];
@@ -277,7 +278,7 @@ export function PointsBySource({ season, teamId }: { season: number; teamId?: st
 }
 
 /** Team page: minutes together for every pair of the team's most-used players. */
-export function PairHeatmap({ season, teamId, type }: { season: number; teamId: string; type: SeasonType }) {
+function PairHeatmapBody({ season, teamId, type }: { season: number; teamId: string; type: SeasonType }) {
   const snap = seasonSnapshot(season);
   const t = snap?.lineups?.[String(type)]?.[teamId];
   const [hover, setHover] = useState<string | null>(null);
@@ -341,3 +342,7 @@ export function PairHeatmap({ season, teamId, type }: { season: number; teamId: 
     </div>
   );
 }
+
+export const PlayerShotTypes = withParts(PlayerShotTypesBody, ['shotSplits'], (p) => p.season);
+export const ShotTypeLeaders = withParts(ShotTypeLeadersBody, ['shotSplits'], (p) => p.season);
+export const PairHeatmap = withParts(PairHeatmapBody, ['lineupDetail'], (p) => p.season);

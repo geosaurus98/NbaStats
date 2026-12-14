@@ -12,7 +12,7 @@
 //
 // Screenshots of failing pages go to test-results/pages/.
 import { createServer } from 'node:http';
-import { mkdirSync, readFileSync, existsSync, statSync } from 'node:fs';
+import { mkdirSync, readFileSync, existsSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { extname, join, normalize } from 'node:path';
 import { chromium } from 'playwright';
@@ -68,11 +68,14 @@ for (const { name, ...options } of VIEWS) {
   );
   // A favourite team, so My team and the home page's team card have something to show.
   await ctx.addInitScript(() => {
+    // Makes the app report any bundled data section read before it was loaded.
+    window.__snapshotGuard = true;
     try { if (!localStorage.getItem('nba-hub-favourite')) localStorage.setItem('nba-hub-favourite', '25'); } catch { /* private mode */ }
   });
   const page = await ctx.newPage();
   let errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && /^\[snapshot\]/.test(m.text()) && errors.push(m.text()));
 
   for (const path of pages) {
     errors = [];
@@ -91,6 +94,12 @@ for (const { name, ...options } of VIEWS) {
     const wide = (await page.evaluate(() => document.documentElement.scrollWidth)) - options.viewport.width;
     if (wide > 1) problems.push(`scrolls sideways by ${wide}px`);
     problems.push(...errors.map((e) => `script error: ${e}`));
+    // PAGECHECK_DUMP=dir saves each page's text, to compare two builds.
+    if (process.env.PAGECHECK_DUMP) {
+      mkdirSync(process.env.PAGECHECK_DUMP, { recursive: true });
+      const text = await page.evaluate(() => document.querySelector('main')?.innerText ?? '');
+      writeFileSync(join(process.env.PAGECHECK_DUMP, `${view.name}-${(path || 'home').replace(/\W+/g, '_')}.txt`), text);
+    }
 
     const label = `${view.name}  /${path || ''}`;
     if (problems.length) {

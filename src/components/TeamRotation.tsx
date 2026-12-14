@@ -7,6 +7,7 @@ import { SEGMENTS } from '../lib/lineups';
 import { ZONES } from '../lib/pbpStats';
 import { NetBar, per48, signed } from './TeamLineups';
 import { pct1 } from '../lib/format';
+import { withParts } from '../lib/snapshotParts';
 
 
 function useTeamLineups(season: number, type: SeasonType, teamId: string) {
@@ -17,7 +18,7 @@ function useTeamLineups(season: number, type: SeasonType, teamId: string) {
   return { t, names, surname };
 }
 
-export function RotationChart({ season, type, teamId }: { season: number; type: SeasonType; teamId: string }) {
+function RotationChartBody({ season, type, teamId }: { season: number; type: SeasonType; teamId: string }) {
   const { t, names } = useTeamLineups(season, type, teamId);
   const rows = t?.rotation;
   if (!rows || rows.length < 5) return null;
@@ -61,7 +62,7 @@ export function RotationChart({ season, type, teamId }: { season: number; type: 
   );
 }
 
-export function ClutchLineups({ season, type, teamId }: { season: number; type: SeasonType; teamId: string }) {
+function ClutchLineupsBody({ season, type, teamId }: { season: number; type: SeasonType; teamId: string }) {
   const { t, surname } = useTeamLineups(season, type, teamId);
   const rows = t?.clutchLineups;
   if (!rows?.length) return null;
@@ -101,7 +102,7 @@ export function ClutchLineups({ season, type, teamId }: { season: number; type: 
   );
 }
 
-export function DefenseByZone({ season, type, teamId }: { season: number; type: SeasonType; teamId: string }) {
+function DefenseByZoneBody({ season, type, teamId }: { season: number; type: SeasonType; teamId: string }) {
   const { t, names } = useTeamLineups(season, type, teamId);
   if (!t?.defense?.length || !t.oppZones) return null;
   const team = t.oppZones;
@@ -159,3 +160,6 @@ export function DefenseByZone({ season, type, teamId }: { season: number; type: 
   );
 }
 
+export const RotationChart = withParts(RotationChartBody, ['lineupDetail'], (p) => p.season);
+export const ClutchLineups = withParts(ClutchLineupsBody, ['lineupDetail'], (p) => p.season);
+export const DefenseByZone = withParts(DefenseByZoneBody, ['lineupDetail'], (p) => p.season);

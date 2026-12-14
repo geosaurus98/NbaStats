@@ -10,6 +10,7 @@ import { formatShortDate } from '../lib/dates';
 import { availability, contractYears, vsTeams } from '../lib/playerHistory';
 import { Empty, Loading } from './Status';
 import { TeamLogo } from './TeamLogo';
+import { withParts } from '../lib/snapshotParts';
 
 type TeamLite = { id: string; abbr: string; name: string; shortName: string; logo?: string };
 
@@ -138,7 +139,7 @@ export function InjuryHistoryCard({ playerId }: { playerId: string }) {
 const money = (v: number) => `$${(v / 1e6).toFixed(1)}M`;
 const NEXT_LABEL: Record<string, string> = { 'free agent': 'Free agent', 'player option': 'Player option', 'team option': 'Team option', 'non-guaranteed': 'Non-guaranteed', 'early termination': 'Early termination' };
 
-export function ContractYearWatch({ season }: { season: number }) {
+function ContractYearWatchBody({ season }: { season: number }) {
   const snap = seasonSnapshot(season);
   const prev = useAsync(() => loadSnapshot(season - 1).catch(() => undefined), [season]);
   const [filter, setFilter] = useState<'all' | 'free agent' | 'options'>('all');
@@ -200,3 +201,5 @@ export function ContractYearWatch({ season }: { season: number }) {
     </>
   );
 }
+
+export const ContractYearWatch = withParts(ContractYearWatchBody, ['payroll'], (p) => p.season);

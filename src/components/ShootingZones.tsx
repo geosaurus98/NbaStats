@@ -6,8 +6,9 @@ import { seasonShots, snapshotTeams, type SeasonType } from '../api/espn';
 import { zoneTotals, ZONES, type ZoneId } from '../lib/pbpStats';
 import { Empty } from './Status';
 import { TeamLogo } from './TeamLogo';
+import { withParts } from '../lib/snapshotParts';
 
-export function ShootingZones({ season, type }: { season: number; type: SeasonType }) {
+function ShootingZonesBody({ season, type }: { season: number; type: SeasonType }) {
   const shots = seasonShots(season, type);
   const teams = new Map((snapshotTeams(season) ?? []).map((t) => [t.id, t]));
   const [zone, setZone] = useState<ZoneId>('corner3');
@@ -85,3 +86,5 @@ export function ShootingZones({ season, type }: { season: number; type: SeasonTy
     </>
   );
 }
+
+export const ShootingZones = withParts(ShootingZonesBody, ['shots'], (p) => p.season);
