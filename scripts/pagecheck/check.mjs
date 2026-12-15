@@ -2,18 +2,21 @@
 // desktop in light mode and on a phone in dark mode, and fails if any page
 //   - has an accessibility problem axe-core can find (contrast, labels, headings…),
 //   - scrolls sideways,
-//   - throws a JavaScript error.
+//   - throws a JavaScript error,
+//   - downloads more than its size budget (compressed, from a cold start): see budgets.json.
 // ESPN is never called: the live game page gets a saved game in progress, and
 // every other ESPN request fails, so the pages fall back to the bundled data
 // the way they do on a network that blocks ESPN.
 //
 //   npm run build && npm run check:pages
 //   npm run check:pages -- player/3112335 game/401900001   (just these pages)
+//   UPDATE_BUDGETS=1 npm run check:pages   (set each page's size budget to what it downloads now, plus room to grow)
 //
 // Screenshots of failing pages go to test-results/pages/.
 import { createServer } from 'node:http';
-import { mkdirSync, readFileSync, existsSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, existsSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { gzipSync } from 'node:zlib';
 import { extname, join, normalize } from 'node:path';
 import { chromium } from 'playwright';
 
@@ -58,20 +61,24 @@ const pages = only.length ? only : PAGES;
 const failures = [];
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 
-for (const { name, ...options } of VIEWS) {
-  const view = { name };
-  const ctx = await browser.newContext({ ...options, deviceScaleFactor: 1, serviceWorkers: 'block' });
+/** ESPN mocked, a favourite team (so My team and the home page's team card have something to show) and the early-read guard on. */
+async function prepare(ctx) {
   await ctx.route((url) => !url.href.startsWith(BASE), (route) =>
     /\/summary\?event=401900001/.test(route.request().url())
       ? route.fulfill({ contentType: 'application/json', body: LIVE_GAME })
       : route.fulfill({ status: 404, body: '' }),
   );
-  // A favourite team, so My team and the home page's team card have something to show.
   await ctx.addInitScript(() => {
     // Makes the app report any bundled data section read before it was loaded.
     window.__snapshotGuard = true;
     try { if (!localStorage.getItem('nba-hub-favourite')) localStorage.setItem('nba-hub-favourite', '25'); } catch { /* private mode */ }
   });
+}
+
+for (const { name, ...options } of VIEWS) {
+  const view = { name };
+  const ctx = await browser.newContext({ ...options, deviceScaleFactor: 1, serviceWorkers: 'block' });
+  await prepare(ctx);
   const page = await ctx.newPage();
   let errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -116,11 +123,56 @@ for (const { name, ...options } of VIEWS) {
   await ctx.close();
 }
 
+// Download size: what each page fetches from a cold start (nothing cached), gzipped the way the host serves it.
+const BUDGETS_FILE = new URL('./budgets.json', import.meta.url);
+const budgets = existsSync(BUDGETS_FILE) ? JSON.parse(readFileSync(BUDGETS_FILE, 'utf8')) : {};
+const DEFAULT_BUDGET_KB = 1000;
+const newest = Math.max(...readdirSync(join(DIST, 'assets')).flatMap((f) => /^season-(\d+)-/.exec(f)?.[1] ?? []).map(Number));
+const LIVE_DATA = new RegExp(`/(season|lines)-${newest}(-\\w+)?-[\\w-]+\\.js$`);
+const update = Boolean(process.env.UPDATE_BUDGETS);
+const measured = {};
+const heavy = [];
+for (const path of pages) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
+  await prepare(ctx);
+  const page = await ctx.newPage();
+  const files = new Map();
+  const reading = [];
+  page.on('response', (r) => {
+    if (!r.url().startsWith(BASE)) return;
+    reading.push(r.body().then((buf) => files.set(new URL(r.url()).pathname, gzipSync(buf).length), () => undefined));
+  });
+  await page.goto(`${BASE}#/${path}`);
+  await page.waitForLoadState('networkidle').catch(() => undefined);
+  await page.waitForTimeout(800);
+  await Promise.all(reading);
+  await ctx.close();
+  const kb = [...files.values()].reduce((a, b) => a + b, 0) / 1024;
+  // The season in progress grows every day, so its data files get room to double; everything else gets 15%.
+  const growing = [...files].filter(([f]) => LIVE_DATA.test(f)).reduce((a, [, n]) => a + n, 0) / 1024;
+  measured[path] = Math.ceil(((kb - growing) * 1.15 + growing * 2) / 10) * 10;
+  const budget = budgets[path] ?? DEFAULT_BUDGET_KB;
+  const label = `size  /${path}`;
+  if (!update && kb > budget) {
+    const top = [...files].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([f, n]) => `${f.split('/').pop()} ${(n / 1024).toFixed(0)} KB`).join(', ');
+    heavy.push({ label, problem: `downloads ${kb.toFixed(0)} KB (budget ${budget} KB); biggest: ${top}` });
+    console.log(`✗ ${label}\n    ${heavy.at(-1).problem}`);
+  } else {
+    console.log(`✓ ${label}  ${kb.toFixed(0)} KB of ${budget} KB${budgets[path] == null && !update ? ' (no budget set: add one)' : ''}`);
+  }
+}
+if (update) {
+  if (only.length) Object.assign(budgets, measured);
+  writeFileSync(BUDGETS_FILE, `${JSON.stringify(only.length ? budgets : measured, null, 1)}\n`);
+  console.log(`\nWrote size budgets to scripts/pagecheck/budgets.json.`);
+}
+
 await browser.close();
 server.close();
 const total = pages.length * VIEWS.length;
-if (failures.length) {
-  console.log(`\n${failures.length} of ${total} page checks failed. Screenshots are in test-results/pages/.`);
+if (failures.length || heavy.length) {
+  if (failures.length) console.log(`\n${failures.length} of ${total} page checks failed. Screenshots are in test-results/pages/.`);
+  if (heavy.length) console.log(`\n${heavy.length} of ${pages.length} pages are over their size budget. If the growth is intended, run: UPDATE_BUDGETS=1 npm run check:pages`);
   process.exit(1);
 }
-console.log(`\nAll ${total} page checks passed.`);
+console.log(`\nAll ${total} page checks and ${pages.length} size checks passed.`);

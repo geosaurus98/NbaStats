@@ -93,10 +93,10 @@ npm run dev      # http://localhost:5173
 npm test         # unit tests for the API normalisers
 npm run build    # production build in dist/
 npm run check:pages   # after a build: every page, desktop and phone, checked for
-                      # accessibility, sideways scrolling and script errors
+                      # accessibility, sideways scrolling, script errors and download size
 ```
 
-`check:pages` needs Chromium for Playwright the first time: `npx playwright install chromium`. Screenshots of any failing page are saved in `test-results/pages/`. Add a new page to the list at the top of `scripts/pagecheck/check.mjs`.
+`check:pages` needs Chromium for Playwright the first time: `npx playwright install chromium`. Screenshots of any failing page are saved in `test-results/pages/`. Add a new page to the list at the top of `scripts/pagecheck/check.mjs`. The checks also fail a page that downloads more than its size budget (compressed, from a cold start; `scripts/pagecheck/budgets.json`). If a page has grown on purpose, run `UPDATE_BUDGETS=1 npm run check:pages` and commit the new budgets.
 
 ## Deployment
 
