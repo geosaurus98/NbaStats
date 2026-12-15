@@ -3,13 +3,13 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { seasonSnapshot } from '../api/espn';
-import { useCareers } from './CareerStats';
+import { useRecentCareers } from './CareerStats';
 import { useFollowed } from '../lib/follow';
 import { milestones } from '../lib/milestones';
 import { useTeammateGraph } from '../lib/teammateStore';
 
 export function TeamMilestones({ teamId, season }: { teamId: string; season: number }) {
-  const careers = useCareers();
+  const careers = useRecentCareers();
   const graph = useTeammateGraph();
   const [followed] = useFollowed();
   const snap = seasonSnapshot(season);

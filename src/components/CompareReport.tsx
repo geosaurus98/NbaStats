@@ -3,12 +3,12 @@
 // contract value. Works offline, unlike the live game logs above it.
 import { useMemo } from 'react';
 import { DEFAULT_SEASON } from '../lib/seasons';
-import { seasonSnapshot } from '../api/espn';
+import { loadParts, seasonSnapshot } from '../api/espn';
 import { loadSnapshot } from '../api/snapshotStore';
 import { useAsync } from '../hooks/useAsync';
 import { playerAdvanced } from '../lib/advanced';
 import { byAge } from '../lib/aging';
-import { loadCareers } from '../lib/careers';
+import { loadRecentCareers } from '../lib/careers';
 import { ARCHETYPES, archetypes } from '../lib/playerExtras';
 import { money } from '../lib/salaryCap';
 import { SHOT_TYPES } from '../lib/shotTypes';
@@ -26,7 +26,7 @@ function CompareReportBody({ ids, season, names }: { ids: string[]; season: numb
   const teams = useTeamSeasons(season, 2);
   const capYear = DEFAULT_SEASON;
   const extra = useAsync(async () => {
-    const [careers, graph, current] = await Promise.all([loadCareers(), loadTeammateGraph(), loadSnapshot(capYear)]);
+    const [careers, graph, current] = await Promise.all([loadRecentCareers(), loadTeammateGraph(), loadSnapshot(capYear), loadParts(capYear, ['payroll'])]).then(([c, g, s]) => [c, g, s] as const);
     return { careers, graph, current };
   }, [capYear]);
   const adv = useMemo(() => (snap?.box?.['2'] && teams.data ? playerAdvanced(snap.box['2'], teams.data.seasons) : []), [snap, teams.data]);

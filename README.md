@@ -59,7 +59,7 @@ All data comes from ESPN's public NBA API (no key needed). Parsing is in `src/ap
 
 The season in progress is snapshotted too, and refreshed daily by a scheduled run of the workflow (GitHub only runs schedules on the default branch, so this starts once the code is on `main`). For that season, standings, single-team schedules and leaders are still fetched live; the snapshot only powers the heavy league-wide views.
 
-**Career stats and awards.** `scripts/careers.ts` builds `src/data/careers.json` (every player's season totals, award voting and All-Star selections, about 1.6 MB) from the same source. The hosted site loads it only on pages that need it.
+**Career stats and awards.** `scripts/careers.ts` builds `src/data/careers.json` (every player's season totals, award voting and All-Star selections, about 1.6 MB) from the same source. The hosted site loads it only on pages that need it. It also writes `src/data/careers-recent.json` (about 800 KB, a third of the download): season rows only for players from the last three seasons and the all-time leaders in each milestone stat, with the same indexes. Pages about current players (milestones, compare, season review) load that instead. `src/data/players.json` is a name list for every player in the bundled seasons (written by the snapshot job), used by search and compare.
 
 **Per-game lines.** The snapshot job also writes `src/data/lines-<year>.json`: every player's line in every game (about 1.3 MB per season), loaded only by Player of the night, Hot & cold and the awards timeline.
 

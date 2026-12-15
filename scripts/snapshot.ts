@@ -1,7 +1,7 @@
 // Builds src/data/season-<year>.json for completed seasons. Run in GitHub
 // Actions (ESPN isn't reachable from every environment):
 //   npx tsx scripts/snapshot.ts 2026 2025
-import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { seasonYearFor } from '../src/lib/seasons';
 import * as live from '../src/api/live';
 import { aggregateAssists } from '../src/api/normalize';
@@ -356,3 +356,12 @@ for (const year of years) {
   const json = writeSnapshot(snap);
   console.log(`wrote src/data/season-${year}.json (${(json.length / 1024).toFixed(0)} KB, ${snap.complete ? 'complete' : 'in progress'}, ${Object.keys(snap.players!).length} players)`);
 }
+
+// Every player's name across all bundled seasons (newest name wins), so search and
+// compare can list players without loading every season's data.
+const directory: Record<string, string> = {};
+for (const file of readdirSync('src/data').filter((f) => /^season-\d+\.json$/.test(f)).sort()) {
+  Object.assign(directory, JSON.parse(readFileSync(`src/data/${file}`, 'utf8')).players ?? {});
+}
+writeFileSync('src/data/players.json', JSON.stringify(directory));
+console.log(`wrote src/data/players.json (${Object.keys(directory).length} players)`);
