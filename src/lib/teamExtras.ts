@@ -240,6 +240,14 @@ export function championDna(fr: FranchiseData): { season: number; code: string; 
   });
 }
 
+let championsPending: Promise<ReturnType<typeof championDna>> | undefined;
+
+/** The champion profiles, worked out when the data is built (src/data/champions.json), so pages needn't load every team's history. */
+export function loadChampionDna(): Promise<ReturnType<typeof championDna>> {
+  championsPending ??= import('../data/champions.json').then((m) => (m.default ?? m) as unknown as ReturnType<typeof championDna>);
+  return championsPending;
+}
+
 /** The same features for this season's teams, from the box scores. */
 export function currentDna(seasons: Map<string, TeamSeason>): Map<string, Dna> {
   const lg = emptyBox();

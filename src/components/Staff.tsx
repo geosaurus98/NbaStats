@@ -1,12 +1,11 @@
 // Coaches and front offices: a card for the team page, the franchise's coaching
 // and front-office history (with each executive's draft record), and a
 // league-wide table. Data: src/data/staff.json (weekly from Basketball-Reference).
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAsync } from '../hooks/useAsync';
-import { useCareers } from './CareerStats';
-import { draftPicksFrom, draftsDuring, gradePicks } from '../lib/draftGrades';
-import { loadFranchiseData } from '../lib/franchiseData';
+import { draftsDuring } from '../lib/draftGrades';
+import { loadFranchisePage } from '../lib/franchisePageStore';
 import { franchiseById, FRANCHISES, type Franchise } from '../lib/franchises';
 import { loadStaff, type Executive, type StaffData, type WL } from '../lib/staff';
 import { Loading } from './Status';
@@ -50,15 +49,14 @@ export function CoachCard({ teamId }: { teamId: string }) {
 /** Franchise page: coaching history and front offices, with each executive's drafting. */
 export function FranchiseStaff({ franchise }: { franchise: Franchise }) {
   const staff = useStaff();
-  const careers = useCareers();
-  const fd = useAsync(() => loadFranchiseData(), []);
-  const graded = useMemo(() => (careers.data && fd.data ? gradePicks(draftPicksFrom(fd.data, careers.data)) : undefined), [careers.data, fd.data]);
+  const page = useAsync(() => loadFranchisePage(franchise.id), [franchise.id]);
+  const graded = page.data?.graded;
   const s = staff.data;
   if (staff.loading) return <Loading />;
   if (!s || !Object.keys(s.coachHistory).length) return null;
   const coaches = [...(s.coachHistory[code(franchise)] ?? [])].reverse();
   const execs = [...(s.executives[code(franchise)] ?? [])].reverse();
-  const mine = graded?.filter((p) => p.team === franchise.id) ?? [];
+  const mine = graded ?? [];
   const k = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(Math.round(v / 100) / 10).toFixed(1)}k`;
   return (
     <>

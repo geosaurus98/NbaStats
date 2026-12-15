@@ -2,45 +2,41 @@ import { useMemo, useState } from 'react';
 import { FranchiseStaff } from '../components/Staff';
 import { Link, useParams } from 'react-router-dom';
 import { ColumnChart } from '../components/Charts';
-import { useCareers } from '../components/CareerStats';
 import { ErrorBox, Loading } from '../components/Status';
 import { TeamLogo } from '../components/TeamLogo';
 import { Tile } from '../components/Tile';
 import { useAsync } from '../hooks/useAsync';
-import { LEAGUE_NAMES, STAT_LABELS, totals, type StatKey } from '../lib/careers';
-import { loadFranchiseData } from '../lib/franchiseData';
-import { allTimeFive, eras, franchiseDraft, franchiseLeaders, franchiseSeasons, franchiseTotals, titlesOf } from '../lib/franchiseHistory';
+import { LEAGUE_NAMES, STAT_LABELS, type StatKey } from '../lib/careers';
+import { eras, franchiseLeaders, titlesOf } from '../lib/franchiseHistory';
+import { LEADER_STATS, pageFive, pageTotals } from '../lib/franchisePage';
+import { loadFranchisePage } from '../lib/franchisePageStore';
 import { espnLogo, franchiseById, FRANCHISES } from '../lib/franchises';
 import { useTeammateGraph } from '../lib/teammateStore';
 import { seasonLabel } from '../lib/teammates';
-
-const LEADER_STATS: StatKey[] = ['pts', 'trb', 'ast', 'stl', 'blk', 'g'];
 
 export function Franchise() {
   const { id = '' } = useParams();
   const f = franchiseById(id.toUpperCase());
   const graph = useTeammateGraph();
-  const careers = useCareers();
-  const fd = useAsync(() => loadFranchiseData(), []);
+  const page = useAsync(() => (f ? loadFranchisePage(f.id) : Promise.reject(new Error(`No franchise "${id}"`))), [f?.id]);
   const [stat, setStat] = useState<StatKey>('pts');
 
   const model = useMemo(() => {
-    if (!f || !graph || !careers.data || !fd.data) return undefined;
-    const seasons = franchiseSeasons(fd.data, f.id);
-    const totals = franchiseTotals(graph, careers.data, f.id);
+    if (!f || !page.data) return undefined;
+    const seasons = page.data.seasons;
     return {
       seasons,
       eras: eras(seasons),
       titles: titlesOf(f.id),
-      totals,
-      draft: franchiseDraft(fd.data, f.id),
-      five: allTimeFive(totals, careers.data.pos ?? []),
+      totals: pageTotals(page.data),
+      draft: page.data.draft,
+      five: pageFive(page.data),
     };
-  }, [f, graph, careers.data, fd.data]);
+  }, [f, page.data]);
 
   if (!f) return <ErrorBox error={new Error(`No franchise "${id}"`)} />;
-  if (fd.error || careers.error) return <ErrorBox error={(fd.error ?? careers.error)!} />;
-  if (!model || !graph || !careers.data) return <Loading label="Loading franchise history…" />;
+  if (page.error) return <ErrorBox error={page.error} />;
+  if (!model || !graph || !page.data) return <Loading label="Loading franchise history…" />;
 
   const { seasons, titles } = model;
   const w = seasons.reduce((a, s) => a + Math.max(0, s[4]), 0);
@@ -56,7 +52,7 @@ export function Franchise() {
     .filter((d) => d[5] >= 0)
     // Players drafted twice (e.g. Elgin Baylor) appear once, at their final selection.
     .filter((d, _, all) => !all.some((o) => o[5] === d[5] && o[0] > d[0]))
-    .map((d) => ({ d, pts: totals(careers.data!.seasons[d[5]] ?? []).values.pts }))
+    .map((d) => ({ d, pts: page.data!.draftPts[d[5]] ?? 0 }))
     .sort((a, b) => b.pts - a.pts)
     .slice(0, 12);
   const team = { id: f.espnId, name: f.name, shortName: f.name, abbr: f.id, logo: espnLogo(f) };
