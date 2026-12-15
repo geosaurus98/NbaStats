@@ -22,6 +22,7 @@ import { TeamLogo } from '../components/TeamLogo';
 import { Tile } from '../components/Tile';
 import { PageTabs, usePageTab } from '../components/PageTabs';
 import { useAsync } from '../hooks/useAsync';
+import { useSnapshotParts } from '../lib/snapshotParts';
 import { formatShortDate } from '../lib/dates';
 import { averages, statValue } from '../lib/playerStats';
 import { useSeason } from '../SeasonContext';
@@ -58,8 +59,10 @@ export function Player() {
   const hasPlayoffs = log.data?.games.some((g) => g.seasonType === 'playoffs');
   const avg = averages(games);
   const p = profile.data;
-  const partners = playerAssistPartners(id, season.year, type === 'playoffs' ? 3 : 2);
-  const shots = seasonShots(season.year, type === 'playoffs' ? 3 : 2);
+  // Shot maps and passing partners arrive after the rest of the page.
+  const partsReady = useSnapshotParts(season.year, ['shots', 'assists']);
+  const partners = partsReady ? playerAssistPartners(id, season.year, type === 'playoffs' ? 3 : 2) : undefined;
+  const shots = partsReady ? seasonShots(season.year, type === 'playoffs' ? 3 : 2) : undefined;
   const shotMap = shots?.players[id];
   const snapshotName = snapshotPlayers(season.year)[id];
 
@@ -170,7 +173,7 @@ export function Player() {
           )}
           <PlayerShotTypes playerId={id} season={season.year} type={type === 'playoffs' ? 3 : 2} />
           {partners && <PassingPartners to={partners.to} from={partners.from} />}
-          {!shotMap && !partners && <Empty>No shot or passing data for this player in {season.label}.</Empty>}
+          {partsReady && !shotMap && !partners && <Empty>No shot or passing data for this player in {season.label}.</Empty>}
         </>
       )}
 

@@ -12,7 +12,7 @@ import { pct1, signed } from '../lib/format';
 import { isFinal } from '../lib/league';
 import { steadyWsPerGame } from '../lib/projections';
 import { absences, backToBackDrops, continuity, modelReport, restSplits, swings } from '../lib/seasonExtras';
-import type { Model } from '../pages/Projections';
+import type { Model } from '../lib/projectionModel';
 import { useTeamSeasons } from './TeamAnalytics';
 import { Empty, Loading } from './Status';
 import { TeamLogo } from './TeamLogo';

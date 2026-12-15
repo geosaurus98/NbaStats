@@ -17,7 +17,7 @@ import { eloForWins, gamesLeft, simulate, steadyWsPerGame } from '../lib/project
 import { capLevels, capZone, money, ZONE_LABELS } from '../lib/salaryCap';
 import { DEFAULT_SEASON, seasonInfo } from '../lib/seasons';
 import { checkSide } from '../lib/trade';
-import { buildModel } from './Projections';
+import { buildModel } from '../lib/projectionModel';
 
 const salary = (p: PayrollPlayer) => p.salaries[0] ?? 0;
 const SIMS = 1000;

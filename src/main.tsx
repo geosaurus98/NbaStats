@@ -11,8 +11,10 @@ import '@fontsource/barlow-condensed/latin-600.css';
 import '@fontsource/barlow-condensed/latin-700.css';
 import './styles.css';
 import { applyTheme, storedTheme } from './components/ThemeToggle';
+import { preloadCurrentPage } from './lib/preload';
 
 applyTheme(storedTheme());
+preloadCurrentPage();
 
 // Tables that scroll sideways need to take keyboard focus so they can be
 // scrolled without a mouse. Checked whenever the page changes.

@@ -7,7 +7,7 @@ import { oddsPct } from '../lib/format';
 import { seededRandom } from '../lib/games';
 import { isFinal } from '../lib/league';
 import { simulate } from '../lib/projections';
-import type { Model } from '../pages/Projections';
+import type { Model } from '../lib/projectionModel';
 import { TeamLogo } from './TeamLogo';
 
 const SIMS = 1000;

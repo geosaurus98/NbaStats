@@ -12,6 +12,7 @@ import { TeamAssists } from '../components/TeamAssists';
 import { TeamLineups } from '../components/TeamLineups';
 import { Tile } from '../components/Tile';
 import { useAsync } from '../hooks/useAsync';
+import { useSnapshotParts } from '../lib/snapshotParts';
 import { SeasonPace } from '../components/SeasonPace';
 import { EloHistory } from '../components/MoreGraphs';
 import { PairHeatmap, PointsBySource } from '../components/ShotGraphs';
@@ -65,7 +66,7 @@ export function Team() {
   const pa = counted.reduce((s, g) => s + (sides(g, id)[1].score ?? 0), 0);
   const team = data?.team ?? (games[0] && sides(games[0], id)[0].team);
   const recent = counted.slice(-10);
-  const shots = seasonShots(season.year, type);
+  const shots = useSnapshotParts(season.year, ['shots']) ? seasonShots(season.year, type) : undefined;
   const recentWins = recent.filter((g) => won(g, id)).length;
 
   const exportICS = () => {

@@ -13,7 +13,7 @@ import { classGrades, draftPicksFrom, gradePicks, teamDrafting, type GradedPick 
 import { loadFranchiseData } from '../lib/franchiseData';
 import { franchiseById } from '../lib/franchises';
 import { useSeason } from '../SeasonContext';
-import { buildModel } from './Projections';
+import { buildModel } from '../lib/projectionModel';
 import { DraftHistory } from '../components/DraftHistory';
 import { LotteryHistory } from '../components/HistoryExtras';
 import { useTeammateGraph } from '../lib/teammateStore';
