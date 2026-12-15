@@ -88,6 +88,58 @@ function looseMatch(name: string, year: number): number | undefined {
   return hits.length === 1 ? hits[0].i : undefined;
 }
 
+// Seasons Basketball-Reference already has (it now includes the season in
+// progress): its rosters stand, but our ESPN ids still need linking to its
+// players, or nothing that starts from an ESPN id (milestones, compare, the
+// career charts) can find a player's history. Matched by name among the
+// players on a roster that season; a name shared by two players is settled by team.
+const rosterIds = new Map<number, Map<number, Set<string>>>();
+for (const r of rosters.values()) {
+  const bySeason = rosterIds.get(r.season) ?? new Map<number, Set<string>>();
+  for (const p of r.ids) bySeason.set(p, (bySeason.get(p) ?? new Set()).add(r.team));
+  rosterIds.set(r.season, bySeason);
+}
+for (let year = 2000; year <= lastBref; year++) {
+  const linesFile = `src/data/lines-${year}.json`;
+  const seasonFile = `src/data/season-${year}.json`;
+  const onRoster = rosterIds.get(year);
+  if (!onRoster || !existsSync(linesFile) || !existsSync(seasonFile)) continue;
+  const lines: SeasonLines = JSON.parse(readFileSync(linesFile, 'utf8'));
+  const names: Record<string, string> = JSON.parse(readFileSync(seasonFile, 'utf8')).players ?? {};
+  const codeOf = new Map(FRANCHISES.map((f) => [f.espnId, f.codes[f.codes.length - 1]]));
+  const byName = new Map<string, number[]>();
+  for (const p of onRoster.keys()) byName.set(nameKey(players[p][0]), [...(byName.get(nameKey(players[p][0])) ?? []), p]);
+  // The ESPN teams each player appeared for this season.
+  const teamsOf = new Map<string, Set<string>>();
+  for (const g of lines.games.filter((x) => x[2] === 2)) {
+    for (const l of g[6]) {
+      const code = codeOf.get(l[1] ? g[3] : g[4]);
+      if (code) teamsOf.set(lines.ids[l[0]], (teamsOf.get(lines.ids[l[0]]) ?? new Set()).add(code));
+    }
+  }
+  let linked = 0;
+  let missed = 0;
+  for (const [espnId, teams] of teamsOf) {
+    const name = names[espnId];
+    if (!name || index.has(`espn:${espnId}`)) continue;
+    let hits = byName.get(nameKey(name)) ?? [];
+    if (hits.length > 1) hits = hits.filter((p) => [...teams].some((t) => onRoster.get(p)!.has(t)));
+    if (hits.length === 0) {
+      // Spelled differently in the two sources ("Ron Holland" / "Ronald Holland II"): same surname and a first name that starts the other.
+      const me = parts(name);
+      hits = [...onRoster.keys()].filter((p) => {
+        const them = parts(players[p][0]);
+        return me.last && them.last === me.last && (them.first.startsWith(me.first) || me.first.startsWith(them.first));
+      });
+    }
+    if (hits.length === 1) {
+      index.set(`espn:${espnId}`, hits[0]);
+      linked++;
+    } else missed++;
+  }
+  console.log(`${year} (ESPN ids linked to Basketball-Reference players): ${linked} linked, ${missed} unmatched`);
+}
+
 for (let year = lastBref + 1; existsSync(`src/data/lines-${year}.json`); year++) {
   const lines: SeasonLines = JSON.parse(readFileSync(`src/data/lines-${year}.json`, 'utf8'));
   const names: Record<string, string> = JSON.parse(readFileSync(`src/data/season-${year}.json`, 'utf8')).players ?? {};
