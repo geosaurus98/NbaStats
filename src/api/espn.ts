@@ -4,7 +4,7 @@ import { addDays, toISODate, usDate } from '../lib/dates';
 import { leadersFromBox, teamStatsFromBox } from '../lib/boxTotals';
 import { involves, isFinal, mergeResults } from '../lib/league';
 import * as live from './live';
-import { getSnapshot, loadSnapshot, snapshotGames, snapshotYears } from './snapshotStore';
+import { getSnapshot, loadParts, loadSnapshot, snapshotGames, snapshotYears } from './snapshotStore';
 import type { SeasonSnapshot } from './snapshot';
 import type { AssistPairs, Game, Injury, TeamRef } from './types';
 
@@ -55,7 +55,7 @@ export async function allSnapshotPlayers(): Promise<Record<string, string>> {
   return Object.assign({}, ...snaps.reverse().map((s) => s?.players ?? {}));
 }
 
-export { loadSnapshot };
+export { loadParts, loadSnapshot };
 
 export async function fetchLeagueGames(season: number, seasonType: SeasonType): Promise<{ teams: TeamRef[]; games: Game[] }> {
   await loadSnapshot(season);
@@ -185,7 +185,7 @@ export async function fetchTeamAssists(
   season: number,
   seasonType: SeasonType,
 ): Promise<{ pairs: AssistPairs | undefined; games: number; partial: boolean }> {
-  await loadSnapshot(season);
+  await loadParts(season, ['assists']);
   const snap = getSnapshot(season);
   const fromSnap = snap?.assists?.[String(seasonType)];
   const finals = (await fetchTeamSchedule(teamId, season, seasonType)).games.filter((g) => g.state === 'post');

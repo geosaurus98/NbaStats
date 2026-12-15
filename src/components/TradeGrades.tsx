@@ -15,13 +15,14 @@ import { loadTransactions } from '../lib/transactionsStore';
 import { useStaff } from './Staff';
 import { Empty, Loading } from './Status';
 import { TeamLogo } from './TeamLogo';
+import { withParts } from '../lib/snapshotParts';
 
 const money = (v: number) => `$${(v / 1e6).toFixed(1)}M`;
 const sgn = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(0)}`;
 /** A lead smaller than this (Game Score) isn't called. */
 const CALL = 15;
 
-export function TradeGrades() {
+function TradeGradesBody() {
   const season = DEFAULT_SEASON;
   const snap = seasonSnapshot(season);
   const staff = useStaff();
@@ -139,3 +140,5 @@ export function TradeGrades() {
     </>
   );
 }
+
+export const TradeGrades = withParts(TradeGradesBody, ['payroll'], () => DEFAULT_SEASON);

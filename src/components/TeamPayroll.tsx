@@ -8,13 +8,14 @@ import { capLevels, capZone, money, nextLevel, ZONE_LABELS } from '../lib/salary
 import { DEFAULT_SEASON } from '../lib/seasons';
 import { ColumnChart } from './Charts';
 import { PayrollChart, payrollRows } from './PayrollChart';
+import { withParts } from '../lib/snapshotParts';
 
 const seasonName = (offset: number) => `${DEFAULT_SEASON - 1 + offset}-${String(DEFAULT_SEASON + offset).slice(2)}`;
 const FLAG: Record<SalaryFlag, string> = { '': '', 'player-option': 'PO', 'team-option': 'TO', 'early-termination': 'ETO', 'non-guaranteed': 'NG' };
 
 export const playerLink = (p: PayrollPlayer) => (p.espn ? `/player/${p.espn}` : `/history?tab=careers&p=${encodeURIComponent(p.name)}`);
 
-export function TeamPayroll({ teamId }: { teamId: string }) {
+function TeamPayrollBody({ teamId }: { teamId: string }) {
   const snap = useAsync(() => loadSnapshot(DEFAULT_SEASON), []);
   const levels = capLevels(DEFAULT_SEASON);
   const s = snap.data;
@@ -74,7 +75,7 @@ export function TeamPayroll({ teamId }: { teamId: string }) {
 }
 
 /** Player page: salary by season (past from ESPN, this season and future from the payroll). */
-export function SalaryHistory({ playerId }: { playerId: string }) {
+function SalaryHistoryBody({ playerId }: { playerId: string }) {
   const snap = useAsync(() => loadSnapshot(DEFAULT_SEASON), []);
   const s = snap.data;
   const contract = Object.values(s?.payroll ?? {}).flat().find((p) => p.espn === playerId);
@@ -102,3 +103,6 @@ export function SalaryHistory({ playerId }: { playerId: string }) {
     </div>
   );
 }
+
+export const TeamPayroll = withParts(TeamPayrollBody, ['payroll'], () => DEFAULT_SEASON);
+export const SalaryHistory = withParts(SalaryHistoryBody, ['payroll', 'salaryHistory'], () => DEFAULT_SEASON);

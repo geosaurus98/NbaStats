@@ -4,6 +4,7 @@ import { ModelReportCard, PowerPoll } from '../components/SeasonExtras';
 import { PickEm } from '../components/PickEm';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { fetchLeagueGames, fetchStandings } from '../api/espn';
+import { startingElo } from '../lib/teamContext';
 import type { Conference, Game, TeamRef } from '../api/types';
 import { LineChart } from '../components/Charts';
 import { WhatIf } from '../components/WhatIf';
@@ -15,8 +16,7 @@ import { useAsync } from '../hooks/useAsync';
 import { formatShortDate, formatTime } from '../lib/dates';
 import { seededRandom } from '../lib/games';
 import { isFinal } from '../lib/league';
-import { carryOver, ELO_MEAN, ratingsAt, runElo, simulate, winProb, type EloRun, type TeamOdds } from '../lib/projections';
-import { SEASONS } from '../lib/seasons';
+import { ELO_MEAN, ratingsAt, runElo, simulate, winProb, type EloRun, type TeamOdds } from '../lib/projections';
 import { useSeason } from '../SeasonContext';
 import { oddsPct } from '../lib/format';
 
@@ -38,12 +38,7 @@ export interface Model {
 
 /** Elo for a season, seeded from the previous season's final ratings when we have it. */
 export async function buildModel(season: number, sims = SIMS): Promise<Model> {
-  const [league, standings] = await Promise.all([fetchLeagueGames(season, 2), fetchStandings(season)]);
-  let start = new Map<string, number>();
-  if (SEASONS.some((s) => s.year === season - 1)) {
-    const prev = await fetchLeagueGames(season - 1, 2).catch(() => undefined);
-    if (prev) start = carryOver(runElo(prev.games).ratings);
-  }
+  const [league, standings, start] = await Promise.all([fetchLeagueGames(season, 2), fetchStandings(season), startingElo(season)]);
   // Let the page paint before the heavy work (ratings, then thousands of simulated seasons).
   await new Promise((r) => setTimeout(r, 0));
   const elo = runElo(league.games, start);

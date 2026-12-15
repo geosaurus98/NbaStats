@@ -2,6 +2,7 @@
 // from play-by-play (snapshotted seasons).
 import { Link } from 'react-router-dom';
 import { seasonLineups, snapshotPlayers, type SeasonType } from '../api/espn';
+import { withParts } from '../lib/snapshotParts';
 
 export const PER48 = 2880;
 export const per48 = (pf: number, pa: number, sec: number) => (sec > 0 ? ((pf - pa) / sec) * PER48 : 0);
@@ -18,7 +19,7 @@ export function NetBar({ v, max }: { v: number; max: number }) {
   );
 }
 
-export function TeamLineups({ teamId, season, seasonType }: { teamId: string; season: number; seasonType: SeasonType }) {
+function TeamLineupsBody({ teamId, season, seasonType }: { teamId: string; season: number; seasonType: SeasonType }) {
   const data = seasonLineups(season, seasonType, teamId);
   if (!data || data.lineups.length === 0) return null;
   const names = snapshotPlayers(season);
@@ -106,3 +107,5 @@ export function TeamLineups({ teamId, season, seasonType }: { teamId: string; se
     </>
   );
 }
+
+export const TeamLineups = withParts(TeamLineupsBody, ['lineupDetail'], (p) => p.season);

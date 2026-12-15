@@ -9,10 +9,11 @@ import { Empty } from './Status';
 import { Tile } from './Tile';
 import { NetBar } from './TeamLineups';
 import { pct1 } from '../lib/format';
+import { withParts } from '../lib/snapshotParts';
 
 const pts = (v: number) => `${v > 0 ? '+' : ''}${(v * 100).toFixed(1)}`;
 
-export function HotHandView({ season, type }: { season: number; type: SeasonType }) {
+function HotHandViewBody({ season, type }: { season: number; type: SeasonType }) {
   const snap = seasonSnapshot(season);
   const names = snapshotPlayers(season);
   const abbr = useMemo(() => new Map((snap?.teams ?? []).map((t) => [t.id, t.abbr])), [snap]);
@@ -87,3 +88,5 @@ export function HotHandView({ season, type }: { season: number; type: SeasonType
     </>
   );
 }
+
+export const HotHandView = withParts(HotHandViewBody, ['hotHand'], (p) => p.season);

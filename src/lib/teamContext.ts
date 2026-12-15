@@ -1,6 +1,6 @@
 // Shared bits for team-focused pages (game previews, the team hub): current
 // Elo ratings, recent form, head-to-head and team leaders.
-import { fetchLeagueGames, seasonSnapshot } from '../api/espn';
+import { fetchLeagueGames, loadSnapshot, seasonSnapshot } from '../api/espn';
 import type { Game } from '../api/types';
 import { P } from './boxTotals';
 import { countsInStandings, isFinal } from './league';
@@ -13,18 +13,26 @@ const HOME_ELO = 100;
 
 const eloCache = new Map<number, Promise<Map<string, number>>>();
 
-/** Each team's current Elo, with last season carried over at 75%. */
+/**
+ * Each team's Elo going into a season: last season's final ratings carried over at 75%.
+ * The snapshot has them worked out already, so last season's games needn't load.
+ */
+export async function startingElo(season: number): Promise<Map<string, number>> {
+  await loadSnapshot(season);
+  const baked = seasonSnapshot(season)?.startElo;
+  if (baked) return new Map(Object.entries(baked));
+  if (!SEASONS.some((s) => s.year === season - 1)) return new Map();
+  const prev = await fetchLeagueGames(season - 1, 2).catch(() => undefined);
+  return prev ? carryOver(runElo(prev.games).ratings) : new Map();
+}
+
+/** Each team's current Elo. */
 export function seasonElo(season: number): Promise<Map<string, number>> {
   if (!eloCache.has(season)) {
     eloCache.set(
       season,
       (async () => {
-        const { games } = await fetchLeagueGames(season, 2);
-        let start = new Map<string, number>();
-        if (SEASONS.some((s) => s.year === season - 1)) {
-          const prev = await fetchLeagueGames(season - 1, 2).catch(() => undefined);
-          if (prev) start = carryOver(runElo(prev.games).ratings);
-        }
+        const [{ games }, start] = await Promise.all([fetchLeagueGames(season, 2), startingElo(season)]);
         return runElo(games, start).ratings;
       })(),
     );

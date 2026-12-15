@@ -15,6 +15,7 @@ import { isFinal } from '../lib/league';
 import { scheduleAhead, type ScheduleAhead } from '../lib/scheduleAhead';
 import { Empty, ErrorBox, Loading } from './Status';
 import { TeamLogo } from './TeamLogo';
+import { withParts } from '../lib/snapshotParts';
 
 const sign = (v: number, dp = 1) => `${v > 0 ? '+' : ''}${v.toFixed(dp)}`;
 
@@ -288,7 +289,7 @@ export function Clutch({ season, type }: { season: number; type: SeasonType }) {
 
 // ---------------------------------------------------------------- Duos & trios
 
-export function Combos({ season, type }: { season: number; type: SeasonType }) {
+function CombosBody({ season, type }: { season: number; type: SeasonType }) {
   const { snap, teams, name } = useSnapshotBits(season);
   const [size, setSize] = useState<2 | 3>(2);
   const [team, setTeam] = useState('');
@@ -437,3 +438,5 @@ export function ScheduleAheadTab({ season, start, end }: { season: number; start
     </>
   );
 }
+
+export const Combos = withParts(CombosBody, ['lineupDetail'], (p) => p.season);

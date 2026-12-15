@@ -15,6 +15,7 @@ import { Tile } from './Tile';
 import { useTeamSeasons } from './TeamAnalytics';
 import { TeamLogo } from './TeamLogo';
 import { NetBar, signed } from './TeamLineups';
+import { withParts } from '../lib/snapshotParts';
 
 function useTeams(season: number): Map<string, TeamRef> {
   const snap = seasonSnapshot(season);
@@ -207,7 +208,7 @@ export function ScoringRuns({ season, type }: { season: number; type: 2 | 3 }) {
 }
 
 /** Team page: style against the league, closest past champions. */
-export function TeamStyleCard({ season, teamId }: { season: number; teamId: string }) {
+function TeamStyleCardBody({ season, teamId }: { season: number; teamId: string }) {
   const data = useTeamSeasons(season, 2);
   const shots = seasonShots(season, 2);
   const champs = useAsync(() => loadFranchiseData().then(championDna), []);
@@ -303,3 +304,5 @@ export function WithWithoutCard({ season, teamId }: { season: number; teamId: st
     </div>
   );
 }
+
+export const TeamStyleCard = withParts(TeamStyleCardBody, ['shots'], (p) => p.season);

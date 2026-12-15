@@ -19,6 +19,7 @@ import { Empty, Loading } from './Status';
 import { useTeamSeasons } from './TeamAnalytics';
 import { NetBar, per48, signed } from './TeamLineups';
 import { pct1 } from '../lib/format';
+import { withParts } from '../lib/snapshotParts';
 
 
 function useAbbr(season: number) {
@@ -98,7 +99,7 @@ export function WinSharesValue({ season, payroll }: { season: number; payroll: R
 
 const ARCH_COLORS: Record<ArchetypeId, string> = Object.fromEntries(ARCHETYPES.map((a, i) => [a.id, `var(--series-${i + 1})`])) as Record<ArchetypeId, string>;
 
-export function ArchetypesView({ season }: { season: number }) {
+function ArchetypesViewBody({ season }: { season: number }) {
   const snap = seasonSnapshot(season);
   const names = snapshotPlayers(season);
   const abbr = useAbbr(season);
@@ -262,7 +263,7 @@ export function WpaLeaders({ season, type }: { season: number; type: SeasonType 
 }
 
 /** Team page: choose 2-5 players and see their minutes and margin together. */
-export function LineupExplorer({ season, teamId, type }: { season: number; teamId: string; type: SeasonType }) {
+function LineupExplorerBody({ season, teamId, type }: { season: number; teamId: string; type: SeasonType }) {
   const snap = seasonSnapshot(season);
   const names = snapshotPlayers(season);
   const t = snap?.lineups?.[String(type)]?.[teamId];
@@ -472,7 +473,7 @@ export function RookieLadder({ season }: { season: number }) {
 }
 
 /** Player page: this season against last, by shot type and headline numbers. */
-export function SeasonVsLast({ playerId, season }: { playerId: string; season: number }) {
+function SeasonVsLastBody({ playerId, season }: { playerId: string; season: number }) {
   const now = seasonSnapshot(season);
   // Last season's file isn't loaded unless something asks for it.
   const prev = useAsync(() => loadSnapshot(season - 1), [season]).data;
@@ -569,7 +570,7 @@ function ArchetypeLine({ a, also, inline }: { a: ArchetypeId; also: ArchetypeId;
 }
 
 /** Player page: the current players whose style is closest (similarity 2.0). */
-export function StyleTwins({ playerId, season }: { playerId: string; season: number }) {
+function StyleTwinsBody({ playerId, season }: { playerId: string; season: number }) {
   const snap = seasonSnapshot(season);
   const twins = useMemo(() => (snap?.box?.['2'] ? styleTwins(snap.box['2'], snap.shotSplits?.['2'], playerId) : []), [snap, playerId]);
   if (!twins.length || !snap) return null;
@@ -593,3 +594,8 @@ export function StyleTwins({ playerId, season }: { playerId: string; season: num
     </div>
   );
 }
+
+export const ArchetypesView = withParts(ArchetypesViewBody, ['shotSplits'], (p) => p.season);
+export const LineupExplorer = withParts(LineupExplorerBody, ['lineupDetail'], (p) => p.season);
+export const SeasonVsLast = withParts(SeasonVsLastBody, ['shotSplits'], (p) => [p.season, p.season - 1]);
+export const StyleTwins = withParts(StyleTwinsBody, ['shotSplits'], (p) => p.season);

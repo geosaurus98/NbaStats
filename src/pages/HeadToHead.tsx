@@ -10,6 +10,7 @@ import { involves, isFinal, sides, teamRecords, won } from '../lib/league';
 import { useSeason } from '../SeasonContext';
 import { seasonShots } from '../api/espn';
 import { SeasonShotMap } from '../components/SeasonShotMap';
+import { withParts } from '../lib/snapshotParts';
 
 export function HeadToHead() {
   const { season } = useSeason();
@@ -170,7 +171,7 @@ function Comparison({ a, b, meetings, seasonA, seasonB }: { a: TeamRef; b: TeamR
 }
 
 /** Both teams' season shot maps side by side (red = hot, blue = cold against the league). */
-function ShotMaps({ season, teams }: { season: number; teams: [TeamRef, TeamRef] }) {
+function ShotMapsBody({ season, teams }: { season: number; teams: [TeamRef, TeamRef] }) {
   const shots = seasonShots(season, 2);
   if (!shots || !teams.some((t) => shots.teams[t.id])) return null;
   return (
@@ -188,3 +189,5 @@ function ShotMaps({ season, teams }: { season: number; teams: [TeamRef, TeamRef]
     </>
   );
 }
+
+const ShotMaps = withParts(ShotMapsBody, ['shots'], (p) => p.season);
