@@ -9,9 +9,8 @@ import { loadSnapshot } from '../api/snapshotStore';
 import { useAsync } from '../hooks/useAsync';
 import { fourFactors, playerAdvanced, possessions, pythagWins } from '../lib/advanced';
 import { P } from '../lib/boxTotals';
-import { loadFranchiseData } from '../lib/franchiseData';
 import { capLevels, capZone, money, ZONE_LABELS } from '../lib/salaryCap';
-import { championDna, closestChampions, currentDna, srs } from '../lib/teamExtras';
+import { closestChampions, currentDna, loadChampionDna, srs } from '../lib/teamExtras';
 import { useSeason } from '../SeasonContext';
 import { Empty, Loading } from '../components/Status';
 import { TeamLogo } from '../components/TeamLogo';
@@ -25,7 +24,7 @@ export function TeamReport() {
   const { season } = useSeason();
   const snap = seasonSnapshot(season.year);
   const data = useTeamSeasons(season.year, 2);
-  const champs = useAsync(() => loadFranchiseData().then(championDna), []);
+  const champs = useAsync(() => loadChampionDna(), []);
   const current = useAsync(() => loadSnapshot(DEFAULT_SEASON), []);
   const team = snap?.teams.find((t) => t.id === id);
   const model = useMemo(() => {

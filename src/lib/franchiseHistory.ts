@@ -95,7 +95,7 @@ const NEAR: Record<(typeof SLOTS)[number], string[]> = { PG: ['SG'], SG: ['PG', 
 export const franchiseValue = (t: Record<StatKey, number>) => t.pts + t.trb + 1.5 * t.ast + 2 * (t.stl + t.blk);
 
 /** The franchise's best starting five, one per position, plus a three-man bench. */
-export function allTimeFive(totals: ReturnType<typeof franchiseTotals>, positions: string[]): { starters: { slot: string; player: number }[]; bench: number[] } {
+export function allTimeFive(totals: ReturnType<typeof franchiseTotals>, positions: Record<number, string>): { starters: { slot: string; player: number }[]; bench: number[] } {
   const ranked = [...totals].map(([player, t]) => ({ player, value: franchiseValue(t), pos: positions[player] ?? '' })).sort((a, b) => b.value - a.value);
   const used = new Set<number>();
   const starters: { slot: string; player: number }[] = [];

@@ -7,9 +7,8 @@ import { loadLines } from '../api/linesStore';
 import type { TeamRef } from '../api/types';
 import { useAsync } from '../hooks/useAsync';
 import { formatShortDate } from '../lib/dates';
-import { loadFranchiseData } from '../lib/franchiseData';
 import { zoneTotals } from '../lib/pbpStats';
-import { championDna, closestChampions, currentDna, restAndTravel, srs, styleProfile, withWithout, type Record2 } from '../lib/teamExtras';
+import { closestChampions, currentDna, loadChampionDna, restAndTravel, srs, styleProfile, withWithout, type Record2 } from '../lib/teamExtras';
 import { Empty, Loading } from './Status';
 import { Tile } from './Tile';
 import { useTeamSeasons } from './TeamAnalytics';
@@ -36,7 +35,7 @@ const winPct = (r: Record2) => (r.w + r.l ? r.w / (r.w + r.l) : undefined);
 export function SrsTable({ season }: { season: number }) {
   const data = useTeamSeasons(season, 2);
   const teams = useTeams(season);
-  const champs = useAsync(() => loadFranchiseData().then(championDna), []);
+  const champs = useAsync(() => loadChampionDna(), []);
   if (data.loading) return <Loading />;
   if (!data.data || data.data.seasons.size < 2) return <Empty>No box scores for this season yet. Pick an earlier season from the menu at the top.</Empty>;
   const ratings = srs(data.data.games);
@@ -211,7 +210,7 @@ export function ScoringRuns({ season, type }: { season: number; type: 2 | 3 }) {
 function TeamStyleCardBody({ season, teamId }: { season: number; teamId: string }) {
   const data = useTeamSeasons(season, 2);
   const shots = seasonShots(season, 2);
-  const champs = useAsync(() => loadFranchiseData().then(championDna), []);
+  const champs = useAsync(() => loadChampionDna(), []);
   const rim = useMemo(() => {
     if (!shots) return undefined;
     return new Map(Object.entries(shots.teams).map(([id, bins]) => {
