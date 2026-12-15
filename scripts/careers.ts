@@ -5,7 +5,7 @@
 //   npx tsx scripts/careers.ts   (after scripts/teammates.ts)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parseCSV } from './csv';
-import type { CareerData, OnThisDay } from '../src/lib/careers';
+import { recentCareers, type CareerData, type OnThisDay } from '../src/lib/careers';
 import { CHAMPIONS } from '../src/lib/franchiseData';
 import { mergeAwardsExtra } from './awardsExtra';
 
@@ -158,5 +158,8 @@ writeFileSync('src/data/onthisday.json', JSON.stringify(days));
 // Hall of Famers (inducted as players), known only after reading career info.
 data.hof = [...hof].sort((a, b) => a - b);
 writeFileSync('src/data/careers.json', JSON.stringify(data));
+const recent = JSON.stringify(recentCareers(data));
+writeFileSync('src/data/careers-recent.json', recent);
+console.log(`recent careers: ${(recent.length / 1024).toFixed(0)} KB`);
 console.log(`on this day: ${Object.keys(days).length} days, ${hof.size} Hall of Famers, ${allNba.length} All-NBA selections, ${rings.length} rings`);
 console.log(`${splits.length} traded-season splits, ${seasons.filter((s) => s.length).length} players with stats, ${missing} unmatched rows, ${Object.keys(awards).length} awards, ${allStars.length} All-Star selections, ${(json.length / 1024).toFixed(0)} KB`);

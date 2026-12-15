@@ -2,7 +2,7 @@
 // honours, from careers.json (loaded on demand).
 import { useState } from 'react';
 import { useAsync } from '../hooks/useAsync';
-import { allStarCounts, arcByAge, AWARD_NAMES, awardsOf, COL, LEAGUE_NAMES, loadCareers, pct, perGame, totals, type CareerData, type StatKey } from '../lib/careers';
+import { allStarCounts, arcByAge, AWARD_NAMES, awardsOf, COL, LEAGUE_NAMES, loadCareers, loadRecentCareers, pct, perGame, totals, type CareerData, type StatKey } from '../lib/careers';
 import type { Graph } from '../lib/teammates';
 import { seasonLabel } from '../lib/teammates';
 import { LineChart } from './Charts';
@@ -10,6 +10,11 @@ import { ErrorBox, Loading } from './Status';
 
 export function useCareers() {
   return useAsync(() => loadCareers(), []);
+}
+
+/** Careers of current players and the all-time leaders only: for pages about this season's players, at a third of the download. */
+export function useRecentCareers() {
+  return useAsync(() => loadRecentCareers(), []);
 }
 
 const f1 = (v: number | undefined) => (v == null ? '–' : v.toFixed(1));

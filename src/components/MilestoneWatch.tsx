@@ -6,12 +6,12 @@ import { Link } from 'react-router-dom';
 import { seasonSnapshot } from '../api/espn';
 import { milestones, MILESTONE_STATS } from '../lib/milestones';
 import { useTeammateGraph } from '../lib/teammateStore';
-import { useCareers } from './CareerStats';
+import { useRecentCareers } from './CareerStats';
 import { Empty, ErrorBox, Loading } from './Status';
 
 export function MilestoneWatch({ season }: { season: number }) {
   const graph = useTeammateGraph();
-  const careers = useCareers();
+  const careers = useRecentCareers();
   const [stat, setStat] = useState<string>('all');
   const snap = seasonSnapshot(season);
   const list = useMemo(() => (graph && careers.data && snap?.box?.['2'] ? milestones(careers.data, graph, snap.box['2']) : []), [graph, careers.data, snap]);

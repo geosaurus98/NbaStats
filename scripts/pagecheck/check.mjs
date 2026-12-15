@@ -30,7 +30,7 @@ const LIVE_GAME = readFileSync(new URL('./summary-live.json', import.meta.url), 
 const PAGES = [
   '', 'scores?date=2026-12-12', 'game/401900001', 'game/401900001?tab=box', 'game/401900001?tab=plays',
   'myteam', 'standings', 'playoffs', 'projections', 'leaders', 'awards', 'rankings', 'insights', 'halfway',
-  'transactions', 'recap', 'review', 'teams', 'team/25', 'team/25/report', 'player/3112335', 'compare', 'h2h',
+  'transactions', 'recap', 'review', 'teams', 'team/25', 'team/25/report', 'player/3112335', 'compare', 'compare?p=3112335,4278073', 'h2h',
   'degrees', 'history', 'franchise/OKC', 'draft', 'trade', 'fantasy', 'christmas', 'salaries', 'coaches',
   'games', 'guide', 'alerts', 'status', 'no-such-page',
 ];

@@ -186,7 +186,44 @@ export const AWARD_NAMES: Record<string, string> = {
   'baa roy': 'BAA Rookie of the Year',
 };
 
+/** Players ranked this high in career totals for a stat keep their rows in the recent copy (milestones compare against them). */
+const ALL_TIME_KEPT = 150;
+
+/**
+ * A copy of the career data with season rows only for players from the last
+ * three seasons, and for the all-time leaders in each milestone stat. Enough for
+ * pages about current players (milestones, comparing, award lookups) at a
+ * fraction of the size. Indexes stay the same, so rows of anyone left out are empty.
+ */
+export function recentCareers(full: CareerData): CareerData {
+  const latest = Math.max(...full.seasons.flatMap((rows) => rows.map((r) => r[COL.season])));
+  const keep = new Set<number>();
+  full.seasons.forEach((rows, p) => {
+    if (rows.some((r) => r[COL.season] >= latest - 2)) keep.add(p);
+  });
+  const sums = full.seasons.map((rows) => totals(rows));
+  for (const key of ['pts', 'trb', 'ast', 'stl', 'blk', 'tp', 'g'] as const) {
+    sums
+      .map((t, p) => [p, t.values[key]] as const)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, ALL_TIME_KEPT)
+      .forEach(([p]) => keep.add(p));
+  }
+  return {
+    ...full,
+    seasons: full.seasons.map((rows, p) => (keep.has(p) ? rows : [])),
+    splits: full.splits?.filter((r) => keep.has(r[0] as number)),
+  };
+}
+
 let pending: Promise<CareerData> | undefined;
+let pendingRecent: Promise<CareerData> | undefined;
+
+/** Career data for current players and the all-time leaders only (see recentCareers). Much smaller than loadCareers. */
+export function loadRecentCareers(): Promise<CareerData> {
+  pendingRecent ??= import('../data/careers-recent.json').then((m) => (m.default ?? m) as unknown as CareerData);
+  return pendingRecent;
+}
 
 /** Loaded on demand: it's the largest data file. */
 export function loadCareers(): Promise<CareerData> {

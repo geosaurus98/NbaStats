@@ -51,8 +51,9 @@ export function snapshotPlayers(season: number): Record<string, string> {
 
 /** ESPN id → full name across every bundled season (newest name wins). */
 export async function allSnapshotPlayers(): Promise<Record<string, string>> {
-  const snaps = await Promise.all(snapshotYears().map(loadSnapshot));
-  return Object.assign({}, ...snaps.reverse().map((s) => s?.players ?? {}));
+  // One small file with every season's names (written with the snapshots), instead of every season's data.
+  const m = await import('../data/players.json');
+  return (await (m.default ?? m)) as unknown as Record<string, string>;
 }
 
 export { loadParts, loadSnapshot };
@@ -266,10 +267,11 @@ let injuriesPending: Promise<Injury[]> | undefined;
 /** The league injury report: live from ESPN, or the copy saved with the latest snapshot. */
 export function fetchInjuries(): Promise<Injury[]> {
   injuriesPending ??= live.fetchInjuries().catch(async (e) => {
-    const years = snapshotYears();
-    const snaps = await Promise.all(years.map(loadSnapshot));
-    const saved = snaps.find((s) => s?.injuries)?.injuries;
-    if (saved) return saved;
+    // Newest season first: the report is saved with the season in progress, so that's normally the only file loaded.
+    for (const year of snapshotYears()) {
+      const saved = (await loadSnapshot(year))?.injuries;
+      if (saved) return saved;
+    }
     throw e;
   });
   return injuriesPending;

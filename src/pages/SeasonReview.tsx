@@ -4,7 +4,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchLeagueGames, loadSnapshot, seasonSnapshot } from '../api/espn';
-import { useCareers } from '../components/CareerStats';
+import { useRecentCareers } from '../components/CareerStats';
 import { Empty, Loading } from '../components/Status';
 import { TeamLogo } from '../components/TeamLogo';
 import { useAsync } from '../hooks/useAsync';
@@ -41,7 +41,7 @@ export function SeasonReview() {
     return { reg: reg.games, po: po.games, prev: prev?.games, prevSnap };
   }, [season.year]);
   const snap = seasonSnapshot(season.year);
-  const careers = useCareers();
+  const careers = useRecentCareers();
   const graph = useTeammateGraph();
 
   const review = useMemo(() => {
