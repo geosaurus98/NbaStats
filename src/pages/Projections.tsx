@@ -3,9 +3,7 @@ import { GroupedTabs, type TabGroup } from '../components/GroupedTabs';
 import { ModelReportCard, PowerPoll } from '../components/SeasonExtras';
 import { PickEm } from '../components/PickEm';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { fetchLeagueGames, fetchStandings } from '../api/espn';
-import { startingElo } from '../lib/teamContext';
-import type { Conference, Game, TeamRef } from '../api/types';
+import { buildModel, SIMS, type Model } from '../lib/projectionModel';
 import { LineChart } from '../components/Charts';
 import { WhatIf } from '../components/WhatIf';
 import { InjuryWhatIf } from '../components/InjuryWhatIf';
@@ -16,38 +14,13 @@ import { useAsync } from '../hooks/useAsync';
 import { formatShortDate, formatTime } from '../lib/dates';
 import { seededRandom } from '../lib/games';
 import { isFinal } from '../lib/league';
-import { ELO_MEAN, ratingsAt, runElo, simulate, winProb, type EloRun, type TeamOdds } from '../lib/projections';
+import { ELO_MEAN, ratingsAt, simulate, winProb, type TeamOdds } from '../lib/projections';
 import { useSeason } from '../SeasonContext';
 import { oddsPct } from '../lib/format';
 
-const SIMS = 2000;
 const HISTORY_SIMS = 300;
 const SLOT_COLORS = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)'];
 const WEEK = 7 * 864e5;
-
-export interface Model {
-  teams: TeamRef[];
-  standings: Conference[];
-  conferences: Map<string, string>;
-  games: Game[];
-  elo: EloRun;
-  odds: Map<string, TeamOdds>;
-  /** Ratings going into the season (last season's, pulled towards the mean). */
-  start: Map<string, number>;
-}
-
-/** Elo for a season, seeded from the previous season's final ratings when we have it. */
-export async function buildModel(season: number, sims = SIMS): Promise<Model> {
-  const [league, standings, start] = await Promise.all([fetchLeagueGames(season, 2), fetchStandings(season), startingElo(season)]);
-  // Let the page paint before the heavy work (ratings, then thousands of simulated seasons).
-  await new Promise((r) => setTimeout(r, 0));
-  const elo = runElo(league.games, start);
-  const conferences = new Map<string, string>();
-  for (const c of standings) for (const r of c.rows) conferences.set(r.team.id, c.name);
-  await new Promise((r) => setTimeout(r, 0));
-  const odds = simulate(league.games, conferences, elo.ratings, sims, seededRandom(season));
-  return { teams: league.teams, standings, conferences, games: league.games, elo, odds, start };
-}
 
 type ProjectionTab = 'odds' | 'ratings' | 'whatif' | 'injury' | 'preseason' | 'report' | 'poll' | 'pickem';
 /** The page's views, in three sections so the tab bar fits. */

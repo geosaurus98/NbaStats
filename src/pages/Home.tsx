@@ -20,7 +20,7 @@ import { todayKey } from '../lib/games';
 import { arrange, moveCard, useDashboard } from '../lib/dashboard';
 import { defaultDate, type Season } from '../lib/seasons';
 import { useSeason } from '../SeasonContext';
-import { buildModel } from './Projections';
+import { buildModel } from '../lib/projectionModel';
 
 const PTS = 'offensive.avgPoints';
 

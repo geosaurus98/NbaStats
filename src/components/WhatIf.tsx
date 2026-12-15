@@ -7,7 +7,7 @@ import { formatDay, toISODate } from '../lib/dates';
 import { isFinal } from '../lib/league';
 import { winProb } from '../lib/projections';
 import { whatIfStandings, type Picks } from '../lib/whatIf';
-import type { Model } from '../pages/Projections';
+import type { Model } from '../lib/projectionModel';
 import { Empty } from './Status';
 import { TeamLogo } from './TeamLogo';
 

@@ -8,6 +8,7 @@ import { SeasonShotMap } from '../components/SeasonShotMap';
 import { PlayerHeadToHead } from '../components/PlayerHeadToHead';
 import { ErrorBox, Loading } from '../components/Status';
 import { useAsync } from '../hooks/useAsync';
+import { useSnapshotParts } from '../lib/snapshotParts';
 import { averages, statValue, type Averages } from '../lib/playerStats';
 import { normName } from '../lib/teammates';
 import { useSeason } from '../SeasonContext';
@@ -84,7 +85,7 @@ export function Compare() {
   const players = data ?? [];
   const dirName = (id: string) => [...directory.values()].find((d) => d.id === id)?.name ?? id;
   const nameOf = (p: Loaded) => p.profile?.name ?? dirName(p.id);
-  const shots = seasonShots(season.year, type === 'playoffs' ? 3 : 2);
+  const shots = useSnapshotParts(season.year, ['shots']) ? seasonShots(season.year, type === 'playoffs' ? 3 : 2) : undefined;
   const fmt = (v: number | undefined, pct?: boolean) => (v == null ? '-' : pct ? `${(v * 100).toFixed(1)}%` : v.toFixed(1));
 
   // Rolling averages by game number, one line per player.

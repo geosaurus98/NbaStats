@@ -17,7 +17,7 @@ import { scheduleAhead } from '../lib/scheduleAhead';
 import { predict, results, seasonElo } from '../lib/teamContext';
 import { useSeason } from '../SeasonContext';
 import { TeamMilestones } from '../components/TeamMilestones';
-import { buildModel } from './Projections';
+import { buildModel } from '../lib/projectionModel';
 import { oddsPct } from '../lib/format';
 
 

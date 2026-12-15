@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { formatShortDate, formatTime } from '../lib/dates';
 import { ELO_MEAN, winProb } from '../lib/projections';
 import { openGames, scorePicks, type Picks } from '../lib/pickem';
-import type { Model } from '../pages/Projections';
+import type { Model } from '../lib/projectionModel';
 import { TeamLogo } from './TeamLogo';
 
 const pct = ([w, l]: [number, number]) => (w + l ? `${Math.round((w / (w + l)) * 100)}%` : '–');

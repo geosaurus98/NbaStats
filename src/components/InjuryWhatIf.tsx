@@ -10,7 +10,7 @@ import { playerAdvanced } from '../lib/advanced';
 import { oddsPct } from '../lib/format';
 import { seededRandom } from '../lib/games';
 import { eloForWins, gamesLeft, simulate, steadyWsPerGame } from '../lib/projections';
-import type { Model } from '../pages/Projections';
+import type { Model } from '../lib/projectionModel';
 import { Empty, Loading } from './Status';
 import { TeamLogo } from './TeamLogo';
 

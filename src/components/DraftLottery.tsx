@@ -12,7 +12,7 @@ import { lotteryField, lotteryFormat, lotteryOdds, runLottery } from '../lib/lot
 import { repeatLimits } from '../lib/lotteryHistory';
 import { loadFranchiseData } from '../lib/franchiseData';
 import { FRANCHISES } from '../lib/franchises';
-import type { Model } from '../pages/Projections';
+import type { Model } from '../lib/projectionModel';
 import { TeamLogo } from './TeamLogo';
 import { ordinal } from '../lib/format';
 
