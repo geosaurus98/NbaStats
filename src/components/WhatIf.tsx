@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import type { Game } from '../api/types';
 import { formatDay, toISODate } from '../lib/dates';
 import { isFinal } from '../lib/league';
-import { winProb } from '../lib/projections';
+import { ELO_MEAN, winProb } from '../lib/projections';
 import { whatIfStandings, type Picks } from '../lib/whatIf';
 import type { Model } from '../lib/projectionModel';
 import { Empty } from './Status';
@@ -39,7 +39,7 @@ export function WhatIf({ model, season }: { model: Model; season: number }) {
   }, [model.games, days]);
   const before = useMemo(() => whatIfStandings(model.teams, model.games, {}, model.conferences), [model]);
   const after = useMemo(() => whatIfStandings(model.teams, model.games, picks, model.conferences), [model, picks]);
-  const prob = (g: Game) => winProb(model.elo.ratings.get(g.home.team.id) ?? 1505, model.elo.ratings.get(g.away.team.id) ?? 1505);
+  const prob = (g: Game) => winProb(model.elo.ratings.get(g.home.team.id) ?? ELO_MEAN, model.elo.ratings.get(g.away.team.id) ?? ELO_MEAN);
   const picked = upcoming.filter((g) => picks[g.id]).length;
 
   if (!upcoming.length && !Object.keys(picks).length) return <Empty>No games left to pick this regular season.</Empty>;

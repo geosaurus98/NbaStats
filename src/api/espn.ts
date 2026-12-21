@@ -2,7 +2,8 @@
 // snapshot (instant, works offline); anything else comes from ESPN live.
 import { addDays, toISODate, usDate } from '../lib/dates';
 import { leadersFromBox, teamStatsFromBox } from '../lib/boxTotals';
-import { involves, isFinal, mergeResults } from '../lib/league';
+import { buildBracket, involves, isFinal, isPlayIn, mergeResults } from '../lib/league';
+import { seasonInfo } from '../lib/seasons';
 import * as live from './live';
 import { getSnapshot, loadParts, loadSnapshot, snapshotGames, snapshotYears } from './snapshotStore';
 import type { SeasonSnapshot } from './snapshot';
@@ -66,29 +67,70 @@ export async function fetchLeagueGames(season: number, seasonType: SeasonType): 
 }
 
 const MAX_TOP_UP_DAYS = 120;
+const boards = new Map<number, Promise<Game[]>>();
 const topUps = new Map<string, Promise<Game[]>>();
+
+/** Every game on ESPN's scoreboards since a season's snapshot was saved (days that can't be fetched are left out). */
+function gamesSince(season: number, generatedAt: string): Promise<Game[]> {
+  if (!boards.has(season)) {
+    const today = toISODate(new Date());
+    const days: string[] = [];
+    for (let d = addDays(toISODate(new Date(generatedAt)), -1); d <= today && days.length < MAX_TOP_UP_DAYS; d = addDays(d, 1)) days.push(d);
+    boards.set(season, live.mapLimit(days, 6, (d) => live.fetchScoreboard(d).catch(() => [] as Game[])).then((b) => b.flat()));
+  }
+  return boards.get(season)!;
+}
+
+/** Playoff games are the only ones ESPN numbers ("East 1st Round - Game 3"). */
+const isSeriesGame = (g: Game) => /\bgame \d/i.test(g.note ?? '');
 
 /**
  * The snapshot of a season in progress is refreshed once a day (and the
  * standalone file never), so lay ESPN's scoreboards for every day since it was
  * saved over the bundled schedule. If ESPN can't be reached, the snapshot stands.
+ * Playoff games are topped up, new ones included, until the Finals are won.
  */
 function withRecentResults(season: number, seasonType: SeasonType, games: Game[]): Promise<Game[]> {
   const snap = getSnapshot(season);
-  if (!snap || snap.complete !== false) return Promise.resolve(games);
+  if (!snap) return Promise.resolve(games);
+  const playoffs = seasonType === 3;
+  if (playoffs ? toISODate(new Date()) <= seasonInfo(season).regularEnd || finalsWon(snap, games) : snap.complete !== false) return Promise.resolve(games);
   const key = `${season}:${seasonType}`;
   if (!topUps.has(key)) {
-    const today = toISODate(new Date());
-    const days: string[] = [];
-    for (let d = addDays(toISODate(new Date(snap.generatedAt)), -1); d <= today && days.length < MAX_TOP_UP_DAYS; d = addDays(d, 1)) days.push(d);
     topUps.set(
       key,
-      live
-        .mapLimit(days, 6, (d) => live.fetchScoreboard(d).catch(() => [] as Game[]))
-        .then((boards) => mergeResults(games, boards.flat())),
+      gamesSince(season, snap.generatedAt).then((updates) => {
+        const merged = mergeResults(games, updates);
+        if (!playoffs) return merged;
+        const known = new Set(games.map((g) => g.id));
+        const added = new Map(updates.filter((g) => isSeriesGame(g) && !known.has(g.id)).map((g) => [g.id, g]));
+        return [...merged, ...added.values()].sort((a, b) => a.date.localeCompare(b.date));
+      }),
     );
   }
   return topUps.get(key)!;
+}
+
+function finalsWon(snap: SeasonSnapshot, games: Game[]): boolean {
+  const conferences = new Map(snap.standings.flatMap((c) => c.rows.map((r) => [r.team.id, c.name] as const)));
+  return buildBracket(games, new Map(), conferences).some((s) => s.round === 4 && s.winner);
+}
+
+/**
+ * Play-in games, which ESPN keeps apart from both the regular season and the
+ * playoffs: whatever is on the scoreboards in the week after the regular season
+ * that isn't a playoff game. Empty when ESPN can't be reached.
+ */
+export async function fetchPlayIn(lastRegularGame: string, playoffIds: Set<string>): Promise<Game[]> {
+  const from = usDate(new Date(lastRegularGame));
+  const today = usDate();
+  const days = Array.from({ length: 7 }, (_, i) => addDays(from, i + 1)).filter((d) => d <= addDays(today, 1));
+  const boards = await live.mapLimit(days, 4, (d) => live.fetchScoreboard(d).catch(() => [] as Game[]));
+  const seen = new Set<string>();
+  return boards
+    .flat()
+    .filter((g) => !playoffIds.has(g.id) && !isSeriesGame(g) && !seen.has(g.id) && seen.add(g.id))
+    .map((g) => (isPlayIn(g) ? g : { ...g, note: 'Play-In' }));
 }
 
 export async function fetchTeamSchedule(teamId: string, season: number, seasonType: SeasonType) {

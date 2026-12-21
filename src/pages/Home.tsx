@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchLeaders, fetchScoreboard, fetchStandings, seasonSnapshot } from '../api/espn';
-import type { Game } from '../api/types';
+import type { Game, TeamRef } from '../api/types';
 import { MyTeamCard } from '../components/MyTeamCard';
 import { LastNight } from '../components/LastNight';
 import { ErrorBox, Loading } from '../components/Status';
@@ -16,11 +16,12 @@ import { CHAMPIONS } from '../lib/franchiseData';
 import { espnLogo, franchiseOf, FRANCHISES, teamColor } from '../lib/franchises';
 import { AWARDS, candidates, rankAward } from '../lib/awards';
 import { L } from '../lib/boxTotals';
+import { oddsPct } from '../lib/format';
 import { todayKey } from '../lib/games';
 import { arrange, moveCard, useDashboard } from '../lib/dashboard';
 import { defaultDate, type Season } from '../lib/seasons';
 import { useSeason } from '../SeasonContext';
-import { buildModel } from '../lib/projectionModel';
+import { buildModel, SIMS } from '../lib/projectionModel';
 
 const PTS = 'offensive.avgPoints';
 
@@ -42,17 +43,7 @@ export function Home() {
       id: 'title',
       label: champ ? 'Champions' : 'Title odds',
       node: champ ? (
-        <div className="card">
-          <h3>Champions</h3>
-          <Link to="/playoffs" className="home-champ">
-            <TeamLogo team={{ id: champ.espnId, name: champ.name, shortName: champ.name, abbr: champ.id, logo: espnLogo(champ) }} size={56} />
-            <div>
-              <div className="muted small">{season.label} NBA champions</div>
-              <div className="champion-name">{champ.name}</div>
-              <div className="small">See the bracket</div>
-            </div>
-          </Link>
-        </div>
+        <ChampionCard season={season} team={{ id: champ.espnId, name: champ.name, shortName: champ.name, abbr: champ.id, logo: espnLogo(champ) }} />
       ) : (
         <TitleOdds season={season} />
       ),
@@ -221,9 +212,27 @@ function StandingsSnapshot({ season }: { season: number }) {
   );
 }
 
+function ChampionCard({ season, team }: { season: Season; team: TeamRef }) {
+  return (
+    <div className="card">
+      <h3>Champions</h3>
+      <Link to="/playoffs" className="home-champ">
+        <TeamLogo team={team} size={56} />
+        <div>
+          <div className="muted small">{season.label} NBA champions</div>
+          <div className="champion-name">{team.name}</div>
+          <div className="small">See the bracket</div>
+        </div>
+      </Link>
+    </div>
+  );
+}
+
 function TitleOdds({ season }: { season: Season }) {
-  const { data, error } = useAsync(() => buildModel(season.year, 500), [season.year]);
-  const top = data ? [...data.odds.values()].sort((a, b) => b.champion - a.champion).slice(0, 6) : [];
+  const { data, error } = useAsync(() => buildModel(season.year), [season.year]);
+  // The Finals are over: the result, without waiting for the list of champions to be updated.
+  if (data?.champion) return <ChampionCard season={season} team={data.champion} />;
+  const top = data ? [...data.odds.values()].filter((o) => o.champion > 0).sort((a, b) => b.champion - a.champion).slice(0, 6) : [];
   const team = (id: string) => data?.teams.find((t) => t.id === id);
   const max = Math.max(0.01, ...top.map((o) => o.champion));
   return (
@@ -238,11 +247,12 @@ function TitleOdds({ season }: { season: Season }) {
             <div key={o.teamId} className="pbar">
               <span className="pbar-name">{t && <TeamLogo team={t} size={18} />} {t?.abbr}</span>
               <span className="pbar-track"><span className="pbar-fill" style={{ width: `${(o.champion / max) * 100}%`, background: 'var(--series-1)' }} /></span>
-              <b className="pbar-n">{Math.round(o.champion * 100)}%</b>
+              <b className="pbar-n">{oddsPct(o.champion)}</b>
             </div>
           );
         })}
       </div>
+      {data && <p className="muted small">Estimates from {SIMS.toLocaleString()} simulated seasons{data.stage === 'playoffs' ? ', with the playoff results so far' : ''}.</p>}
       <p className="small"><Link to="/projections">All playoff odds</Link></p>
     </div>
   );
@@ -366,6 +376,7 @@ function AwardRace({ season }: { season: number }) {
   return (
     <div className="card">
       <h3>Awards race</h3>
+      <p className="muted small">Our model's estimate, not real votes.</p>
       {races.every((r) => !r.top.length) && <p className="muted small">No games played yet.</p>}
       {races.map((r) =>
         r.top.length ? (

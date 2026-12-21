@@ -23,11 +23,14 @@ import { WpaAccumulator } from '../src/lib/wpa';
 import { nightlyBest } from '../src/lib/gameLines';
 import { countsInStandings } from '../src/lib/league';
 import { gameLineups, LineupAccumulator, type GameInput } from '../src/lib/lineups';
+import { keepGood, warn } from './keepGood';
 import { BinCounter, gameDrama, type DramaRow, type ShotBins } from '../src/lib/pbpStats';
 
 const TEAM_BIN_FT = 2;
 const PLAYER_BIN_FT = 3;
 const SHOT_MAP_PLAYERS = 75;
+/** Share of games whose box score may be missing (ESPN never published it) before the job stops. */
+const MISSING_GAMES = 0.005;
 
 /** One pass over every game's play-by-play: assists, drama and shot bins. */
 async function playByPlay(gameIds: string[], notCounted = new Set<string>()) {
@@ -54,11 +57,12 @@ async function playByPlay(gameIds: string[], notCounted = new Set<string>()) {
   const situations = new SituationAccumulator();
   const teamStatSums = new Map<string, { gp: number; sums: Record<string, number> }>();
   const lines = new Map<string, { home: boolean; starter: boolean; id: string; v: number[] }[]>();
-  let failed = 0;
-  await live.mapLimit(gameIds, 8, async (id) => {
+  let failed: string[] = [];
+  const take = async (id: string) => {
     const s = await live.fetchSummary(id, false, false).catch(() => undefined);
-    if (!s) {
-      failed++;
+    // An answer without any players is as good as no answer.
+    if (!s || !s.teams.some((t) => t.players.length)) {
+      failed.push(id);
       return;
     }
     Object.assign(names, s.pbp.names);
@@ -131,7 +135,19 @@ async function playByPlay(gameIds: string[], notCounted = new Set<string>()) {
       p.bins.add(shot);
       players.set(shot.athleteId, p);
     }
-  });
+  };
+  await live.mapLimit(gameIds, 8, take);
+  // Try the games that didn't come through again, then don't go on without them.
+  const allowed = Math.floor(gameIds.length * MISSING_GAMES);
+  for (let pass = 0; pass < 2 && failed.length && failed.length <= gameIds.length / 4; pass++) {
+    const again = failed;
+    failed = [];
+    console.log(`  trying ${again.length} games again`);
+    await new Promise((r) => setTimeout(r, 65_000));
+    await live.mapLimit(again, 4, take);
+  }
+  if (failed.length > allowed) throw new Error(`${failed.length} of ${gameIds.length} games have no box score; not saving partial totals`);
+  if (failed.length) warn(`No box score for ${failed.length} games: ${failed.join(', ')}`);
   const top = [...players.entries()].sort((a, b) => b[1].bins.attempts - a[1].bins.attempts).slice(0, SHOT_MAP_PLAYERS);
   const shots: ShotBins = {
     teamSize: TEAM_BIN_FT,
@@ -141,7 +157,7 @@ async function playByPlay(gameIds: string[], notCounted = new Set<string>()) {
     players: Object.fromEntries(top.map(([id, p]) => [id, { name: names[id] ?? id, team: p.team, attempts: p.bins.attempts, bins: p.bins.rows() }])),
   };
   console.log(`  timeout texts: ${JSON.stringify([...timeoutTexts].sort((a, b) => b[1] - a[1]).slice(0, 12))}`);
-  console.log(`  play-by-play: ${gameIds.length - failed}/${gameIds.length} games, ${league.attempts} shots, ${drama.length} drama rows`);
+  console.log(`  play-by-play: ${gameIds.length - failed.length}/${gameIds.length} games, ${league.attempts} shots, ${drama.length} drama rows`);
   return { assists: aggregateAssists(events, names), drama, shots, fullNames, lineups: lineups.result(), box: box.result(), clutch: clutch.result(), lines, shotSplits: shotSplits.result(), teamStatSums: Object.fromEntries(teamStatSums), garbage: garbage.result(), quarters: quarters.result(), wpa: wpa.result(), runs: runs.result(), timeouts: timeouts.result(), officials, clutchShots, hotHand: hotHand.result(), situations: situations.result() };
 }
 
@@ -156,7 +172,7 @@ const SORTS = [
 const TYPES = [2, 3] as const;
 const HIGH_POOL = 100;
 
-async function build(year: number): Promise<SeasonSnapshot> {
+async function build(year: number): Promise<{ snap: SeasonSnapshot; lines: SeasonLines }> {
   console.log(`\n== ${year} ==`);
   const standings = await live.fetchStandings(year);
   const teams = standings.flatMap((c) => c.rows.map((r) => r.team)).sort((a, b) => a.name.localeCompare(b.name));
@@ -254,9 +270,8 @@ async function build(year: number): Promise<SeasonSnapshot> {
   const out: SeasonLines = { year, ids: [...playerIndex.keys()], games: seasonLines };
   // The last two weeks of nightly bests, small enough for the home page.
   snap.nightly = nightlyBest(out, 2, 3).slice(0, 14);
-  writeFileSync(`src/data/lines-${year}.json`, JSON.stringify(out));
   console.log(`  lines: ${seasonLines.length} games, ${playerIndex.size} players`);
-  return snap;
+  return { snap, lines: out };
 }
 
 /**
@@ -321,6 +336,18 @@ async function brefPayrolls(teamIds: string[], espnRosters: Record<string, Roste
   return Object.keys(out).length >= 28 ? out : undefined;
 }
 
+/** The season's last saved snapshot, with the parts the guards compare. */
+function savedSnapshot(year: number): SeasonSnapshot | undefined {
+  const file = `src/data/season-${year}.json`;
+  if (!existsSync(file)) return undefined;
+  const snap = JSON.parse(readFileSync(file, 'utf8')) as SeasonSnapshot;
+  for (const part of ['payroll', 'salaryHistory'] as const) {
+    const partFile = `src/data/parts/season-${year}-${part}.json`;
+    if (existsSync(partFile)) snap[part] = JSON.parse(readFileSync(partFile, 'utf8'));
+  }
+  return snap;
+}
+
 /** Writes the main file and one file for each big part (see SNAPSHOT_PARTS), clearing parts the snapshot no longer has. */
 function writeSnapshot(snap: SeasonSnapshot): string {
   const { core, parts } = splitSnapshot(snap);
@@ -343,16 +370,18 @@ const args = process.argv.slice(2);
 const years = args.length ? args.map((a: string) => (a === 'current' ? current : Number(a))).filter(Boolean) : [current, current - 1, current - 2];
 mkdirSync('src/data', { recursive: true });
 for (const year of years) {
-  const snap = await build(year);
-  // Guard against writing a broken snapshot over a good one.
+  const { snap, lines } = await build(year);
   // Guards against writing a broken snapshot over a good one.
   if (snap.teams.length < 30 || (snap.games['2']?.length ?? 0) < 1000) throw new Error(`Snapshot ${year} looks incomplete`);
   if (snap.complete) {
     if (Object.keys(snap.assists?.['2'] ?? {}).length < 30) throw new Error(`Snapshot ${year} is missing assist data`);
     if ((snap.drama?.['2']?.length ?? 0) < 1000) throw new Error(`Snapshot ${year} is missing game drama data`);
   }
+  const kept = keepGood(snap, savedSnapshot(year));
+  if (kept.length) warn(`${year}: kept the last good ${kept.join(', ')}`);
   const prevFile = `src/data/season-${year - 1}.json`;
   if (existsSync(prevFile)) snap.startElo = carriedElo(JSON.parse(readFileSync(prevFile, 'utf8')));
+  writeFileSync(`src/data/lines-${year}.json`, JSON.stringify(lines));
   const json = writeSnapshot(snap);
   console.log(`wrote src/data/season-${year}.json (${(json.length / 1024).toFixed(0)} KB, ${snap.complete ? 'complete' : 'in progress'}, ${Object.keys(snap.players!).length} players)`);
 }

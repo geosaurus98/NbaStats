@@ -9,9 +9,10 @@ import { useAsync } from '../hooks/useAsync';
 import { gameScore, L, P, T, type BoxTotals } from '../lib/boxTotals';
 import { formatShortDate } from '../lib/dates';
 import { DETAIL, loadFranchiseData } from '../lib/franchiseData';
-import { carryOver, runElo } from '../lib/projections';
+import { runElo } from '../lib/projections';
 import { money } from '../lib/salaryCap';
 import { SEASONS } from '../lib/seasons';
+import { startingElo } from '../lib/teamContext';
 import { seasonLabel } from '../lib/teammates';
 import { LineChart } from './Charts';
 import { ScatterPlot, type ScatterPoint } from './ScatterPlot';
@@ -170,13 +171,14 @@ export function SalaryScatter({ season, payroll }: { season: number; payroll: Re
 export function EloHistory({ teamId, season }: { teamId: string; season: number }) {
   const { data } = useAsync(async () => {
     const hasPrev = SEASONS.some((s) => s.year === season - 1);
-    const [now, prev, prev2] = await Promise.all([
+    const [now, prev, start, prevStart] = await Promise.all([
       fetchLeagueGames(season, 2),
       hasPrev ? fetchLeagueGames(season - 1, 2).catch(() => undefined) : undefined,
-      SEASONS.some((s) => s.year === season - 2) ? fetchLeagueGames(season - 2, 2).catch(() => undefined) : undefined,
+      startingElo(season),
+      hasPrev ? startingElo(season - 1) : undefined,
     ]);
-    const prevRun = prev ? runElo(prev.games, prev2 ? carryOver(runElo(prev2.games).ratings) : new Map()) : undefined;
-    const run = runElo(now.games, prevRun ? carryOver(prevRun.ratings) : new Map());
+    const prevRun = prev ? runElo(prev.games, prevStart) : undefined;
+    const run = runElo(now.games, start);
     return { now: run, prev: prevRun, games: now.games };
   }, [teamId, season]);
   const swings = useMemo(() => {

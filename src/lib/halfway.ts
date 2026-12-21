@@ -3,7 +3,7 @@
 import type { Game } from '../api/types';
 import type { Candidate } from './awards';
 import { countsInStandings, isFinal } from './league';
-import { carryOver, ELO_MEAN, runElo, winProb } from './projections';
+import { ELO_MEAN, winProb } from './projections';
 
 export interface TeamReport {
   teamId: string;
@@ -22,9 +22,8 @@ export interface TeamReport {
 
 const WINDOW = 10;
 
-export function halfwayReport(games: Game[], prevGames: Game[] | undefined, now: Candidate[], prev: Candidate[]): TeamReport[] {
+export function halfwayReport(games: Game[], start: Map<string, number>, now: Candidate[], prev: Candidate[]): TeamReport[] {
   const counted = games.filter(countsInStandings);
-  const start = prevGames ? carryOver(runElo(prevGames).ratings) : new Map<string, number>();
   const rec = new Map<string, [number, number]>();
   const preseason = new Map<string, number>();
   for (const g of counted) {

@@ -8,13 +8,10 @@ import { seasonSnapshot } from '../api/espn';
 import { useTeamSeasons } from './TeamAnalytics';
 import { playerAdvanced } from '../lib/advanced';
 import { oddsPct } from '../lib/format';
-import { seededRandom } from '../lib/games';
-import { eloForWins, gamesLeft, simulate, steadyWsPerGame } from '../lib/projections';
-import type { Model } from '../lib/projectionModel';
+import { ELO_MEAN, eloForWins, gamesLeft, steadyWsPerGame } from '../lib/projections';
+import { oddsWith, SIMS, type Model } from '../lib/projectionModel';
 import { Empty, Loading } from './Status';
 import { TeamLogo } from './TeamLogo';
-
-const SIMS = 1000;
 
 export function InjuryWhatIf({ model, season }: { model: Model; season: number }) {
   const snap = seasonSnapshot(season);
@@ -37,12 +34,12 @@ export function InjuryWhatIf({ model, season }: { model: Model; season: number }
   const winsDelta = players.filter((p) => changed.has(p.id)).reduce((s, p) => s + (p.out ? 1 : -1) * p.perGame * remaining, 0);
   const result = useMemo(() => {
     if (!remaining) return undefined;
-    const base = simulate(model.games, model.conferences, model.elo.ratings, SIMS, seededRandom(season));
+    const base = model.odds;
     const ratings = new Map(model.elo.ratings);
-    ratings.set(teamId, (ratings.get(teamId) ?? 1505) + eloForWins(winsDelta, remaining));
-    const after = winsDelta ? simulate(model.games, model.conferences, ratings, SIMS, seededRandom(season)) : base;
+    ratings.set(teamId, (ratings.get(teamId) ?? ELO_MEAN) + eloForWins(winsDelta, remaining));
+    const after = winsDelta ? oddsWith(model, ratings) : base;
     return { base, after };
-  }, [model, season, teamId, winsDelta, remaining]);
+  }, [model, teamId, winsDelta, remaining]);
 
   if (!snap?.box?.['2'] || seasons.loading) return <Loading />;
   const names = snap.players ?? {};
@@ -66,7 +63,7 @@ export function InjuryWhatIf({ model, season }: { model: Model; season: number }
     : [];
   return (
     <>
-      <p className="muted">Pick a team, then sit players for the rest of the season or bring back players listed as out. Each player is worth his Win Shares per game so far (shrunk while he has played only a few games) over the {remaining} games left, turned into a change in the team's Elo rating, and the season is simulated {SIMS.toLocaleString()} times.</p>
+      <p className="muted">Pick a team, then sit players for the rest of the season or bring back players listed as out. Each player is worth his Win Shares per game so far (shrunk while he has played only a few games) over the {remaining} games left, turned into a change in the team's Elo rating, and the season is simulated {SIMS.toLocaleString()} times. The odds are estimates.</p>
       <label className="small">
         Team{' '}
         <select value={teamId} onChange={(e) => { setTeamId(e.target.value); setChanged(new Set()); }}>

@@ -28,9 +28,8 @@ export function championPath(playoffs: Game[]): { championId: string; series: Se
     else s.losses++;
     series.set(opp, s);
   }
-  // Only a finished Finals (four wins) crowns a champion.
-  const finals = series.get(last.home.team.id === champ ? last.away.team.id : last.home.team.id);
-  if (!finals || finals.wins < 4) return undefined;
+  // Four series won crowns a champion; anything less is a team still playing (or out).
+  if ([...series.values()].filter((s) => s.wins >= 4).length < 4) return undefined;
   return { championId: champ, series: [...series.values()] };
 }
 

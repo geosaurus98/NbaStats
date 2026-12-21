@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { fetchLeagueGames, seasonSnapshot } from '../api/espn';
 import { loadSnapshot } from '../api/snapshotStore';
 import { useAsync } from '../hooks/useAsync';
+import { startingElo } from '../lib/teamContext';
 import { candidates, rankAward, type Ranked } from '../lib/awards';
 import { MORE_METHOD, rankClutch, rankCoaches, rankMostImproved, rankSixthMan, type CoachRanked, type MoreAwardId } from '../lib/awardsMore';
 import { C } from '../lib/clutch';
@@ -39,12 +40,13 @@ type TeamLite = { id: string; abbr: string; name: string; shortName: string; log
 function useRaces(season: number) {
   const snap = seasonSnapshot(season);
   const data = useAsync(async () => {
-    const [prev, games, prevGames] = await Promise.all([
+    const [prev, games, prevGames, start] = await Promise.all([
       loadSnapshot(season - 1).catch(() => undefined),
       fetchLeagueGames(season, 2).then((r) => r.games),
       fetchLeagueGames(season - 1, 2).then((r) => r.games).catch(() => undefined),
+      startingElo(season),
     ]);
-    return { prev, games, prevGames };
+    return { prev, games, prevGames, start };
   }, [season]);
   return useMemo(() => {
     if (!snap || !data.data) return undefined;
@@ -57,7 +59,7 @@ function useRaces(season: number) {
       sixth: rankSixthMan(list),
       mip: rankMostImproved(list, prevList),
       clutch: clutch ? rankClutch(list, clutch.players, clutch.teams) : [],
-      coy: rankCoaches(data.data.games, data.data.prevGames),
+      coy: rankCoaches(data.data.games, data.data.prevGames, data.data.start),
       hasPrev: prevList.length > 0,
       teams: new Map(snap.teams.map((t) => [t.id, t as TeamLite])),
     };

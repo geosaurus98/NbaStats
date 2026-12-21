@@ -4,16 +4,26 @@ import { useCallback, useState } from 'react';
 import type { Conference } from '../api/types';
 import { L, type SeasonLines } from './boxTotals';
 import type { Series } from './league';
-import { winProb } from './projections';
-
-/** Games the team with home court plays at home in a 2-2-1-1-1 best-of-seven. */
-const HOME_GAMES = [true, true, false, false, true, false, true];
+import { HOME_GAMES, RATING_NOISE, winProb } from './projections';
 
 /**
  * Chance team A wins a best-of-seven from `winsA`-`winsB`, given the two Elo
- * ratings and whether A has home court.
+ * ratings and whether A has home court. Averaged over how far off the ratings
+ * can be, as in the season simulations, so the two agree.
  */
-export function seriesProb(ra: number, rb: number, aHomeCourt: boolean, winsA = 0, winsB = 0): number {
+export function seriesProb(ra: number, rb: number, aHomeCourt: boolean, winsA = 0, winsB = 0, noise = RATING_NOISE): number {
+  if (!noise) return exactSeries(ra, rb, aHomeCourt, winsA, winsB);
+  let total = 0;
+  let weight = 0;
+  for (let z = -3; z <= 3; z += 0.25) {
+    const w = Math.exp((-z * z) / 2);
+    weight += w;
+    total += w * exactSeries(ra + z * noise * Math.SQRT2, rb, aHomeCourt, winsA, winsB);
+  }
+  return total / weight;
+}
+
+function exactSeries(ra: number, rb: number, aHomeCourt: boolean, winsA: number, winsB: number): number {
   const pHome = winProb(ra, rb); // A at home
   const pAway = 1 - winProb(rb, ra); // A on the road
   const memo = new Map<string, number>();

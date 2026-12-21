@@ -14,11 +14,11 @@ import { useAsync } from '../hooks/useAsync';
 import { formatShortDate, formatTime } from '../lib/dates';
 import { seededRandom } from '../lib/games';
 import { isFinal } from '../lib/league';
-import { ELO_MEAN, ratingsAt, simulate, winProb, type TeamOdds } from '../lib/projections';
+import { ELO_MEAN, GAME_LENGTH, HOME_ADV, RATING_NOISE, ratingsAt, simulate, winProb, type TeamOdds } from '../lib/projections';
 import { useSeason } from '../SeasonContext';
 import { oddsPct } from '../lib/format';
 
-const HISTORY_SIMS = 300;
+const HISTORY_SIMS = 1000;
 const SLOT_COLORS = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)'];
 const WEEK = 7 * 864e5;
 
@@ -45,7 +45,7 @@ export function Projections() {
       <GroupedTabs groups={PROJECTION_GROUPS} active={tab} onChange={(t) => setParams({ tab: t }, { replace: true })} />
       {loading && <Loading label="Rating every team and simulating the season…" />}
       {error && <ErrorBox error={error} />}
-      {data && tab === 'odds' && <Odds model={data} season={season.year} />}
+      {data && tab === 'odds' && <Odds model={data} />}
       {data && tab === 'ratings' && <Ratings model={data} />}
       {data && tab === 'whatif' && <WhatIf model={data} season={season.year} />}
       {data && tab === 'injury' && <InjuryWhatIf model={data} season={season.year} />}
@@ -54,26 +54,28 @@ export function Projections() {
       {data && tab === 'poll' && <PowerPoll model={data} season={season.year} />}
       {data && tab === 'pickem' && <PickEm model={data} season={season.year} />}
       <p className="muted small">
-        Elo ratings (FiveThirtyEight-style: margin of victory, 100-point home edge, last season carried over at 75%). Odds come from
-        simulating the remaining regular season, the play-in and every playoff series {SIMS.toLocaleString()} times. Ties in the
-        standings break at random, so seeding is approximate.
+        Every projection here is an estimate. Elo ratings (FiveThirtyEight-style: margin of victory, {HOME_ADV}-point home edge, last season
+        carried over at 75%). Odds come from simulating the remaining regular season, the play-in and every playoff series{' '}
+        {SIMS.toLocaleString()} times, moving each team's rating up or down at random each time (typically by up to {RATING_NOISE} points),
+        because no rating is exact. Ties in the standings break at random until the season ends, so seeding is approximate.
       </p>
     </section>
   );
 }
 
 
-function OddsBar({ v }: { v: number }) {
+function OddsBar({ v, settled }: { v: number; settled: boolean }) {
   return (
     <span className="odds-cell">
       <span className="odds-bar" style={{ width: `${v * 100}%` }} />
-      <span className="odds-text">{oddsPct(v)}</span>
+      <span className="odds-text">{oddsPct(v, settled)}</span>
     </span>
   );
 }
 
-function Odds({ model, season }: { model: Model; season: number }) {
+function Odds({ model }: { model: Model }) {
   const team = new Map(model.teams.map((t) => [t.id, t]));
+  const live = model.stage === 'playoffs';
   const played = model.games.filter(isFinal).length;
   const left = model.games.length - played;
   const record = (id: string) => {
@@ -84,7 +86,11 @@ function Odds({ model, season }: { model: Model; season: number }) {
   return (
     <>
       <p className="muted">
-        {left > 0 ? `${played} games played, ${left} to go.` : 'Regular season complete: these are the pre-playoff odds.'} Ranked by projected wins.
+        {model.stage === 'season'
+          ? `${played} games played, ${left} to go. The odds are estimates, ranked by projected wins.`
+          : model.stage === 'playoffs'
+            ? 'Regular season complete. The odds are estimates using the playoff results so far, so a team that is out shows 0%.'
+            : `Season complete${model.champion ? `: ${model.champion.name} won the title` : ''}. These are the estimated odds from before the playoffs.`}
       </p>
       <div className="two-col">
         {model.standings.map((conf) => {
@@ -96,7 +102,7 @@ function Odds({ model, season }: { model: Model; season: number }) {
                 <thead>
                   <tr>
                     <th className="left">Team</th>
-                    <th>Proj. W</th>
+                    <th>{model.stage === 'season' ? 'Proj. W' : 'Wins'}</th>
                     <th>Playoffs</th>
                     <th>Conf. finals</th>
                     <th>Finals</th>
@@ -113,11 +119,11 @@ function Odds({ model, season }: { model: Model; season: number }) {
                         </Link>{' '}
                         <span className="muted small">{record(o.teamId)}</span>
                       </td>
-                      <td>{o.avgWins.toFixed(1)}</td>
-                      <td title={`Top 6: ${oddsPct(o.top6)}, via the play-in: ${oddsPct(o.playoffs - o.top6)}`}><OddsBar v={o.playoffs} /></td>
-                      <td><OddsBar v={o.confFinals} /></td>
-                      <td><OddsBar v={o.finals} /></td>
-                      <td><OddsBar v={o.champion} /></td>
+                      <td>{o.avgWins.toFixed(model.stage === 'season' ? 1 : 0)}</td>
+                      <td title={`Top 6: ${oddsPct(o.top6)}, via the play-in: ${oddsPct(o.playoffs - o.top6)}`}><OddsBar v={o.playoffs} settled={live} /></td>
+                      <td><OddsBar v={o.confFinals} settled={live} /></td>
+                      <td><OddsBar v={o.finals} settled={live} /></td>
+                      <td><OddsBar v={o.champion} settled={live} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -126,26 +132,30 @@ function Odds({ model, season }: { model: Model; season: number }) {
           );
         })}
       </div>
-      <OddsOverTime model={model} season={season} />
+      <OddsOverTime model={model} />
     </>
   );
 }
 
 /** Odds re-run from each week's standings and ratings. */
-function OddsOverTime({ model, season }: { model: Model; season: number }) {
+function OddsOverTime({ model }: { model: Model }) {
   const [metric, setMetric] = useState<'playoffs' | 'champion'>('champion');
-  const finals = model.games.filter(isFinal);
+  const finals = [...model.games, ...model.postseason].filter(isFinal).sort((a, b) => a.date.localeCompare(b.date));
   const { data, loading } = useAsync(async () => {
     if (finals.length < 30) return undefined;
     const first = Date.parse(finals[0].date) + 2 * WEEK;
     const last = Date.parse(finals[finals.length - 1].date);
     const points: { t: number; odds: Map<string, TeamOdds> }[] = [];
-    for (let t = first; t <= last + 864e5; t += WEEK) {
-      points.push({ t, odds: simulate(model.games, model.conferences, ratingsAt(model.elo, t), HISTORY_SIMS, seededRandom(season + t), t) });
+    for (let t = first; t < last; t += WEEK) {
+      // Ratings count a game from tip-off; leave out any still being played at that moment.
+      const odds = simulate(model.games, model.conferences, ratingsAt(model.elo, t - GAME_LENGTH), HISTORY_SIMS, seededRandom(model.season + t), { asOf: t, seeds: model.seeds, postseason: model.postseason });
+      points.push({ t, odds });
       await new Promise((r) => setTimeout(r)); // keep the page responsive
     }
+    // The line ends on the odds in the tables above.
+    points.push({ t: last, odds: model.odds });
     return points;
-  }, [model, season]);
+  }, [model]);
   const ranked = [...model.odds.values()].sort((a, b) => b[metric] - a[metric]);
   const [picked, setPicked] = useState<string[] | null>(null);
   const ids = picked ?? ranked.slice(0, 3).map((o) => o.teamId);
@@ -192,7 +202,7 @@ function OddsOverTime({ model, season }: { model: Model; season: number }) {
           height={300}
         />
       )}
-      <p className="muted small">Each point: odds using only the games played by that week. Pick up to three teams; others in grey.</p>
+      <p className="muted small">Each point: the estimated odds using only the games finished by that week. Pick up to three teams; others in grey.</p>
     </div>
   );
 }

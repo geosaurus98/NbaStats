@@ -4,6 +4,7 @@
 //   npx tsx scripts/teammates.ts
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseCSV } from './csv';
+import { assertNoShrink, sizes } from './keepGood';
 import { nameKey, type SeasonLines } from '../src/lib/boxTotals';
 import { franchiseOf, FRANCHISES } from '../src/lib/franchises';
 import { buildGraph, centrality, type TeammateData } from '../src/lib/teammates';
@@ -225,6 +226,10 @@ const data: TeammateData = {
 const graph = buildGraph(data);
 data.central = centrality(graph, 25);
 
+// Players, rosters and the links from ESPN ids only ever grow: without the links,
+// nothing that starts from an ESPN player finds their history.
+const FILE = 'src/data/teammates.json';
+assertNoShrink(FILE, sizes(data), existsSync(FILE) ? sizes(JSON.parse(readFileSync(FILE, 'utf8'))) : { espn: 400 });
 const json = JSON.stringify(data);
 writeFileSync('src/data/teammates.json', json);
 console.log(`${players.length} players, ${data.rosters.length} rosters, ${(json.length / 1024).toFixed(0)} KB`);

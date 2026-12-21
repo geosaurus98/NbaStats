@@ -5,6 +5,7 @@ import { fetchInjuries, fetchLeagueGames } from '../api/espn';
 import type { Game, Injury, TeamRef } from '../api/types';
 import { useAsync } from '../hooks/useAsync';
 import { formatShortDate } from '../lib/dates';
+import { ELO_PER_POINT, HOME_ADV } from '../lib/projections';
 import { headToHead, predict, results, seasonElo, teamLeaders } from '../lib/teamContext';
 import { TeamLogo } from './TeamLogo';
 
@@ -89,7 +90,7 @@ export function GamePreview({ game, season }: { game: Game; season: number }) {
             <span style={{ width: `${(1 - p.homeWin) * 100}%`, background: 'var(--series-2)' }}>{game.away.team.abbr}</span>
             <span style={{ width: `${p.homeWin * 100}%`, background: 'var(--series-1)' }}>{game.home.team.abbr}</span>
           </div>
-          <div className="muted small">From Elo ratings (last season carried over, home court worth about 3.5 points).</div>
+          <div className="muted small">An estimate from Elo ratings (last season carried over, home court worth about {(HOME_ADV / ELO_PER_POINT).toFixed(1)} points).</div>
         </div>
       </div>
       <div className="two-col preview-teams">

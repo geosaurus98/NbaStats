@@ -54,7 +54,7 @@ function Hub({ teamId }: { teamId: string }) {
       fetchLeagueGames(season.year, 2),
       fetchStandings(season.year),
       seasonElo(season.year),
-      buildModel(season.year, 500).catch(() => undefined),
+      buildModel(season.year).catch(() => undefined),
     ]);
     return { league, standings, elo, model };
   }, [season.year, teamId]);
@@ -69,6 +69,7 @@ function Hub({ teamId }: { teamId: string }) {
   const seed = rows.findIndex((r) => r.team.id === teamId) + 1;
   const row = rows[seed - 1];
   const odds = model?.odds.get(teamId);
+  const oddsNote = model?.stage === 'done' ? 'estimate before the playoffs' : 'estimate';
   const rs = results(league.games, teamId);
   const upcoming = league.games.filter((g) => !isFinal(g) && (g.home.team.id === teamId || g.away.team.id === teamId)).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
   const ahead = scheduleAhead(league.teams, league.games, new Date().toISOString()).find((r) => r.team.id === teamId);
@@ -96,9 +97,9 @@ function Hub({ teamId }: { teamId: string }) {
       <div className="stat-tiles">
         <div className="tile"><div className="tile-value">{row ? `${row.wins}-${row.losses}` : '–'}</div><div className="tile-label">Record</div></div>
         <div className="tile"><div className="tile-value">{seed ? `${seed}${['th', 'st', 'nd', 'rd'][seed] ?? 'th'}` : '–'}</div><div className="tile-label">in the {conf?.name.replace(/ Conference$/, '') ?? 'conference'}</div></div>
-        {odds && <div className="tile"><div className="tile-value">{odds.avgWins.toFixed(0)}</div><div className="tile-label">Projected wins</div></div>}
-        {odds && <div className="tile"><div className="tile-value">{oddsPct(odds.playoffs)}</div><div className="tile-label">Playoff odds</div></div>}
-        {odds && <div className="tile"><div className="tile-value">{oddsPct(odds.champion)}</div><div className="tile-label">Title odds</div></div>}
+        {odds && <div className="tile"><div className="tile-value">{odds.avgWins.toFixed(0)}</div><div className="tile-label">{model?.stage === 'season' ? 'Projected wins (estimate)' : 'Wins'}</div></div>}
+        {odds && <div className="tile"><div className="tile-value">{oddsPct(odds.playoffs, model?.stage === 'playoffs')}</div><div className="tile-label">Playoff odds ({oddsNote})</div></div>}
+        {odds && <div className="tile"><div className="tile-value">{oddsPct(odds.champion)}</div><div className="tile-label">Title odds ({oddsNote})</div></div>}
         {lottery && <div className="tile"><div className="tile-value">{(lottery[0] * 100).toFixed(1)}%</div><div className="tile-label">No. 1 pick odds today</div></div>}
       </div>
       <p className="small">Last 10: <FormStrip games={league.games} teamId={teamId} />{row?.streak ? <span className="muted">, streak {row.streak}</span> : null}</p>
@@ -118,7 +119,7 @@ function Hub({ teamId }: { teamId: string }) {
                   <tr key={g.id}>
                     <td className="left nowrap muted small">{formatShortDate(g.date)} {formatTime(g.date)}</td>
                     <td className="left nowrap"><Link to={`/game/${g.id}`}>{home ? 'vs' : '@'} <TeamLogo team={opp} size={16} /> {opp.abbr}</Link></td>
-                    <td className={win >= 0.5 ? 'win' : 'loss'} title="Model's win chance">{Math.round(win * 100)}%</td>
+                    <td className={win >= 0.5 ? 'win' : 'loss'} title="The model's estimated win chance">{Math.round(win * 100)}%</td>
                   </tr>
                 );
               })}

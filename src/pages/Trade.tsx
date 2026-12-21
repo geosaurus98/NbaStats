@@ -12,15 +12,13 @@ import { useAsync } from '../hooks/useAsync';
 import { playerAdvanced } from '../lib/advanced';
 import type { PayrollPlayer } from '../lib/brefContracts';
 import { oddsPct } from '../lib/format';
-import { seededRandom } from '../lib/games';
-import { eloForWins, gamesLeft, simulate, steadyWsPerGame } from '../lib/projections';
+import { ELO_MEAN, eloForWins, gamesLeft, steadyWsPerGame } from '../lib/projections';
 import { capLevels, capZone, money, ZONE_LABELS } from '../lib/salaryCap';
 import { DEFAULT_SEASON, seasonInfo } from '../lib/seasons';
 import { checkSide } from '../lib/trade';
-import { buildModel } from '../lib/projectionModel';
+import { buildModel, oddsWith, SIMS } from '../lib/projectionModel';
 
 const salary = (p: PayrollPlayer) => p.salaries[0] ?? 0;
-const SIMS = 1000;
 /** Each team's own picks for the next seven drafts (who owns which pick today isn't tracked). */
 const pickYears = Array.from({ length: 7 }, (_, i) => DEFAULT_SEASON + i);
 const pickLabel = (key: string) => {
@@ -32,7 +30,7 @@ export function Trade() {
   const [params, setParams] = useSearchParams();
   const snap = useAsync(() => loadSnapshot(DEFAULT_SEASON), []);
   const seasons = useTeamSeasons(DEFAULT_SEASON, 2);
-  const model = useAsync(() => buildModel(DEFAULT_SEASON, 200), []);
+  const model = useAsync(() => buildModel(DEFAULT_SEASON), []);
   const s = snap.data;
   const levels = capLevels(DEFAULT_SEASON);
   const teams = useMemo(() => [...(s?.teams ?? [])].sort((a, b) => a.name.localeCompare(b.name)), [s]);
@@ -79,10 +77,9 @@ export function Trade() {
   const odds = useMemo(() => {
     const m = model.data;
     if (!m || !sides.some((x) => x.winsDelta)) return undefined;
-    const base = simulate(m.games, m.conferences, m.elo.ratings, SIMS, seededRandom(DEFAULT_SEASON));
     const ratings = new Map(m.elo.ratings);
-    for (const x of sides) ratings.set(x.id, (ratings.get(x.id) ?? 1505) + eloForWins(x.winsDelta, left.get(x.id) ?? 0));
-    return { base, after: simulate(m.games, m.conferences, ratings, SIMS, seededRandom(DEFAULT_SEASON)) };
+    for (const x of sides) ratings.set(x.id, (ratings.get(x.id) ?? ELO_MEAN) + eloForWins(x.winsDelta, left.get(x.id) ?? 0));
+    return { base: m.odds, after: oddsWith(m, ratings) };
   }, [model.data, sides.map((x) => x.winsDelta.toFixed(2)).join()]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (snap.loading) return <Loading />;
@@ -214,7 +211,7 @@ export function Trade() {
                     {b && a && (
                       <div className="tile">
                         <div className="tile-value">{oddsPct(a.champion)}</div>
-                        <div className="tile-label">Title odds (was {oddsPct(b.champion)}), playoffs {oddsPct(a.playoffs)} (was {oddsPct(b.playoffs)})</div>
+                        <div className="tile-label">Title odds, estimate (was {oddsPct(b.champion)}), playoffs {oddsPct(a.playoffs)} (was {oddsPct(b.playoffs)})</div>
                       </div>
                     )}
                   </div>

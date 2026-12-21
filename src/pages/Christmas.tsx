@@ -11,16 +11,16 @@ import { TeamLogo } from '../components/TeamLogo';
 import { useAsync } from '../hooks/useAsync';
 import { bestLines, christmasGames, type ChristmasLine } from '../lib/christmas';
 import { formatTime } from '../lib/dates';
-import { carryOver, ELO_MEAN, runElo, winProb } from '../lib/projections';
+import { ELO_MEAN, winProb } from '../lib/projections';
 import { DEFAULT_SEASON } from '../lib/seasons';
+import { seasonElo } from '../lib/teamContext';
 
 const label = (y: number) => `${y - 1}-${String(y).slice(2)}`;
 
 export function Christmas() {
   const season = DEFAULT_SEASON;
   const data = useAsync(async () => {
-    const [now, prev] = await Promise.all([fetchLeagueGames(season, 2), fetchLeagueGames(season - 1, 2).catch(() => undefined)]);
-    const ratings = runElo(now.games, prev ? carryOver(runElo(prev.games).ratings) : new Map()).ratings;
+    const [now, ratings] = await Promise.all([fetchLeagueGames(season, 2), seasonElo(season)]);
     const past = await Promise.all(
       linesYears()
         .filter((y) => y < season)
@@ -67,7 +67,7 @@ export function Christmas() {
         <>
           <p className="muted">
             {days > 1 ? `${days} days to go. ` : days === 1 ? 'Tomorrow. ' : ''}
-            The {label(season)} Christmas slate, with the model’s pick (Elo ratings with home court). Open a game for its preview, projected box score and, once they’re named on the day, the referees.
+            The {label(season)} Christmas slate, with the model’s pick (an estimate from Elo ratings with home court). Open a game for its preview, projected box score and, once they’re named on the day, the referees.
           </p>
           <div className="xmas-games">
             {d.games.map((g) => {

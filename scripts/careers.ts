@@ -3,8 +3,9 @@
 // index as teammates.json. Source: Basketball-Reference via
 // sumitrodatta/bball-reference-datasets.
 //   npx tsx scripts/careers.ts   (after scripts/teammates.ts)
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseCSV } from './csv';
+import { assertNoShrink, sizes } from './keepGood';
 import { recentCareers, type CareerData, type OnThisDay } from '../src/lib/careers';
 import { CHAMPIONS } from '../src/lib/franchiseData';
 import { mergeAwardsExtra } from './awardsExtra';
@@ -122,7 +123,9 @@ const data: CareerData = {
 // Award seasons the source doesn't have yet (official results kept in scripts/awards-extra.json).
 console.log('Awards filled in:', mergeAwardsExtra(data, teammates.players).join(', ') || 'none');
 const json = JSON.stringify(data);
-writeFileSync('src/data/careers.json', json);
+// Checked before anything is written; Hall of Famers are added and checked further down.
+const saved = existsSync('src/data/careers.json') ? sizes(JSON.parse(readFileSync('src/data/careers.json', 'utf8'))) : undefined;
+const seasonRows = (s: CareerData['seasons']) => s.reduce((n, x) => n + x.length, 0);
 
 // "On this day": for each calendar day, the most notable players born or making
 // their debut on it (by career production, Hall of Famers first), so the home
@@ -154,9 +157,10 @@ for (const d of Object.values(days)) {
   d.born = d.born.sort((a, b) => value(b[2]) - value(a[2])).slice(0, 8);
   d.debut = d.debut.sort((a, b) => value(b[2]) - value(a[2])).slice(0, 4);
 }
-writeFileSync('src/data/onthisday.json', JSON.stringify(days));
 // Hall of Famers (inducted as players), known only after reading career info.
 data.hof = [...hof].sort((a, b) => a - b);
+assertNoShrink('src/data/careers.json', { ...sizes(data), days: Object.keys(days).length, rows: seasonRows(data.seasons) }, { ...saved, days: 360, rows: 25_000 });
+writeFileSync('src/data/onthisday.json', JSON.stringify(days));
 writeFileSync('src/data/careers.json', JSON.stringify(data));
 const recent = JSON.stringify(recentCareers(data));
 writeFileSync('src/data/careers-recent.json', recent);
