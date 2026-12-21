@@ -7,16 +7,14 @@ import { oddsPct } from '../lib/format';
 import { seededRandom } from '../lib/games';
 import { isFinal } from '../lib/league';
 import { simulate } from '../lib/projections';
-import type { Model } from '../lib/projectionModel';
+import { SIMS, type Model } from '../lib/projectionModel';
 import { TeamLogo } from './TeamLogo';
-
-const SIMS = 1000;
 
 export function PreseasonVsNow({ model, season }: { model: Model; season: number }) {
   const [sort, setSort] = useState<'diff' | 'now' | 'pre'>('diff');
   const pre = useMemo(() => {
     const first = Math.min(...model.games.map((g) => Date.parse(g.date)));
-    return simulate(model.games, model.conferences, model.start, SIMS, seededRandom(season + 1), first - 1);
+    return simulate(model.games, model.conferences, model.start, SIMS, seededRandom(season), { asOf: first });
   }, [model, season]);
   const played = model.games.filter(isFinal).length;
   const rows = model.teams
@@ -38,7 +36,7 @@ export function PreseasonVsNow({ model, season }: { model: Model; season: number
     <>
       <p className="muted">
         Opening night: each team's rating going into the season (last season's Elo, pulled a quarter of the way back to average) with the whole schedule
-        still to play. Now: today's ratings and results{played ? `, ${played.toLocaleString()} games in` : ''}. Both are {SIMS.toLocaleString()}-season simulations.
+        still to play. Now: today's ratings and results{played ? `, ${played.toLocaleString()} games in` : ''}. Both are estimates from {SIMS.toLocaleString()} simulated seasons.
       </p>
       {played > 0 && (
         <div className="two-col">

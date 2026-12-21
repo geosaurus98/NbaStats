@@ -4,12 +4,8 @@ import { fetchLeagueGames, loadSnapshot, seasonSnapshot } from '../api/espn';
 import type { Game } from '../api/types';
 import { P } from './boxTotals';
 import { countsInStandings, isFinal } from './league';
-import { carryOver, runElo, winProb } from './projections';
+import { carryOver, ELO_MEAN, ELO_PER_POINT, HOME_ADV, runElo, winProb } from './projections';
 import { SEASONS } from './seasons';
-
-/** Roughly how many Elo points one point of margin is worth (FiveThirtyEight). */
-const ELO_PER_POINT = 28;
-const HOME_ELO = 100;
 
 const eloCache = new Map<number, Promise<Map<string, number>>>();
 
@@ -26,14 +22,14 @@ export async function startingElo(season: number): Promise<Map<string, number>> 
   return prev ? carryOver(runElo(prev.games).ratings) : new Map();
 }
 
-/** Each team's current Elo. */
+/** Each team's current Elo, playoff games included once they start. */
 export function seasonElo(season: number): Promise<Map<string, number>> {
   if (!eloCache.has(season)) {
     eloCache.set(
       season,
       (async () => {
-        const [{ games }, start] = await Promise.all([fetchLeagueGames(season, 2), startingElo(season)]);
-        return runElo(games, start).ratings;
+        const [{ games }, playoffs, start] = await Promise.all([fetchLeagueGames(season, 2), fetchLeagueGames(season, 3).catch(() => ({ games: [] })), startingElo(season)]);
+        return runElo([...games, ...playoffs.games], start).ratings;
       })(),
     );
   }
@@ -47,9 +43,9 @@ export interface Prediction {
 }
 
 export function predict(ratings: Map<string, number>, homeId: string, awayId: string): Prediction {
-  const h = ratings.get(homeId) ?? 1505;
-  const a = ratings.get(awayId) ?? 1505;
-  return { homeWin: winProb(h, a), margin: (h + HOME_ELO - a) / ELO_PER_POINT };
+  const h = ratings.get(homeId) ?? ELO_MEAN;
+  const a = ratings.get(awayId) ?? ELO_MEAN;
+  return { homeWin: winProb(h, a), margin: (h + HOME_ADV - a) / ELO_PER_POINT };
 }
 
 const played = (games: Game[]) => games.filter((g) => isFinal(g) && countsInStandings(g) && !(g.home.score === 0 && g.away.score === 0));

@@ -5,10 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
-  # The snapshot job commits data with GITHUB_TOKEN, which doesn't trigger
-  # push workflows, so redeploy when it finishes instead.
+  # The data jobs commit with GITHUB_TOKEN, which doesn't trigger push
+  # workflows, so redeploy when one finishes instead: trades, signings and
+  # coaching changes go live the day they're collected.
   workflow_run:
-    workflows: [Season snapshot]
+    workflows: [Season snapshot, Transactions, Coaches and front offices]
     types: [completed]
     branches: [main]
 
@@ -26,7 +27,7 @@ jobs:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
-      # After a snapshot run, build the commit it just pushed (latest main).
+      # After a data job, build the commit it just pushed (latest main).
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'workflow_run' && 'main' || '' }}

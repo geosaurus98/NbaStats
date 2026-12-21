@@ -9,11 +9,15 @@ const game = (id: string, home: string, away: string, hs: number, as: number, da
 
 describe('playoff mode', () => {
   it('works out series odds', () => {
-    expect(seriesProb(1500, 1500, true)).toBeGreaterThan(0.53);
+    // One extra home game, worth 40 rating points: a small edge between equal teams.
+    expect(seriesProb(1500, 1500, true)).toBeGreaterThan(0.51);
+    expect(seriesProb(1500, 1500, true)).toBeLessThan(0.53);
     expect(seriesProb(1500, 1500, false)).toBeCloseTo(1 - seriesProb(1500, 1500, true), 10);
-    expect(seriesProb(1600, 1500, true, 3, 0)).toBeGreaterThan(0.97);
+    expect(seriesProb(1600, 1500, true, 3, 0)).toBeGreaterThan(0.95);
     expect(seriesProb(1500, 1500, true, 0, 3)).toBeLessThan(0.15);
     expect(seriesProb(1500, 1500, true, 4, 2)).toBe(1);
+    // Ratings that could be off make a favourite a little less certain.
+    expect(seriesProb(1650, 1500, true)).toBeLessThan(seriesProb(1650, 1500, true, 0, 0, 0));
   });
   it('re-works the odds after every game', () => {
     const s: Series = { key: 'A-B', round: 1, teams: [team('A'), team('B')], wins: [1, 1], seeds: [1, 8], games: [game('1', 'A', 'B', 110, 100, 20), game('2', 'A', 'B', 95, 101, 22)] };

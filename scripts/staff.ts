@@ -2,7 +2,8 @@
 // career records), its coaching history and its front office, from
 // Basketball-Reference, politely (one request every few seconds).
 //   npx tsx scripts/staff.ts          (STAFF_PROBE=1 prints the tables' columns instead)
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { warn } from './keepGood';
 import { brefTables } from '../src/lib/brefTables';
 import { FRANCHISES } from '../src/lib/franchises';
 import { seasonYearFor } from '../src/lib/seasons';
@@ -55,7 +56,16 @@ if (process.env.STAFF_PROBE) {
     if (!coachHistory[code]) console.log(`  no staff pages found for ${f.name}`);
   }
   console.log(`${coaches.length} coaches, ${Object.keys(coachHistory).length} coaching histories, ${Object.keys(executives).length} front offices`);
-  if (coaches.length < 28 || Object.keys(executives).length < 28) throw new Error('Staff data looks incomplete; not writing it');
+  // A page that didn't load keeps what we had for that team.
+  const saved = existsSync('src/data/staff.json') ? (JSON.parse(readFileSync('src/data/staff.json', 'utf8')) as StaffData) : undefined;
+  for (const [name, now, before] of [['coaching history', coachHistory, saved?.coachHistory], ['front office', executives, saved?.executives]] as const) {
+    for (const [code, rows] of Object.entries(before ?? {})) {
+      if (now[code]?.length || !rows.length) continue;
+      (now as Record<string, unknown>)[code] = rows;
+      warn(`Kept the last good ${name} for ${code}`);
+    }
+  }
+  if (coaches.length < 28 || Object.keys(coachHistory).length < 28 || Object.keys(executives).length < 28) throw new Error('Staff data looks incomplete; not writing it');
   const out: StaffData = { generatedAt: new Date().toISOString(), season, coaches, coachHistory, executives };
   writeFileSync('src/data/staff.json', JSON.stringify(out));
 }

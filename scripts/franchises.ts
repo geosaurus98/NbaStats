@@ -2,8 +2,9 @@
 // (Team Summaries) and every draft pick (Draft Pick History), from
 // Basketball-Reference via sumitrodatta/bball-reference-datasets.
 //   npx tsx scripts/franchises.ts   (after scripts/teammates.ts)
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseCSV } from './csv';
+import { assertNoShrink, sizes } from './keepGood';
 import type { FranchiseData } from '../src/lib/franchiseData';
 import { franchiseOf } from '../src/lib/franchises';
 
@@ -83,6 +84,8 @@ for (const r of await table('Draft Pick History.csv')) {
 }
 
 const data: FranchiseData = { source: 'Basketball-Reference via github.com/sumitrodatta/bball-reference-datasets', teamSeasons, draft, detail, top, league };
+const FILE = 'src/data/franchises.json';
+assertNoShrink(FILE, sizes(data), existsSync(FILE) ? sizes(JSON.parse(readFileSync(FILE, 'utf8'))) : undefined);
 const json = JSON.stringify(data);
-writeFileSync('src/data/franchises.json', json);
+writeFileSync(FILE, json);
 console.log(`${teamSeasons.length} team-seasons, ${draft.length} draft picks (${draft.filter((d) => d[5] >= 0).length} played), ${(json.length / 1024).toFixed(0)} KB`);

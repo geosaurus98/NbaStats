@@ -13,9 +13,10 @@ import { expectedWins, rankClutch, rankMostImproved, rankSixthMan } from '../lib
 import { nameKey } from '../lib/boxTotals';
 import { formatShortDate } from '../lib/dates';
 import { countsInStandings, isFinal } from '../lib/league';
-import { carryOver, runElo } from '../lib/projections';
+import { runElo } from '../lib/projections';
 import { bestGames, biggestUpsets, championPath, leaders } from '../lib/seasonReview';
 import { useTeammateGraph } from '../lib/teammateStore';
+import { startingElo } from '../lib/teamContext';
 import { useSeason } from '../SeasonContext';
 
 type TeamLite = { id: string; abbr: string; name: string; shortName: string; logo?: string };
@@ -32,13 +33,13 @@ const AWARD_ROWS: { key: string; label: string; model: 'mvp' | 'dpoy' | 'roy' | 
 export function SeasonReview() {
   const { season } = useSeason();
   const data = useAsync(async () => {
-    const [reg, po, prev, prevSnap] = await Promise.all([
+    const [reg, po, start, prevSnap] = await Promise.all([
       fetchLeagueGames(season.year, 2),
       fetchLeagueGames(season.year, 3).catch(() => ({ games: [] })),
-      fetchLeagueGames(season.year - 1, 2).catch(() => undefined),
+      startingElo(season.year),
       loadSnapshot(season.year - 1).catch(() => undefined),
     ]);
-    return { reg: reg.games, po: po.games, prev: prev?.games, prevSnap };
+    return { reg: reg.games, po: po.games, start, prevSnap };
   }, [season.year]);
   const snap = seasonSnapshot(season.year);
   const careers = useRecentCareers();
@@ -46,7 +47,7 @@ export function SeasonReview() {
 
   const review = useMemo(() => {
     if (!data.data || !snap) return undefined;
-    const { reg, po, prev, prevSnap } = data.data;
+    const { reg, po, start, prevSnap } = data.data;
     const played = reg.filter((g) => isFinal(g) && countsInStandings(g));
     const record = new Map<string, [number, number]>();
     for (const g of played) {
@@ -57,9 +58,8 @@ export function SeasonReview() {
         record.set(id, r);
       }
     }
-    const exp = expectedWins(reg, prev);
+    const exp = expectedWins(reg, start);
     const vsExp = [...record].map(([id, [w, l]]) => ({ id, w, l, diff: w - (exp.get(id) ?? (w + l) / 2) })).sort((a, b) => b.diff - a.diff);
-    const start = prev ? carryOver(runElo(prev).ratings) : new Map<string, number>();
     const elo = runElo(reg, start);
     const box = snap.box?.['2'];
     const { list, leagueDrtg } = candidates(snap);

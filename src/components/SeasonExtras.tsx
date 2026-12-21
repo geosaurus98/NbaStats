@@ -148,7 +148,7 @@ export function ModelReportCard({ model }: { model: Model }) {
     () =>
       modelReport(
         model.elo.predictions
-          .filter(({ game }) => isFinal(game))
+          .filter(({ game }) => isFinal(game) && !model.postseason.includes(game)) // regular season, like the records
           .map(({ game, pHome }) => ({ home: game.home.team.id, away: game.away.team.id, date: game.date, pHome, homeWon: (game.home.score ?? 0) > (game.away.score ?? 0) })),
       ),
     [model],

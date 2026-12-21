@@ -36,7 +36,7 @@ export function makeQuiz(fd: FranchiseData, careers: CareerData, graph: Graph, r
   const nba = fd.teamSeasons.map((s, i) => ({ s, i })).filter(({ s }) => s[1] !== 1 && s[0] >= from);
   const makers: (() => Question | undefined)[] = [
     () => {
-      const year = pick(Object.keys(CHAMPIONS).map(Number).filter((y) => y >= from && y <= 2026), rand);
+      const year = pick(Object.keys(CHAMPIONS).map(Number).filter((y) => y >= from && fd.teamSeasons.some((s) => s[0] === y && s[2] === CHAMPIONS[y])), rand);
       const champ = fd.teamSeasons.find((s) => s[0] === year && s[2] === CHAMPIONS[year]);
       if (!champ) return undefined;
       const rivals = shuffle(fd.teamSeasons.filter((s) => s[0] === year && s[6] && s !== champ), rand).map((s) => s[3]);

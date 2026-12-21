@@ -4,7 +4,7 @@
 import type { Game } from '../api/types';
 import { C, type ClutchPlayerRow, type ClutchTeamRow } from './clutch';
 import { countsInStandings, isFinal } from './league';
-import { carryOver, runElo, winProb } from './projections';
+import { ELO_MEAN, winProb } from './projections';
 import type { Candidate, Ranked } from './awards';
 
 export type MoreAwardId = 'sixth' | 'mip' | 'clutch' | 'coy';
@@ -98,12 +98,11 @@ export interface CoachRanked {
 }
 
 /** Wins each team has against what its preseason rating predicted for the games it has played. */
-export function expectedWins(games: Game[], prevGames: Game[] | undefined): Map<string, number> {
-  const start = prevGames ? carryOver(runElo(prevGames).ratings) : new Map<string, number>();
+export function expectedWins(games: Game[], start: Map<string, number>): Map<string, number> {
   const out = new Map<string, number>();
   for (const g of games) {
     if (!isFinal(g) || !g.home || !g.away || !countsInStandings(g)) continue;
-    const p = winProb(start.get(g.home.team.id) ?? 1505, start.get(g.away.team.id) ?? 1505);
+    const p = winProb(start.get(g.home.team.id) ?? ELO_MEAN, start.get(g.away.team.id) ?? ELO_MEAN);
     out.set(g.home.team.id, (out.get(g.home.team.id) ?? 0) + p);
     out.set(g.away.team.id, (out.get(g.away.team.id) ?? 0) + 1 - p);
   }
@@ -123,8 +122,8 @@ const records = (games: Game[]) => {
   return r;
 };
 
-export function rankCoaches(games: Game[], prevGames: Game[] | undefined): CoachRanked[] {
-  const exp = expectedWins(games, prevGames);
+export function rankCoaches(games: Game[], prevGames: Game[] | undefined, start: Map<string, number>): CoachRanked[] {
+  const exp = expectedWins(games, start);
   const now = records(games);
   const before = prevGames ? records(prevGames) : new Map<string, [number, number]>();
   return [...now]

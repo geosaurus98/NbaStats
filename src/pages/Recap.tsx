@@ -11,6 +11,7 @@ import { L } from '../lib/boxTotals';
 import { addDays, formatDay, formatShortDate, usDate } from '../lib/dates';
 import { runElo } from '../lib/projections';
 import { bestGames, newSeasonHighs, playersOfWeek, standingsMovers, weekRecords, weeksWithGames } from '../lib/recap';
+import { startingElo } from '../lib/teamContext';
 import { useSeason } from '../SeasonContext';
 
 const pct = (p: number) => `${Math.round(p * 100)}%`;
@@ -19,8 +20,8 @@ export function Recap() {
   const { season } = useSeason();
   const [params, setParams] = useSearchParams();
   const data = useAsync(async () => {
-    const [league, standings, lines] = await Promise.all([fetchLeagueGames(season.year, 2), fetchStandings(season.year), loadLines(season.year)]);
-    return { league, standings, lines, elo: runElo(league.games) };
+    const [league, standings, lines, start] = await Promise.all([fetchLeagueGames(season.year, 2), fetchStandings(season.year), loadLines(season.year), startingElo(season.year)]);
+    return { league, standings, lines, elo: runElo(league.games, start) };
   }, [season.year]);
   const weeks = useMemo(() => (data.data ? weeksWithGames(data.data.league.games) : []), [data.data]);
   const asked = params.get('week');

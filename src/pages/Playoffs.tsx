@@ -10,29 +10,19 @@ import { Empty, ErrorBox, Loading } from '../components/Status';
 import { TeamLogo } from '../components/TeamLogo';
 import { useAsync } from '../hooks/useAsync';
 import { buildBracket, type Series } from '../lib/league';
+import { standingsLookups } from '../lib/projectionModel';
+import { startingElo } from '../lib/teamContext';
 import { useSeason } from '../SeasonContext';
 
 const ROUND_NAMES = ['First round', 'Conference semifinals', 'Conference finals', 'NBA Finals'];
 
-function lookups(confs: Conference[]) {
-  const seeds = new Map<string, number>();
-  const conferences = new Map<string, string>();
-  for (const c of confs) {
-    c.rows.forEach((r, i) => {
-      seeds.set(r.team.id, r.seed ?? i + 1);
-      conferences.set(r.team.id, c.name);
-    });
-  }
-  return { seeds, conferences };
-}
-
 export function Playoffs() {
   const { season } = useSeason();
   const { data, error, loading } = useAsync(async () => {
-    const [standings, league, regular, lines] = await Promise.all([fetchStandings(season.year), fetchLeagueGames(season.year, 3), fetchLeagueGames(season.year, 2), loadLines(season.year)]);
-    const { seeds, conferences } = lookups(standings);
+    const [standings, league, regular, lines, start] = await Promise.all([fetchStandings(season.year), fetchLeagueGames(season.year, 3), fetchLeagueGames(season.year, 2), loadLines(season.year), startingElo(season.year)]);
+    const { seeds, conferences } = standingsLookups(standings);
     // Elo over the regular season and the playoffs so far drives the series odds.
-    const elo = runElo([...regular.games, ...league.games]);
+    const elo = runElo([...regular.games, ...league.games], start);
     return { series: buildBracket(league.games, seeds, conferences), conferenceNames: standings.map((c) => c.name), standings, elo, lines };
   }, [season.year]);
   const [picks, setPicks] = useBracket(season.year);
@@ -75,7 +65,7 @@ export function Playoffs() {
         </div>
         </Ctx.Provider>
       )}
-      <p className="muted small">Play-in games aren't shown. Click a series to see its games, how the odds moved after each one and the series leaders. Series odds come from each team's Elo rating with home court (2-2-1-1-1).</p>
+      <p className="muted small">Play-in games aren't shown. Click a series to see its games, how the odds moved after each one and the series leaders. Series odds are estimates from each team's Elo rating, how far off a rating can be, and home court (2-2-1-1-1).</p>
     </section>
   );
 }
@@ -169,7 +159,7 @@ function Projected({ standings, elo }: { standings: Conference[]; elo: EloRun })
   return (
     <>
       <h2>If the playoffs started today</h2>
-      <p className="muted small">First-round pairings from the current standings (seeds 7 and 8 would come out of the play-in), with each series' odds from Elo ratings and home court.</p>
+      <p className="muted small">First-round pairings from the current standings (seeds 7 and 8 would come out of the play-in), with each series' estimated odds from Elo ratings and home court.</p>
       <div className="two-col">
         {standings.map((c) => (
           <div key={c.name} className="table-wrap">
@@ -195,7 +185,7 @@ function Projected({ standings, elo }: { standings: Conference[]; elo: EloRun })
         ))}
       </div>
       <h2>Play-in</h2>
-      <p className="muted small">Seeds 7 to 10 from the current standings. The 7th seed hosts the 8th (the winner is the 7th seed); the 9th hosts the 10th (the loser is out); then the 7-v-8 loser hosts the 9-v-10 winner for the 8th seed. Odds from Elo ratings with home court. In the 3-2-1 lottery, the 9th and 10th seeds get 2 lottery balls and the 7-v-8 losers 1, whatever happens next.</p>
+      <p className="muted small">Seeds 7 to 10 from the current standings. The 7th seed hosts the 8th (the winner is the 7th seed); the 9th hosts the 10th (the loser is out); then the 7-v-8 loser hosts the 9-v-10 winner for the 8th seed. The odds are estimates from Elo ratings with home court. In the 3-2-1 lottery, the 9th and 10th seeds get 2 lottery balls and the 7-v-8 losers 1, whatever happens next.</p>
       <div className="two-col">
         {standings.map((c) => {
           const rows = [...c.rows].sort((a, b) => (a.seed ?? 99) - (b.seed ?? 99));

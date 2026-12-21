@@ -3,7 +3,7 @@ name: Season snapshot
 on:
   push:
     branches: [claude/youthful-heisenberg-ag3b0v]
-    paths: [scripts/snapshot.ts, scripts/teammates.ts, scripts/careers.ts, scripts/franchises.ts, scripts/franchisePages.ts, src/lib/franchisePage.ts, src/lib/draftGrades.ts, src/lib/franchiseHistory.ts, src/lib/lineups.ts, src/lib/boxTotals.ts, src/lib/clutch.ts, src/lib/gameLines.ts, src/lib/brefContracts.ts, src/lib/shotTypes.ts, src/lib/garbageTime.ts, src/lib/quarters.ts, src/lib/wpa.ts, src/lib/runs.ts, src/lib/hotHand.ts, src/lib/situations.ts, src/lib/timeouts.ts, src/lib/clutchShots.ts, src/api/normalize.ts, src/lib/pbpStats.ts, .github/workflows/snapshot.yml]
+    paths: [scripts/snapshot.ts, scripts/teammates.ts, scripts/careers.ts, scripts/franchises.ts, scripts/franchisePages.ts, scripts/keepGood.ts, src/lib/franchisePage.ts, src/lib/draftGrades.ts, src/lib/franchiseHistory.ts, src/lib/lineups.ts, src/lib/boxTotals.ts, src/lib/clutch.ts, src/lib/gameLines.ts, src/lib/brefContracts.ts, src/lib/shotTypes.ts, src/lib/garbageTime.ts, src/lib/quarters.ts, src/lib/wpa.ts, src/lib/runs.ts, src/lib/hotHand.ts, src/lib/situations.ts, src/lib/timeouts.ts, src/lib/clutchShots.ts, src/api/normalize.ts, src/lib/pbpStats.ts, .github/workflows/snapshot.yml]
   workflow_dispatch:
     inputs:
       seasons:
@@ -12,6 +12,10 @@ on:
   # Daily refresh of the season in progress (scheduled runs only fire on the default branch).
   schedule:
     - cron: '17 9 * * *'
+
+# Two runs at once would both rewrite the same files.
+concurrency:
+  group: snapshot-${{ github.ref }}
 
 permissions:
   contents: write
@@ -37,4 +41,6 @@ jobs:
           git add src/data
           git diff --cached --quiet && echo "No changes" && exit 0
           git commit -m "Update season snapshots"
+          # Another data job may have pushed since this one started.
+          git pull --rebase
           git push

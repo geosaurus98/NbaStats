@@ -10,6 +10,7 @@ import { useAsync } from '../hooks/useAsync';
 import { candidates } from '../lib/awards';
 import { formatShortDate } from '../lib/dates';
 import { halfwayReport, type TeamReport } from '../lib/halfway';
+import { startingElo } from '../lib/teamContext';
 import { useSeason } from '../SeasonContext';
 
 type Sort = 'diff' | 'pace' | 'sos';
@@ -20,17 +21,17 @@ export function Halfway() {
   const { season } = useSeason();
   const [sort, setSort] = useState<Sort>('diff');
   const data = useAsync(async () => {
-    const [now, prev, prevSnap] = await Promise.all([
+    const [now, start, prevSnap] = await Promise.all([
       fetchLeagueGames(season.year, 2),
-      fetchLeagueGames(season.year - 1, 2).catch(() => undefined),
+      startingElo(season.year),
       loadSnapshot(season.year - 1).catch(() => undefined),
     ]);
-    return { games: now.games, prevGames: prev?.games, prevSnap };
+    return { games: now.games, start, prevSnap };
   }, [season.year]);
   const snap = seasonSnapshot(season.year);
   const rows = useMemo(() => {
     if (!data.data || !snap) return undefined;
-    return halfwayReport(data.data.games, data.data.prevGames, candidates(snap).list, data.data.prevSnap ? candidates(data.data.prevSnap).list : []);
+    return halfwayReport(data.data.games, data.data.start, candidates(snap).list, data.data.prevSnap ? candidates(data.data.prevSnap).list : []);
   }, [data.data, snap]);
   if (data.loading) return <Loading />;
   if (!rows?.length || !snap) return <section><h1>Halfway report</h1><Empty>No games in this season’s data yet.</Empty></section>;

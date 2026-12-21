@@ -157,6 +157,8 @@ export interface Series {
 
 const WINS_NEEDED = 4;
 
+export const isPlayIn = (g: Game) => /play-?in/i.test(g.note ?? '');
+
 /**
  * Groups playoff games into series. A team's Nth series is round N; a series
  * between conferences is the Finals. `seeds`/`conferences` come from standings.
@@ -167,7 +169,7 @@ export function buildBracket(
   conferences: Map<string, string>,
 ): Series[] {
   const games = playoffGames
-    .filter((g) => !/play-?in/i.test(g.note ?? ''))
+    .filter((g) => !isPlayIn(g))
     .sort((a, b) => a.date.localeCompare(b.date));
   const byKey = new Map<string, Series>();
   for (const g of games) {
