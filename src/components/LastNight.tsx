@@ -71,7 +71,8 @@ export function LastNight({ season }: { season: number }) {
       <ul className="digest">
         {digest.items.map((i) => (
           <li key={i.id + i.kind}>
-            <span className="digest-kind">{i.kind}</span> <Link to={`/player/${i.id}`}>{i.text}</Link>
+            <span className="digest-kind">{i.kind}</span>
+            <Link to={`/player/${i.id}`}>{i.text}</Link>
           </li>
         ))}
       </ul>

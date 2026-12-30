@@ -6,6 +6,7 @@ import type { SeasonHighsResult } from './live';
 import type { ClutchShot } from '../lib/clutchShots';
 import type { TimeoutTotals } from '../lib/timeouts';
 import type { PayrollPlayer } from '../lib/brefContracts';
+import type { Availability } from '../lib/availability';
 import type { Injury } from './types';
 import type { BoxTotals } from '../lib/boxTotals';
 import type { ClutchTotals } from '../lib/clutch';
@@ -85,6 +86,8 @@ export interface SeasonSnapshot {
   salaryHistory?: Record<string, [number, number][]>;
   /** Each team's Elo at the start of this season: last season's final ratings, carried over at 75% (see carriedElo). */
   startElo?: Record<string, number>;
+  /** Season in progress: each team's usual line-up strength, to weigh tonight's injuries against (src/lib/availability.ts). */
+  availability?: Availability;
 }
 
 /**

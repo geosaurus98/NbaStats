@@ -3,7 +3,9 @@ import { GroupedTabs, type TabGroup } from '../components/GroupedTabs';
 import { ModelReportCard, PowerPoll } from '../components/SeasonExtras';
 import { PickEm } from '../components/PickEm';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import type { Game } from '../api/types';
 import { buildModel, SIMS, type Model } from '../lib/projectionModel';
+import { gamePicker, type GamePick } from '../lib/teamContext';
 import { LineChart } from '../components/Charts';
 import { WhatIf } from '../components/WhatIf';
 import { InjuryWhatIf } from '../components/InjuryWhatIf';
@@ -14,7 +16,7 @@ import { useAsync } from '../hooks/useAsync';
 import { formatShortDate, formatTime } from '../lib/dates';
 import { seededRandom } from '../lib/games';
 import { isFinal } from '../lib/league';
-import { ELO_MEAN, GAME_LENGTH, HOME_ADV, RATING_NOISE, ratingsAt, simulate, winProb, type TeamOdds } from '../lib/projections';
+import { ELO_MEAN, GAME_LENGTH, HOME_ADV, RATING_NOISE, ratingsAt, simulate, type TeamOdds } from '../lib/projections';
 import { useSeason } from '../SeasonContext';
 import { oddsPct } from '../lib/format';
 
@@ -35,6 +37,8 @@ export function Projections() {
   const [params, setParams] = useSearchParams();
   const tab = (['ratings', 'whatif', 'injury', 'preseason', 'report', 'poll', 'pickem'] as const).find((t) => t === params.get('tab')) ?? 'odds';
   const { data, error, loading } = useAsync(() => buildModel(season.year), [season.year]);
+  // Upcoming games' chances, injuries included: only the views that show single games wait for them.
+  const { data: chances } = useAsync(async () => gamePicker(season.year, (await buildModel(season.year)).elo.ratings), [season.year]);
   // The draft lottery moved to the Draft hub.
   if (params.get('tab') === 'lottery') return <Navigate to="/draft" replace />;
 
@@ -46,18 +50,20 @@ export function Projections() {
       {loading && <Loading label="Rating every team and simulating the season…" />}
       {error && <ErrorBox error={error} />}
       {data && tab === 'odds' && <Odds model={data} />}
-      {data && tab === 'ratings' && <Ratings model={data} />}
-      {data && tab === 'whatif' && <WhatIf model={data} season={season.year} />}
+      {data && !chances && (tab === 'ratings' || tab === 'whatif' || tab === 'pickem') && <Loading />}
+      {data && chances && tab === 'ratings' && <Ratings model={data} chances={chances} />}
+      {data && chances && tab === 'whatif' && <WhatIf model={data} season={season.year} chances={chances} />}
       {data && tab === 'injury' && <InjuryWhatIf model={data} season={season.year} />}
       {data && tab === 'preseason' && <PreseasonVsNow model={data} season={season.year} />}
       {data && tab === 'report' && <ModelReportCard model={data} />}
       {data && tab === 'poll' && <PowerPoll model={data} season={season.year} />}
-      {data && tab === 'pickem' && <PickEm model={data} season={season.year} />}
+      {data && chances && tab === 'pickem' && <PickEm model={data} season={season.year} chances={chances} />}
       <p className="muted small">
         Every projection here is an estimate. Elo ratings (FiveThirtyEight-style: margin of victory, {HOME_ADV}-point home edge, last season
         carried over at 75%). Odds come from simulating the remaining regular season, the play-in and every playoff series{' '}
         {SIMS.toLocaleString()} times, moving each team's rating up or down at random each time (typically by up to {RATING_NOISE} points),
-        because no rating is exact. Ties in the standings break at random until the season ends, so seeding is approximate.
+        because no rating is exact. Single games in the next two days also count who's injured; the season odds don't, because
+        that didn't make them more accurate in tests. Ties in the standings break at random until the season ends, so seeding is approximate.
       </p>
     </section>
   );
@@ -207,7 +213,7 @@ function OddsOverTime({ model }: { model: Model }) {
   );
 }
 
-function Ratings({ model }: { model: Model }) {
+function Ratings({ model, chances }: { model: Model; chances: (g: Game) => GamePick }) {
   const team = new Map(model.teams.map((t) => [t.id, t]));
   const ranked = [...model.elo.ratings].sort((a, b) => b[1] - a[1]);
   const [picked, setPicked] = useState<string[] | null>(null);
@@ -300,7 +306,7 @@ function Ratings({ model }: { model: Model }) {
             <table>
               <tbody>
                 {upcoming.map((g) => {
-                  const p = winProb(model.elo.ratings.get(g.home.team.id) ?? ELO_MEAN, model.elo.ratings.get(g.away.team.id) ?? ELO_MEAN);
+                  const p = chances(g).homeWin;
                   const fav = p >= 0.5 ? g.home.team : g.away.team;
                   return (
                     <tr key={g.id}>
@@ -318,7 +324,7 @@ function Ratings({ model }: { model: Model }) {
           <h3>How good is the model?</h3>
           <p>
             The pre-game favourite won <b>{preds.length ? Math.round((correct / preds.length) * 100) : 0}%</b> of {preds.length} games this
-            season.
+            season, going by ratings alone (before injuries).
           </p>
           <h3>Biggest upsets</h3>
           <table>

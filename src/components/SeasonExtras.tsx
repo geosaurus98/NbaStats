@@ -158,6 +158,7 @@ export function ModelReportCard({ model }: { model: Model }) {
   const o = report.overall;
   return (
     <>
+      <p className="muted small">The model’s ratings alone: injuries weren’t part of these picks.</p>
       <div className="stat-tiles">
         <div className="tile"><div className="tile-value">{pct1(o.correct / o.games)}</div><div className="tile-label">Winners picked ({o.correct} of {o.games})</div></div>
         <div className="tile"><div className="tile-value">{o.brier.toFixed(3)}</div><div className="tile-label">Brier score (0 is perfect, 0.25 a coin flip)</div></div>

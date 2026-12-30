@@ -11,16 +11,15 @@ import { TeamLogo } from '../components/TeamLogo';
 import { useAsync } from '../hooks/useAsync';
 import { bestLines, christmasGames, type ChristmasLine } from '../lib/christmas';
 import { formatTime } from '../lib/dates';
-import { ELO_MEAN, winProb } from '../lib/projections';
 import { DEFAULT_SEASON } from '../lib/seasons';
-import { seasonElo } from '../lib/teamContext';
+import { gamePicker, seasonElo } from '../lib/teamContext';
 
 const label = (y: number) => `${y - 1}-${String(y).slice(2)}`;
 
 export function Christmas() {
   const season = DEFAULT_SEASON;
   const data = useAsync(async () => {
-    const [now, ratings] = await Promise.all([fetchLeagueGames(season, 2), seasonElo(season)]);
+    const [now, pick] = await Promise.all([fetchLeagueGames(season, 2), seasonElo(season).then((elo) => gamePicker(season, elo))]);
     const past = await Promise.all(
       linesYears()
         .filter((y) => y < season)
@@ -30,7 +29,7 @@ export function Christmas() {
           return { year: y, games, best: lines ? bestLines(lines, new Set(games.map((g) => g.id))) : [], names: snap?.players ?? {} };
         }),
     );
-    return { games: christmasGames(now.games), ratings, past };
+    return { games: christmasGames(now.games), pick, past };
   }, [season]);
   const snap = seasonSnapshot(season);
   if (data.loading) return <Loading />;
@@ -67,11 +66,11 @@ export function Christmas() {
         <>
           <p className="muted">
             {days > 1 ? `${days} days to go. ` : days === 1 ? 'Tomorrow. ' : ''}
-            The {label(season)} Christmas slate, with the model’s pick (an estimate from Elo ratings with home court). Open a game for its preview, projected box score and, once they’re named on the day, the referees.
+            The {label(season)} Christmas slate, with the model’s pick (an estimate from Elo ratings with home court, and injuries once the games are two days away). Open a game for its preview, projected box score and, once they’re named on the day, the referees.
           </p>
           <div className="xmas-games">
             {d.games.map((g) => {
-              const p = winProb(d.ratings.get(g.home.team.id) ?? ELO_MEAN, d.ratings.get(g.away.team.id) ?? ELO_MEAN);
+              const p = d.pick(g).homeWin;
               const fav = p >= 0.5 ? g.home : g.away;
               const done = g.state === 'post' && g.home.score != null;
               return (

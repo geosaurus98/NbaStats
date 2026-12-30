@@ -21,6 +21,7 @@ import { HotHandAccumulator } from '../src/lib/hotHand';
 import { SituationAccumulator } from '../src/lib/situations';
 import { WpaAccumulator } from '../src/lib/wpa';
 import { nightlyBest } from '../src/lib/gameLines';
+import { availability } from '../src/lib/availability';
 import { countsInStandings } from '../src/lib/league';
 import { gameLineups, LineupAccumulator, type GameInput } from '../src/lib/lineups';
 import { keepGood, warn } from './keepGood';
@@ -249,6 +250,7 @@ async function build(year: number): Promise<{ snap: SeasonSnapshot; lines: Seaso
     const pairCount = Object.values(snap.assists![type]).reduce((n, t) => n + t.pairs.length, 0);
     console.log(`type ${type}: assist pairs ${pairCount} across ${Object.keys(snap.assists![type]).length} teams`);
   }
+  const espnRosters: Record<string, RosterContract[]> = {};
   if (!snap.complete) {
     snap.injuries = await live.fetchInjuries().catch((e) => {
       console.log(`  injuries: failed (${e})`);
@@ -257,7 +259,6 @@ async function build(year: number): Promise<{ snap: SeasonSnapshot; lines: Seaso
     console.log(`  injuries: ${snap.injuries?.length ?? 0} players`);
     // Salaries: full payrolls (this season and the next five) from Basketball-Reference,
     // matched to ESPN players; past salaries from ESPN's roster contracts.
-    const espnRosters: Record<string, RosterContract[]> = {};
     for (const t of snap.teams) {
       const roster = await live.fetchRosterContracts(t.id, year).catch(() => undefined);
       if (roster?.length) espnRosters[t.id] = roster;
@@ -268,6 +269,10 @@ async function build(year: number): Promise<{ snap: SeasonSnapshot; lines: Seaso
     console.log(`  payroll: ${Object.keys(snap.payroll ?? {}).length} teams, ${players.length} contracts (${players.filter((p) => p.espn).length} matched to ESPN), ${Object.keys(snap.salaryHistory).length} salary histories`);
   }
   const out: SeasonLines = { year, ids: [...playerIndex.keys()], games: seasonLines };
+  if (!snap.complete) {
+    snap.availability = availability(out, Object.fromEntries(Object.entries(espnRosters).map(([id, r]) => [id, r.map((p) => p.athleteId)])));
+    console.log(`  availability: ${Object.keys(snap.availability.usual).length} usual line-ups, ${snap.availability.gone.length} players out of their team's plans`);
+  }
   // The last two weeks of nightly bests, small enough for the home page.
   snap.nightly = nightlyBest(out, 2, 3).slice(0, 14);
   console.log(`  lines: ${seasonLines.length} games, ${playerIndex.size} players`);

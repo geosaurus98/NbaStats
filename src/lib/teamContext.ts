@@ -1,7 +1,8 @@
 // Shared bits for team-focused pages (game previews, the team hub): current
 // Elo ratings, recent form, head-to-head and team leaders.
-import { fetchLeagueGames, loadSnapshot, seasonSnapshot } from '../api/espn';
+import { fetchInjuries, fetchLeagueGames, loadSnapshot, seasonSnapshot } from '../api/espn';
 import type { Game } from '../api/types';
+import { injuriesCount, lineupShift } from './availability';
 import { P } from './boxTotals';
 import { countsInStandings, isFinal } from './league';
 import { carryOver, ELO_MEAN, ELO_PER_POINT, HOME_ADV, runElo, winProb } from './projections';
@@ -46,6 +47,31 @@ export function predict(ratings: Map<string, number>, homeId: string, awayId: st
   const h = ratings.get(homeId) ?? ELO_MEAN;
   const a = ratings.get(awayId) ?? ELO_MEAN;
   return { homeWin: winProb(h, a), margin: (h + HOME_ADV - a) / ELO_PER_POINT };
+}
+
+export interface GamePick extends Prediction {
+  /** Close regular-season games: rating points each side gains or loses from who's missing, and the pick without that. */
+  injuries?: { home: number; away: number; before: Prediction };
+}
+
+/**
+ * The model's pick for upcoming games, one source for every page: the teams'
+ * ratings, plus the injury report for regular-season games in the next two days.
+ */
+export async function gamePicker(season: number, ratings: Map<string, number>): Promise<(g: Game) => GamePick> {
+  const snap = await loadSnapshot(season);
+  if (!snap?.availability) return (g) => predict(ratings, g.home.team.id, g.away.team.id);
+  const [report, { games }] = await Promise.all([fetchInjuries().catch(() => []), fetchLeagueGames(season, 2)]);
+  const regular = new Set(games.map((g) => g.id));
+  return (g) => {
+    const [h, a] = [g.home.team.id, g.away.team.id];
+    const before = predict(ratings, h, a);
+    if (!report.length || !regular.has(g.id) || !injuriesCount(g)) return before;
+    const [home, away] = [h, a].map((id) => lineupShift(snap, report, id, g.date));
+    if (home == null || away == null) return before;
+    const shifted = new Map(ratings).set(h, (ratings.get(h) ?? ELO_MEAN) + home).set(a, (ratings.get(a) ?? ELO_MEAN) + away);
+    return { ...predict(shifted, h, a), injuries: { home, away, before } };
+  };
 }
 
 const played = (games: Game[]) => games.filter((g) => isFinal(g) && countsInStandings(g) && !(g.home.score === 0 && g.away.score === 0));
