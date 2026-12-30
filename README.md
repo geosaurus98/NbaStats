@@ -96,15 +96,15 @@ The odds are estimates from Elo ratings (`src/lib/projections.ts`). `npx tsx scr
 
 - **Ratings are uncertain by about 80 points.** Each simulated season moves every team's rating by its own random amount of that size. Without it, 57% of final win totals landed inside the range that should hold 80%; with it, 80% do. Either season on its own picks 80, and it improves the other's playoff and top-six odds too.
 
-- **Injuries count for single games in the next two days** (`src/lib/availability.ts`). Each rotation player has a value (Game Score a game above a replacement), each team has a usual line-up strength from the games so far, and the difference between that and tonight's expected line-up moves the team's rating by 6 points for each point of value. A player who has been out for weeks therefore changes little: the rating already reflects playing without him. Listed "out" counts as not playing (1 of 864 did), "day-to-day" as 56% likely to play, and out with the return date reached as 53%.
+- **Injuries count for single games in the next two days** (`src/lib/availability.ts`). Each rotation player has a value (Game Score a game above a replacement), each team has a usual line-up strength from the games so far, and the difference between that and tonight's expected line-up moves the team's rating by 6 points for each point of value. A player who has been out for weeks therefore changes little: the rating already reflects playing without him. Listed "out" counts as not playing (1 of 888 played), "day-to-day" as 56% likely to play, and out with the return date reached as 53%.
 
   | Tested on | Games | Ratings only | With injuries | Gain (95% range) |
   |---|---|---|---|---|
-  | 2024-25, tuned on 2025-26 | 1,153 | 0.2106 | 0.2077 | 0.0029 (0.0004 to 0.0055) |
-  | 2025-26, tuned on 2024-25 | 1,152 | 0.2043 | 0.2001 | 0.0042 (0.0014 to 0.0070) |
-  | 2026-27 to 28 December, real pre-game injury reports | 404 | 0.2233 | 0.2227 | 0.0005 (-0.0030 to 0.0040) |
+  | 2024-25, tuned on 2025-26 | 1,153 | 0.2106 | 0.2077 (at 7) | 0.0029 (-0.0001 to 0.0059) |
+  | 2025-26, tuned on 2024-25 | 1,152 | 0.2043 | 0.2000 (at 6) | 0.0043 (0.0015 to 0.0071) |
+  | 2026-27 to 29 December, real pre-game injury reports | 413 | 0.2210 | 0.2207 (at 6) | 0.0002 (-0.0035 to 0.0040) |
 
-  There are no saved injury reports for the first two seasons, so those rows use who really played, blurred to match how often the 2026-27 reports turned out right. This season's real reports show only a small gain so far, which could be chance.
+  There are no saved injury reports for the first two seasons, so those rows use who really played, blurred to match how often the 2026-27 reports turned out right. The gain is clear in 2025-26, borderline in 2024-25, and close to nothing on this season's real reports so far, so run the check again as the season goes on.
 
   Injuries are left out everywhere they didn't help: games more than two days away, the playoffs (169 games, no measurable gain) and the season odds (win projections improved by about 1%, which could be chance). The model's record on past games is its ratings alone. The last row needs the full git history (`git fetch --unshallow`), because the reports come from past versions of the season file.
 

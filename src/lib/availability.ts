@@ -8,7 +8,7 @@ import type { Game, Injury } from '../api/types';
 import { gameScore, L, P, type GameLines, type PlayerTotalsRow, type SeasonLines } from './boxTotals';
 import { usDay } from './gameLines';
 
-/** Elo points for each point of player value missing (or back). Both completed seasons pick this on their own. */
+/** Elo points for each point of player value missing (or back). The completed seasons pick 6 and 7 on their own. */
 export const VALUE_ELO = 6;
 /** Injuries count only for games this close: older news stopped helping in the tests. */
 export const NEWS_HOURS = 48;
