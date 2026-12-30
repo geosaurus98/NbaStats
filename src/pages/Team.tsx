@@ -37,9 +37,9 @@ import { signed } from '../lib/format';
 
 const TEAM_TABS = [
   { id: 'overview', label: 'Overview' },
+  { id: 'schedule', label: 'Schedule' },
   { id: 'lineups', label: 'Lineups & rotation' },
   { id: 'shooting', label: 'Shooting & passing' },
-  { id: 'schedule', label: 'Schedule' },
   { id: 'payroll', label: 'Payroll' },
 ] as const;
 type TeamTab = (typeof TEAM_TABS)[number]['id'];
@@ -116,18 +116,18 @@ export function Team() {
 
       {tab === 'overview' && (
         <>
-          {results.length > 1 && <TeamCharts id={id} results={results} onSelect={(g) => navigate(`/game/${g.id}`)} />}
-          {type === 2 && results.length > 0 && <SeasonPace teamId={id} season={season.year} />}
-          {type === 2 && results.length > 0 && <EloHistory teamId={id} season={season.year} />}
-          {type === 2 && results.length > 0 && <ComebacksCard teamId={id} season={season.year} />}
-          {season.year === DEFAULT_SEASON && <CoachCard teamId={id} />}
-          {season.year === DEFAULT_SEASON && <TeamMoves teamId={id} />}
           {season.year === DEFAULT_SEASON && (
             <div className="card">
               <h3>Injury report</h3>
               <InjuryList teamId={id} />
             </div>
           )}
+          {results.length > 0 && <h2>The season so far</h2>}
+          {results.length > 1 && <TeamCharts id={id} results={results} onSelect={(g) => navigate(`/game/${g.id}`)} />}
+          {type === 2 && results.length > 0 && <SeasonPace teamId={id} season={season.year} />}
+          {type === 2 && results.length > 0 && <EloHistory teamId={id} season={season.year} />}
+          {type === 2 && results.length > 0 && <ComebacksCard teamId={id} season={season.year} />}
+          {(type === 2 || results.length > 0) && <h2>How they play</h2>}
           {type === 2 && (
             <div className="two-col">
               <TeamStyleCard teamId={id} season={season.year} />
@@ -135,6 +135,15 @@ export function Team() {
             </div>
           )}
           <QuarterSplits teamId={id} season={season.year} type={type} />
+          {season.year === DEFAULT_SEASON && (
+            <>
+              <h2>Coach and roster moves</h2>
+              <div className="two-col">
+                <CoachCard teamId={id} />
+                <TeamMoves teamId={id} />
+              </div>
+            </>
+          )}
         </>
       )}
 

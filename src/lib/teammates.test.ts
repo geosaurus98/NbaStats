@@ -50,3 +50,8 @@ describe('teammate graph', () => {
     expect(findPlayer(data, 'nobody')).toBeUndefined();
   });
 });
+
+it('finds a player whichever way the ё is spelled', () => {
+  const players: TeammateData = { ...data, players: [['Egor Dёmin', 2026, 2027]] };
+  expect(findPlayer(players, 'Egor Demin')).toBe(0);
+});

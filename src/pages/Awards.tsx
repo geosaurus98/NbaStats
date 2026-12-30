@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { seasonSnapshot } from '../api/espn';
 import { loadSnapshot } from '../api/snapshotStore';
 import { useAsync } from '../hooks/useAsync';
@@ -7,8 +7,10 @@ import { AwardTimeline } from '../components/AwardTimeline';
 import { RookieLadder } from '../components/PlayerExtras';
 import { Empty } from '../components/Status';
 import { TeamLogo } from '../components/TeamLogo';
+import { usePageView, ViewSwitch } from '../components/ViewSwitch';
 import { ACTUAL, actualVotes, awardOdds, AWARDS, candidates, MIN_GAMES_SHARE, rankAward, type AwardId, type Ranked } from '../lib/awards';
 import { nameKey } from '../lib/boxTotals';
+import { movedLink } from '../lib/oldLinks';
 import { useSeason } from '../SeasonContext';
 import { Awards as AwardsHistory } from '../components/AllTime';
 import { Loading } from '../components/Status';
@@ -27,9 +29,14 @@ function PastAwards() {
 
 const SHOW = 15;
 
+const ROOKIE_VIEWS = [
+  { id: 'race', label: 'The race' },
+  { id: 'watch', label: 'Rookie watch' },
+] as const;
+
 /** The page's views, in three sections so the tab bar fits. */
 const AWARD_GROUPS: TabGroup<string>[] = [
-  { label: 'Races', tabs: [...AWARDS.map((a) => ({ id: a.id, label: a.name })), { id: 'rookies', label: 'Rookie watch' }, ...MORE_AWARDS.map((a) => ({ id: a.id, label: a.name }))] },
+  { label: 'Races', tabs: [...AWARDS.map((a) => ({ id: a.id, label: a.name })), ...MORE_AWARDS.map((a) => ({ id: a.id, label: a.name }))] },
   { label: 'Teams & your picks', tabs: [{ id: 'allstar', label: 'All-Star race' }, { id: 'teams', label: 'All-NBA teams' }, { id: 'ballot', label: 'Your ballot' }] },
   { label: 'History', tabs: [{ id: 'history', label: 'Past winners & voting' }] },
 ];
@@ -50,7 +57,7 @@ export function Awards() {
   const more = MORE_AWARDS.find((a) => a.id === params.get('award'))?.id;
   const ballot = params.get('award') === 'ballot';
   const allStar = params.get('award') === 'allstar';
-  const rookies = params.get('award') === 'rookies';
+  const rookies = usePageView(ROOKIE_VIEWS) === 'watch' && award === 'roy';
   const snap = seasonSnapshot(season.year);
   const model = useMemo(() => (snap ? candidates(snap) : undefined), [snap]);
   const ranked = useMemo(() => (model ? rankAward(award, model.list, model.leagueDrtg) : []), [model, award]);
@@ -73,13 +80,16 @@ export function Awards() {
   }, [prevSnap, award]);
   const odds = useMemo(() => (done ? undefined : awardOdds(ranked, award, prior)), [ranked, award, done, prior]);
 
+  const moved = movedLink('awards', params);
+  if (moved) return <Navigate to={moved} replace />;
+
   return (
     <section>
       <h1>{season.label} awards race</h1>
       <h2 className="sr-only">Award races</h2>
       <GroupedTabs
         groups={AWARD_GROUPS}
-        active={past ? 'history' : allTeams ? 'teams' : ballot ? 'ballot' : allStar ? 'allstar' : rookies ? 'rookies' : more ?? award}
+        active={past ? 'history' : allTeams ? 'teams' : ballot ? 'ballot' : allStar ? 'allstar' : more ?? award}
         onChange={(id) => setParams({ award: id }, { replace: true })}
       />
       {past ? (
@@ -87,7 +97,10 @@ export function Awards() {
       ) : more ? (
         <MoreAwardRace award={more} season={season.year} done={done} />
       ) : rookies ? (
-        <RookieWatch season={season.year} />
+        <>
+          <ViewSwitch views={ROOKIE_VIEWS} label="Rookie view" />
+          <RookieWatch season={season.year} />
+        </>
       ) : allStar ? (
         <AllStarRace season={season.year} done={done} />
       ) : ballot ? (
@@ -98,6 +111,7 @@ export function Awards() {
         <Empty>No box-score totals for this season yet. Pick an earlier season from the menu at the top.</Empty>
       ) : (
         <>
+          {award === 'roy' && <ViewSwitch views={ROOKIE_VIEWS} label="Rookie view" />}
           <p className="muted">
             {done ? `The model's final ${info.short} ladder for ${season.label}.` : `The model's ${info.short} ladder so far, ${games} game${games === 1 ? '' : 's'} into the season. Early on, a hot week moves it a lot.`}
             {actual ? ' Real voting results are alongside for comparison.' : done ? ' Real voting for this season isn’t in our data source yet.' : ''}

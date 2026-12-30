@@ -24,7 +24,7 @@ export function InjuryList({ teamId, compact = false }: { teamId: string; compac
         <li key={i.athleteId}>
           <Link to={`/player/${i.athleteId}`}>{i.name}</Link> <b className={statusClass(i.status)}>{i.status}</b>
           {!compact && i.comment && <div className="muted small">{i.comment}</div>}
-          {i.returnDate && <span className="muted small">, expected back {formatShortDate(i.returnDate)}</span>}
+          {i.returnDate && <span className="muted small">{compact || !i.comment ? ', expected' : 'Expected'} back {formatShortDate(i.returnDate)}</span>}
         </li>
       ))}
     </ul>

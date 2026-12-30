@@ -1,4 +1,5 @@
-// History → Draft: every draft class, best player at each slot, late-pick
+// Draft hub → Draft classes: every draft class as it was drafted, redrafted by
+// career or graded by team, then the best player at each slot, late-pick
 // steals and how No. 1 picks turned out.
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -8,16 +9,24 @@ import { loadFranchiseData } from '../lib/franchiseData';
 import { franchiseValue } from '../lib/franchiseHistory';
 import { ordinal } from '../lib/milestones';
 import { franchiseOf, FRANCHISES } from '../lib/franchises';
-import { seasonLabel, type Graph } from '../lib/teammates';
+import { seasonLabel } from '../lib/teammates';
 import { useCareers } from './CareerStats';
+import { ClassGrades } from './ClassGrades';
 import { ErrorBox, Loading } from './Status';
+import { usePageView, ViewSwitch } from './ViewSwitch';
 
-export function DraftHistory({ graph }: { graph: Graph }) {
+const VIEWS = [
+  { id: 'drafted', label: 'As drafted' },
+  { id: 'redraft', label: 'Redraft by career' },
+  { id: 'grades', label: 'Team grades' },
+] as const;
+
+export function DraftHistory() {
   const careers = useCareers();
   const fd = useAsync(() => loadFranchiseData(), []);
   const [params, setParams] = useSearchParams();
   const team = params.get('team') ?? '';
-  const redraft = params.get('view') === 'redraft';
+  const view = usePageView(VIEWS);
 
   const model = useMemo(() => {
     if (!careers.data || !fd.data) return undefined;
@@ -33,7 +42,7 @@ export function DraftHistory({ graph }: { graph: Graph }) {
 
   if (careers.error || fd.error) return <ErrorBox error={(careers.error ?? fd.error)!} />;
   if (!model) return <Loading label="Loading every draft since 1947…" />;
-  const year = Number(params.get('year')) || model.years.find((y) => y <= 2020) || model.years[0];
+  const year = Number(params.get('year')) || model.years.find((y) => y <= model.years[0] - 3) || model.years[0];
   const set = (k: string, v: string) => {
     const next = new URLSearchParams(params);
     if (v) next.set(k, v);
@@ -46,7 +55,7 @@ export function DraftHistory({ graph }: { graph: Graph }) {
   const bestAtSlot = Array.from({ length: 30 }, (_, i) => pool.filter((p) => p.pick === i + 1).sort((a, b) => b.pts - a.pts)[0]).filter(Boolean);
   const steals = pool.filter((p) => p.pick >= 15).sort((a, b) => b.pts - a.pts).slice(0, 15);
   const firsts = model.picks.filter((p) => p.pick === 1 && ofTeam(p)).sort((a, b) => b.season - a.season);
-  const link = (p: { player: number; name: string }) => (p.player >= 0 ? <Link to={`/history?tab=careers&p=${encodeURIComponent(graph.data.players[p.player][0])}`}>{p.name}</Link> : <span>{p.name}</span>);
+  const link = (p: { player: number; name: string }) => (p.player >= 0 ? <Link to={`/history?tab=careers&p=${encodeURIComponent(p.name)}`}>{p.name}</Link> : <span>{p.name}</span>);
   const career = (p: (typeof cls)[number]) => (p.player < 0 ? <span className="muted">never played</span> : `${p.seasons} season${p.seasons === 1 ? '' : 's'}, ${p.pts.toLocaleString()} pts${p.stars ? `, ${p.stars}× All-Star` : ''}`);
 
   return (
@@ -72,12 +81,10 @@ export function DraftHistory({ graph }: { graph: Graph }) {
           </label>
         </div>
       </div>
-      <div className="chips tight">
-        <button className={!redraft ? 'chip active' : 'chip'} aria-pressed={!redraft} onClick={() => set('view', '')}>As drafted</button>
-        <button className={redraft ? 'chip active' : 'chip'} aria-pressed={redraft} onClick={() => set('view', 'redraft')}>Redraft by career</button>
-      </div>
-      {redraft && <Redraft picks={model.picks.filter((p) => p.season === year)} year={year} link={link} />}
-      {!redraft && (
+      <ViewSwitch views={VIEWS} label="Draft class view" />
+      {view === 'grades' && <ClassGrades careers={careers.data!} franchises={fd.data!} year={year} team={team} />}
+      {view === 'redraft' && <Redraft picks={model.picks.filter((p) => p.season === year)} year={year} link={link} />}
+      {view === 'drafted' && (
       <div className="table-wrap">
         <h3 className="table-title">{year} draft{team ? `, ${team}` : ''}</h3>
         <table>
@@ -106,7 +113,7 @@ export function DraftHistory({ graph }: { graph: Graph }) {
       )}
       <div className="two-col">
         <div className="card">
-          <h3>Best player at each pick{team ? ` (${team})` : ''}</h3>
+          <h3>Best player ever at each pick{team ? ` (${team})` : ''}</h3>
           <table>
             <tbody>
               {bestAtSlot.map((p) => (
@@ -121,7 +128,7 @@ export function DraftHistory({ graph }: { graph: Graph }) {
           <p className="muted small">By career points.</p>
         </div>
         <div className="card">
-          <h3>Biggest steals: pick 15 or later</h3>
+          <h3>Biggest steals ever: pick 15 or later</h3>
           <table>
             <tbody>
               {steals.map((p) => (

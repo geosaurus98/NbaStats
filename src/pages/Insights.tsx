@@ -13,12 +13,13 @@ import { ArchetypesView, FreeThrowPressure } from '../components/PlayerExtras';
 import { HotHandView } from '../components/HotHand';
 import { ShotSituations } from '../components/ShotSituations';
 import { Empty } from '../components/Status';
-import { BackToBackTable } from '../components/SeasonExtras';
 import { RefereeTable } from '../components/Officiating';
 import { DevelopmentTable } from '../components/Development';
 import { ClutchShots } from '../components/ClutchShots';
 import { TeamLogo } from '../components/TeamLogo';
+import { usePageView, ViewSwitch } from '../components/ViewSwitch';
 import { formatShortDate } from '../lib/dates';
+import { movedLink } from '../lib/oldLinks';
 import type { DramaRow } from '../lib/pbpStats';
 import { useSeason } from '../SeasonContext';
 import { withParts } from '../lib/snapshotParts';
@@ -28,7 +29,6 @@ const TABS = [
   { id: 'night', label: 'Player of the night' },
   { id: 'hot', label: 'Hot & cold' },
   { id: 'clutch', label: 'Clutch' },
-  { id: 'clutchshots', label: 'Clutch shots' },
   { id: 'refs', label: 'Referees' },
   { id: 'combos', label: 'Duos & trios' },
   { id: 'duos', label: 'Passing duos' },
@@ -38,19 +38,20 @@ const TABS = [
   { id: 'situations', label: 'Shot situations' },
   { id: 'usage', label: 'Usage vs efficiency' },
   { id: 'archetypes', label: 'Player archetypes' },
-  { id: 'rest', label: 'Rest & fatigue' },
   { id: 'dev', label: 'Development' },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
 const GROUPS: TabGroup<Tab>[] = [
-  { label: 'Games & form', tabs: TABS.filter((t) => (['drama', 'night', 'hot', 'clutch', 'clutchshots', 'refs'] as Tab[]).includes(t.id)) },
+  { label: 'Games & form', tabs: TABS.filter((t) => (['drama', 'night', 'hot', 'clutch', 'refs'] as Tab[]).includes(t.id)) },
   { label: 'Shooting', tabs: TABS.filter((t) => (['zones', 'shots', 'hothand', 'situations'] as Tab[]).includes(t.id)) },
-  { label: 'Players', tabs: TABS.filter((t) => (['usage', 'archetypes', 'combos', 'duos', 'rest', 'dev'] as Tab[]).includes(t.id)) },
+  { label: 'Players', tabs: TABS.filter((t) => (['usage', 'archetypes', 'combos', 'duos', 'dev'] as Tab[]).includes(t.id)) },
 ];
 /** Tabs that only cover the regular season. */
-const REGULAR_ONLY = new Set<Tab>(['night', 'hot', 'usage', 'archetypes', 'rest', 'refs', 'dev']);
-/** Team tabs that moved to Rankings: old links still work. */
-const MOVED = new Set(['sources', 'styles', 'schedule']);
+const REGULAR_ONLY = new Set<Tab>(['night', 'hot', 'usage', 'archetypes', 'refs', 'dev']);
+const CLUTCH_VIEWS = [
+  { id: 'five', label: 'Last five minutes' },
+  { id: 'shots', label: 'Last-minute shots' },
+] as const;
 
 export function Insights() {
   const { season } = useSeason();
@@ -58,7 +59,9 @@ export function Insights() {
   const tab: Tab = TABS.find((t) => t.id === params.get('tab'))?.id ?? 'drama';
   const [type, setType] = useState<SeasonType>(2);
   const hasData = !!seasonDrama(season.year, 2);
-  if (MOVED.has(params.get('tab') ?? '')) return <Navigate to={`/rankings?tab=${params.get('tab')}`} replace />;
+  const clutchView = usePageView(CLUTCH_VIEWS);
+  const moved = movedLink('insights', params);
+  if (moved) return <Navigate to={moved} replace />;
 
   return (
     <section>
@@ -78,17 +81,22 @@ export function Insights() {
       {hasData && tab === 'hot' && <HotCold season={season.year} />}
       {hasData && tab === 'clutch' && (
         <>
-          <Clutch season={season.year} type={type} />
-          <FreeThrowPressure season={season.year} type={type} />
+          <ViewSwitch views={CLUTCH_VIEWS} label="Clutch view" />
+          {clutchView === 'shots' ? (
+            <ClutchShots season={season.year} type={type} />
+          ) : (
+            <>
+              <Clutch season={season.year} type={type} />
+              <FreeThrowPressure season={season.year} type={type} />
+            </>
+          )}
         </>
       )}
       {hasData && tab === 'archetypes' && <ArchetypesView season={season.year} />}
       {hasData && tab === 'hothand' && <HotHandView season={season.year} type={type} />}
       {hasData && tab === 'situations' && <ShotSituations season={season.year} type={type} />}
-      {hasData && tab === 'clutchshots' && <ClutchShots season={season.year} type={type} />}
       {hasData && tab === 'dev' && <DevelopmentTable season={season.year} />}
       {hasData && tab === 'refs' && <RefereeTable season={season.year} />}
-      {hasData && tab === 'rest' && <BackToBackTable season={season.year} />}
       {hasData && tab === 'combos' && <Combos season={season.year} type={type} />}
     </section>
   );
