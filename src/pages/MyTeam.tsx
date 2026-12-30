@@ -14,7 +14,7 @@ import { FRANCHISES, teamColor } from '../lib/franchises';
 import { isFinal } from '../lib/league';
 import { lotteryField, lotteryFormat } from '../lib/lottery';
 import { scheduleAhead } from '../lib/scheduleAhead';
-import { predict, results, seasonElo } from '../lib/teamContext';
+import { gamePicker, results, seasonElo } from '../lib/teamContext';
 import { useSeason } from '../SeasonContext';
 import { TeamMilestones } from '../components/TeamMilestones';
 import { buildModel } from '../lib/projectionModel';
@@ -50,18 +50,18 @@ function Hub({ teamId }: { teamId: string }) {
   const { season } = useSeason();
   const { toggleFavourite } = useFavourite();
   const data = useAsync(async () => {
-    const [league, standings, elo, model] = await Promise.all([
+    const [league, standings, pick, model] = await Promise.all([
       fetchLeagueGames(season.year, 2),
       fetchStandings(season.year),
-      seasonElo(season.year),
+      seasonElo(season.year).then((elo) => gamePicker(season.year, elo)),
       buildModel(season.year).catch(() => undefined),
     ]);
-    return { league, standings, elo, model };
+    return { league, standings, pick, model };
   }, [season.year, teamId]);
 
   if (data.error) return <ErrorBox error={data.error} />;
   if (!data.data) return <Loading label="Loading your team…" />;
-  const { league, standings, elo, model } = data.data;
+  const { league, standings, pick, model } = data.data;
   const team: TeamRef | undefined = league.teams.find((t) => t.id === teamId);
   if (!team) return <ErrorBox error={new Error('Team not found')} />;
   const conf = standings.find((c) => c.rows.some((r) => r.team.id === teamId));
@@ -113,7 +113,7 @@ function Hub({ teamId }: { teamId: string }) {
               {upcoming.map((g) => {
                 const home = g.home.team.id === teamId;
                 const opp = home ? g.away.team : g.home.team;
-                const p = predict(elo, g.home.team.id, g.away.team.id);
+                const p = pick(g);
                 const win = home ? p.homeWin : 1 - p.homeWin;
                 return (
                   <tr key={g.id}>

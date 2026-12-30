@@ -3,42 +3,53 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatShortDate, formatTime } from '../lib/dates';
-import { ELO_MEAN, winProb } from '../lib/projections';
+import type { Game } from '../api/types';
 import { openGames, scorePicks, type Picks } from '../lib/pickem';
 import type { Model } from '../lib/projectionModel';
+import type { GamePick } from '../lib/teamContext';
 import { TeamLogo } from './TeamLogo';
 
 const pct = ([w, l]: [number, number]) => (w + l ? `${Math.round((w / (w + l)) * 100)}%` : '–');
 
-function load(key: string): Picks {
+function load<T extends object>(key: string): T {
   try {
-    return JSON.parse(localStorage.getItem(key) ?? '{}') as Picks;
+    return JSON.parse(localStorage.getItem(key) ?? '{}') as T;
   } catch {
-    return {};
+    return {} as T;
   }
 }
 
-export function PickEm({ model, season }: { model: Model; season: number }) {
+function store(key: string, value: object) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Private browsing: picks last until the page closes.
+  }
+}
+
+export function PickEm({ model, season, chances }: { model: Model; season: number; chances: (g: Game) => GamePick }) {
   const key = `nba-pickem-${season}`;
   const [picks, setPicks] = useState<Picks>(() => load(key));
-  const save = (next: Picks) => {
+  // The model's home win chance as it stood when you picked (injuries included), so it's scored on what you saw.
+  const [seen, setSeen] = useState<Record<string, number>>(() => load(`${key}-model`));
+  const chance = (g: Game) => chances(g).homeWin;
+  const save = (games: Game[], pick: (g: Game) => string) => {
+    const next = { ...picks, ...Object.fromEntries(games.map((g) => [g.id, pick(g)])) };
+    const nextSeen = { ...seen, ...Object.fromEntries(games.map((g) => [g.id, Math.round(chance(g) * 1000) / 1000])) };
     setPicks(next);
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-    } catch {
-      // Private browsing: picks last until the page closes.
-    }
+    setSeen(nextSeen);
+    store(key, next);
+    store(`${key}-model`, nextSeen);
   };
-  const predictions = useMemo(() => new Map(model.elo.predictions.map((p) => [p.game.id, p.pHome])), [model]);
+  const predictions = useMemo(() => new Map([...model.elo.predictions.map((p) => [p.game.id, p.pHome] as const), ...Object.entries(seen)]), [model, seen]);
   const score = useMemo(() => scorePicks(picks, model.games, predictions), [picks, model.games, predictions]);
   const open = openGames(model.games);
-  const chance = (h: string, a: string) => winProb(model.elo.ratings.get(h) ?? ELO_MEAN, model.elo.ratings.get(a) ?? ELO_MEAN);
   const picked = open.filter((g) => picks[g.id]).length;
   const [you, mod] = [score.you, score.model];
   const lead = you[0] - mod[0];
   return (
     <>
-      <p className="muted">Pick the winner of each upcoming game. Once games finish, you’re scored against the model’s pre-game favourite on the same games. Picks lock at tip-off and are saved in this browser.</p>
+      <p className="muted">Pick the winner of each upcoming game. Once games finish, you’re scored against the favourite the model showed when you picked. Picks lock at tip-off and are saved in this browser.</p>
       {you[0] + you[1] > 0 && (
         <div className="stat-tiles">
           <div className="tile">
@@ -59,7 +70,7 @@ export function PickEm({ model, season }: { model: Model; season: number }) {
       {open.length > 0 && (
         <ul className="pick-list">
           {open.map((g) => {
-            const p = chance(g.home.team.id, g.away.team.id);
+            const p = chance(g);
             const mine = picks[g.id];
             return (
               <li key={g.id} className="card pick-row">
@@ -71,7 +82,7 @@ export function PickEm({ model, season }: { model: Model; season: number }) {
                   const side = c as (typeof g)['home'];
                   const on = mine === side.team.id;
                   return (
-                    <button key={side.team.id} className={`chip pick-team${on ? ' active' : ''}`} aria-pressed={on} onClick={() => save({ ...picks, [g.id]: side.team.id })}>
+                    <button key={side.team.id} className={`chip pick-team${on ? ' active' : ''}`} aria-pressed={on} onClick={() => save([g], () => side.team.id)}>
                       <TeamLogo team={side.team} size={18} /> {k === 1 ? '@ ' : ''}{side.team.abbr}
                       <span className="small pick-chance">{Math.round((chanceOf as number) * 100)}%</span>
                     </button>
@@ -82,7 +93,7 @@ export function PickEm({ model, season }: { model: Model; season: number }) {
           })}
         </ul>
       )}
-      {open.length > 0 && <p className="muted small">Percentages are the model’s chance for each side right now. <button className="link" onClick={() => save({ ...picks, ...Object.fromEntries(open.map((g) => [g.id, chance(g.home.team.id, g.away.team.id) >= 0.5 ? g.home.team.id : g.away.team.id])) })}>Fill in the model’s favourites</button></p>}
+      {open.length > 0 && <p className="muted small">Percentages are the model’s chance for each side right now, injuries included. <button className="link" onClick={() => save(open, (g) => (chance(g) >= 0.5 ? g.home.team.id : g.away.team.id))}>Fill in the model’s favourites</button></p>}
       {score.results.length > 0 && (
         <>
           <h3>Your results</h3>

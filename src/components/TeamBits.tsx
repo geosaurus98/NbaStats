@@ -5,8 +5,9 @@ import { fetchInjuries, fetchLeagueGames } from '../api/espn';
 import type { Game, Injury, TeamRef } from '../api/types';
 import { useAsync } from '../hooks/useAsync';
 import { formatShortDate } from '../lib/dates';
+import { injuriesCount } from '../lib/availability';
 import { ELO_PER_POINT, HOME_ADV } from '../lib/projections';
-import { headToHead, predict, results, seasonElo, teamLeaders } from '../lib/teamContext';
+import { gamePicker, headToHead, results, seasonElo, teamLeaders, type GamePick } from '../lib/teamContext';
 import { TeamLogo } from './TeamLogo';
 
 const statusClass = (s: string) => (/out/i.test(s) ? 'loss' : /day|question|doubt|probable/i.test(s) ? 'muted' : '');
@@ -65,15 +66,33 @@ export function LeaderList({ season, teamId }: { season: number; teamId: string 
   );
 }
 
+const points = (elo: number) => {
+  const n = Math.abs(elo / ELO_PER_POINT).toFixed(1);
+  return n === '0.0' ? 'no change' : `${elo > 0 ? '+' : '−'}${n} points`;
+};
+
+/** How much tonight's injuries moved the pick, or why they haven't yet. */
+function InjuryEffect({ game, pick }: { game: Game; pick: GamePick }) {
+  if (!pick.injuries) return game.state === 'pre' && !injuriesCount(game) ? <div className="muted small">Injuries count from two days before the game.</div> : null;
+  const { before } = pick.injuries;
+  const fav = before.margin >= 0 ? game.home.team : game.away.team;
+  const win = before.margin >= 0 ? before.homeWin : 1 - before.homeWin;
+  return (
+    <div className="small">
+      Without counting injuries: <b>{fav.abbr}</b> by {Math.abs(before.margin).toFixed(1)}, {Math.round(win * 100)}%. A player who has been out for weeks changes little, because the team’s rating already reflects playing without them.
+    </div>
+  );
+}
+
 /** Before a game: the model's pick, form, this season's meetings, leaders and injuries. */
 export function GamePreview({ game, season }: { game: Game; season: number }) {
   const model = useAsync(async () => {
-    const [{ games }, elo] = await Promise.all([fetchLeagueGames(season, 2), seasonElo(season)]);
-    return { games, elo };
+    const [{ games }, pick] = await Promise.all([fetchLeagueGames(season, 2), seasonElo(season).then((elo) => gamePicker(season, elo))]);
+    return { games, pick };
   }, [season, game.id]);
   if (!model.data) return model.error ? null : <p className="muted">Loading preview…</p>;
-  const { games, elo } = model.data;
-  const p = predict(elo, game.home.team.id, game.away.team.id);
+  const { games, pick } = model.data;
+  const p = pick(game);
   const fav: TeamRef = p.margin >= 0 ? game.home.team : game.away.team;
   const favWin = p.margin >= 0 ? p.homeWin : 1 - p.homeWin;
   const meetings = headToHead(games, game.home.team.id, game.away.team.id);
@@ -90,7 +109,8 @@ export function GamePreview({ game, season }: { game: Game; season: number }) {
             <span style={{ width: `${(1 - p.homeWin) * 100}%`, background: 'var(--series-2)' }}>{game.away.team.abbr}</span>
             <span style={{ width: `${p.homeWin * 100}%`, background: 'var(--series-1)' }}>{game.home.team.abbr}</span>
           </div>
-          <div className="muted small">An estimate from Elo ratings (last season carried over, home court worth about {(HOME_ADV / ELO_PER_POINT).toFixed(1)} points).</div>
+          <div className="muted small">An estimate from Elo ratings (last season carried over, home court worth about {(HOME_ADV / ELO_PER_POINT).toFixed(1)} points){p.injuries ? ' and the injury report' : ''}.</div>
+          <InjuryEffect game={game} pick={p} />
         </div>
       </div>
       <div className="two-col preview-teams">
@@ -99,7 +119,7 @@ export function GamePreview({ game, season }: { game: Game; season: number }) {
             <h4><TeamLogo team={c.team} size={20} /> {c.team.name} <span className="muted small">{c.homeAway === 'home' ? 'home' : 'away'}</span></h4>
             <div className="small">Form: <FormStrip games={games} teamId={c.team.id} /></div>
             <LeaderList season={season} teamId={c.team.id} />
-            <div className="small muted">Injuries</div>
+            <div className="small muted">Injuries{p.injuries && `, worth ${points(p.injuries[c.homeAway === 'home' ? 'home' : 'away'])} next to the usual line-up`}</div>
             <InjuryList teamId={c.team.id} compact />
           </div>
         ))}
