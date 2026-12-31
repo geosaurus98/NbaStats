@@ -113,9 +113,10 @@ export function centrality(g: Graph, top: number): [number, number][] {
   return scores.sort((a, b) => a[1] - b[1]).slice(0, top).map(([p, avg]) => [p, Math.round(avg * 1000) / 1000]);
 }
 
-/** Lower-case, accent-free name for matching ("Dončić" → "doncic"). */
+/** Lower-case, accent-free name for matching ("Dončić" → "doncic"). Basketball-Reference spells Egor Dёmin with a Cyrillic ё. */
 export function normName(name: string): string {
   return name
+    .replace(/ё/g, 'e')
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()

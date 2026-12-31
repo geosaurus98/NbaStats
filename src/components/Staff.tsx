@@ -119,7 +119,7 @@ export function FranchiseStaff({ franchise }: { franchise: Franchise }) {
               })}
             </tbody>
           </table>
-          <p className="muted small">Draft grade: the career value of every pick made on their watch against what those slots usually produce (as on the <Link to="/draft?tab=grades">Draft hub</Link>), for drafts since 1990. Trades aren't included: no data source for them yet.</p>
+          <p className="muted small">Draft grade: the career value of every pick made on their watch against what those slots usually produce (as on the <Link to="/draft?tab=classes&view=grades">Draft hub</Link>), for drafts since 1990. Trades aren't included: no data source for them yet.</p>
         </div>
       </div>
       <p className="muted small">From Basketball-Reference, refreshed weekly{s.generatedAt ? ` (last ${updated(s)})` : ''}.</p>

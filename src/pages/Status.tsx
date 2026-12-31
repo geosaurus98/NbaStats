@@ -1,15 +1,11 @@
 // Data health: when each bundled dataset was last refreshed, how complete it
 // is, and how the daily data job has been doing, so stale data is obvious.
+// The counts are made when the site is built (src/lib/health.ts).
 import { Link } from 'react-router-dom';
-import { loadLines } from '../api/linesStore';
-import { loadSnapshot, snapshotYears } from '../api/snapshotStore';
 import { Loading } from '../components/Status';
 import { useAsync } from '../hooks/useAsync';
-import { loadCareers } from '../lib/careers';
-import { loadFranchiseData } from '../lib/franchiseData';
-import { loadTeammateGraph } from '../lib/teammateStore';
 import { DEFAULT_SEASON, seasonInfo } from '../lib/seasons';
-import { loadStaff } from '../lib/staff';
+import type { SeasonHealth } from '../lib/health';
 
 /** The GitHub repository the site is published from (for the daily job's history). */
 function repo(): string {
@@ -35,17 +31,7 @@ interface Check {
 }
 
 export function Status() {
-  const data = useAsync(async () => {
-    const years = snapshotYears();
-    const seasons = await Promise.all(
-      years.map(async (y) => {
-        const [snap, lines] = await Promise.all([loadSnapshot(y), loadLines(y)]);
-        return { y, snap, lines };
-      }),
-    );
-    const [careers, fr, graph, staff] = await Promise.all([loadCareers(), loadFranchiseData(), loadTeammateGraph(), loadStaff()]);
-    return { seasons, careers, fr, graph, staff };
-  }, []);
+  const data = useAsync(async () => (await import('virtual:health')).default, []);
   const runs = useAsync(async () => {
     const res = await fetch(`https://api.github.com/repos/${repo()}/actions/workflows/snapshot.yml/runs?per_page=8`);
     if (!res.ok) throw new Error(`GitHub ${res.status}`);
@@ -53,38 +39,26 @@ export function Status() {
     return j.workflow_runs;
   }, []);
   if (data.loading || !data.data) return <Loading label="Checking every dataset…" />;
-  const { seasons, careers, fr, graph, staff } = data.data;
-  const checks = (s: (typeof seasons)[number]): Check[] => {
-    const snap = s.snap;
-    if (!snap) return [{ label: 'Snapshot', value: 'missing', ok: false }];
-    const inProgress = snap.complete === false;
-    const regular = snap.games['2'] ?? [];
-    const finals = regular.filter((g) => g[4] != null).length;
-    const pbp = snap.drama?.['2']?.length ?? 0;
-    const lineGames = s.lines?.games.filter((g) => g[2] === 2).length ?? 0;
-    const fresh = hoursAgo(snap.generatedAt);
-    return [
-      { label: 'Last refreshed', value: `${new Date(snap.generatedAt).toLocaleString()} (${ago(snap.generatedAt)})`, ok: inProgress ? fresh < 36 : true, note: inProgress ? 'Refreshed every day while the season is on.' : 'Season finished: no more refreshes needed.' },
-      { label: 'Regular-season games', value: `${finals} played of ${regular.length}`, ok: regular.length >= 1200 },
-      { label: 'Box scores (player lines)', value: `${lineGames} of ${finals} games`, ok: finals === 0 ? undefined : lineGames >= finals - 2 },
-      { label: 'Play-by-play', value: `${pbp} of ${finals} games`, ok: finals === 0 ? undefined : pbp >= finals * 0.97, note: 'Lineups, clutch, shot charts and win probability come from this.' },
-      { label: 'Win probability', value: `${snap.wpa?.['2']?.players.length ?? 0} players`, ok: finals === 0 ? undefined : (snap.wpa?.['2']?.players.length ?? 0) > 100 },
-      ...(inProgress
-        ? [
-            { label: 'Injury report', value: `${snap.injuries?.length ?? 0} players`, ok: (snap.injuries?.length ?? 0) > 0 },
-            { label: 'Payrolls', value: `${Object.keys(snap.payroll ?? {}).length} of 30 teams`, ok: Object.keys(snap.payroll ?? {}).length >= 28 },
-          ]
-        : []),
-    ];
-  };
-  const latestCareer = Math.max(...careers.seasons.flatMap((r) => r.map((x) => x[0])));
-  const latestFranchise = Math.max(...fr.teamSeasons.map((t) => t[0]));
+  const { seasons, careers, franchises, hof, coaches, graph } = data.data;
+  const checks = (s: SeasonHealth): Check[] => [
+    { label: 'Last refreshed', value: `${new Date(s.generatedAt).toLocaleString()} (${ago(s.generatedAt)})`, ok: s.inProgress ? hoursAgo(s.generatedAt) < 36 : true, note: s.inProgress ? 'Refreshed every day while the season is on.' : 'Season finished: no more refreshes needed.' },
+    { label: 'Regular-season games', value: `${s.played} played of ${s.scheduled}`, ok: s.scheduled >= 1200 },
+    { label: 'Box scores (player lines)', value: `${s.lines} of ${s.played} games`, ok: s.played === 0 ? undefined : s.lines >= s.played - 2 },
+    { label: 'Play-by-play', value: `${s.pbp} of ${s.played} games`, ok: s.played === 0 ? undefined : s.pbp >= s.played * 0.97, note: 'Lineups, clutch, shot charts and win probability come from this.' },
+    { label: 'Win probability', value: `${s.wpa} players`, ok: s.played === 0 ? undefined : s.wpa > 100 },
+    ...(s.inProgress
+      ? [
+          { label: 'Injury report', value: `${s.injuries} players`, ok: s.injuries > 0 },
+          { label: 'Payrolls', value: `${s.payrolls} of 30 teams`, ok: s.payrolls >= 28 },
+        ]
+      : []),
+  ];
   const history: Check[] = [
-    { label: 'Career stats', value: `through ${seasonInfo(latestCareer).label}`, ok: latestCareer >= DEFAULT_SEASON - 1, note: 'Basketball-Reference adds a season once it has finished.' },
-    { label: 'Franchise seasons and drafts', value: `through ${seasonInfo(latestFranchise).label}`, ok: latestFranchise >= DEFAULT_SEASON - 1 },
-    { label: 'Coaches & front offices', value: staff?.generatedAt ? `${staff.coaches.length} coaches, built ${ago(staff.generatedAt)}` : 'not fetched yet', ok: !!staff?.generatedAt && hoursAgo(staff.generatedAt) < 9 * 24, note: 'Refreshed every Monday from Basketball-Reference.' },
-    { label: 'Teammate graph (6 Degrees)', value: `${graph.data.players.length.toLocaleString()} players, built ${ago(graph.data.generatedAt)}`, ok: hoursAgo(graph.data.generatedAt) < 72 },
-    { label: 'Hall of Fame list', value: `${careers.hof?.length ?? 0} players`, ok: (careers.hof?.length ?? 0) > 100 },
+    { label: 'Career stats', value: `through ${seasonInfo(careers).label}`, ok: careers >= DEFAULT_SEASON - 1, note: 'Basketball-Reference adds a season once it has finished.' },
+    { label: 'Franchise seasons and drafts', value: `through ${seasonInfo(franchises).label}`, ok: franchises >= DEFAULT_SEASON - 1 },
+    { label: 'Coaches & front offices', value: coaches.generatedAt ? `${coaches.count} coaches, built ${ago(coaches.generatedAt)}` : 'not fetched yet', ok: !!coaches.generatedAt && hoursAgo(coaches.generatedAt) < 9 * 24, note: 'Refreshed every Monday from Basketball-Reference.' },
+    { label: 'Teammate graph (6 Degrees)', value: `${graph.players.toLocaleString()} players, built ${ago(graph.generatedAt)}`, ok: hoursAgo(graph.generatedAt) < 72 },
+    { label: 'Hall of Fame list', value: `${hof} players`, ok: hof > 100 },
   ];
   const icon = (ok: boolean | undefined) => (ok === undefined ? <span className="muted">–</span> : ok ? <span className="win" aria-label="OK">✔</span> : <span className="loss" aria-label="Needs attention">⚠</span>);
   const problems = [...seasons.flatMap(checks), ...history].filter((c) => c.ok === false).length;
@@ -96,8 +70,8 @@ export function Status() {
       <p className="muted">The site bundles a daily snapshot of each season, built by a GitHub Action from ESPN and Basketball-Reference. Live scores, box scores and player pages always come straight from ESPN.</p>
       <div className="two-col">
         {seasons.map((s) => (
-          <div key={s.y} className="table-wrap">
-            <h3 className="table-title">{seasonInfo(s.y).label}{s.snap?.complete === false ? ' (in progress)' : ''}</h3>
+          <div key={s.year} className="table-wrap">
+            <h3 className="table-title">{seasonInfo(s.year).label}{s.inProgress ? ' (in progress)' : ''}</h3>
             <table>
               <tbody>
                 {checks(s).map((c) => (

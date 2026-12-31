@@ -12,7 +12,6 @@ const ROUTES: [string, Need[]][] = [
   ['/team/:id/report', [{ season: 'selected', parts: ['lineupDetail'] }, { season: 'default', parts: ['payroll'] }]],
   ['/compare', [{ season: 'selected', parts: ['shots'], later: true }]],
   ['/salaries', [{ season: 'default', parts: ['payroll'] }]],
-  ['/status', [{ season: 'default', parts: ['payroll'] }]],
   ['/trade', [{ season: 'default', parts: ['payroll'] }]],
 ];
 

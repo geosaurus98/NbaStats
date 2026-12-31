@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { fetchLeagueGames, fetchTeamStats, type SeasonType } from '../api/espn';
 import { ErrorBox, Loading } from '../components/Status';
 import { TeamLogo } from '../components/TeamLogo';
+import { usePageView, ViewSwitch } from '../components/ViewSwitch';
 import { useAsync } from '../hooks/useAsync';
 import { addStrengthOfSchedule, teamRecords, type TeamRecord } from '../lib/league';
 import { useSeason } from '../SeasonContext';
@@ -13,7 +14,7 @@ import { RestTravel, ScoringRuns, SrsTable } from '../components/TeamExtras';
 import { ScheduleAheadTab } from '../components/InsightsMore';
 import { TeamStyles } from '../components/MoreGraphs';
 import { PointsBySource } from '../components/ShotGraphs';
-import { ContinuityTable, InjuryTable } from '../components/SeasonExtras';
+import { BackToBackTable, ContinuityTable, InjuryTable } from '../components/SeasonExtras';
 import { TimeoutTable } from '../components/Officiating';
 import { StarterStability } from '../components/StartingLineups';
 
@@ -73,11 +74,17 @@ const GROUPS: TabGroup<Tab>[] = [
   { label: 'Style & schedule', tabs: TABS.filter((t) => (['styles', 'sources', 'schedule', 'continuity', 'starters'] as Tab[]).includes(t.id)) },
 ];
 
+const REST_VIEWS = [
+  { id: 'teams', label: 'Teams' },
+  { id: 'players', label: 'Players on back-to-backs' },
+] as const;
+
 export function Rankings() {
   const { season } = useSeason();
   const [type, setType] = useState<SeasonType>(2);
   const [params, setParams] = useSearchParams();
   const tab: Tab = TABS.find((t) => t.id === params.get('tab'))?.id ?? 'table';
+  const restView = usePageView(REST_VIEWS);
   return (
     <section>
       <div className="page-head">
@@ -92,7 +99,13 @@ export function Rankings() {
       {tab === 'garbage' && <GarbageTime season={season.year} type={type} />}
       {tab === 'srs' && <SrsTable season={season.year} />}
       {tab === 'runs' && <ScoringRuns season={season.year} type={type} />}
-      {tab === 'rest' && <RestTravel season={season.year} />}
+      {tab === 'rest' && (
+        <>
+          <ViewSwitch views={REST_VIEWS} label="Rest view" />
+          <h2 className="sr-only">Rest and travel</h2>
+          {restView === 'players' ? <BackToBackTable season={season.year} /> : <RestTravel season={season.year} />}
+        </>
+      )}
       {tab === 'styles' && <TeamStyles season={season.year} />}
       {tab === 'sources' && <PointsBySource season={season.year} />}
       {tab === 'injuries' && <InjuryTable season={season.year} />}

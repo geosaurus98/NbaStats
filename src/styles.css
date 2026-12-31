@@ -212,6 +212,7 @@ tr.totals td { font-weight: 700; }
 .chip, .segmented button { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: .35rem .8rem; }
 .chip.active, .segmented button.active { background: var(--text); border-color: var(--text); color: var(--bg); }
 .segmented { display: flex; gap: .3rem; }
+.view-switch { flex-wrap: wrap; margin: .9rem 0; }
 
 .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .7rem; margin-top: 1rem; }
 .team-tile { display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: 1rem .5rem; text-align: center; background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--border); border-radius: 12px; font-weight: 600; }

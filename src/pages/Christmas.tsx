@@ -1,15 +1,14 @@
 // Christmas Day: this season's December 25 games with the model's pick and a
 // link to each preview (referees appear there once named), and past
-// Christmases from the bundled seasons: results and the best performances.
+// Christmases (a small summary made when the site is built): results and the
+// best performances.
 import { Link } from 'react-router-dom';
 import { fetchLeagueGames, seasonSnapshot } from '../api/espn';
-import { loadSnapshot } from '../api/snapshotStore';
-import { linesYears, loadLines } from '../api/linesStore';
 import type { Game } from '../api/types';
 import { Empty, Loading } from '../components/Status';
 import { TeamLogo } from '../components/TeamLogo';
 import { useAsync } from '../hooks/useAsync';
-import { bestLines, christmasGames, type ChristmasLine } from '../lib/christmas';
+import { christmasGames, type PastChristmas } from '../lib/christmas';
 import { formatTime } from '../lib/dates';
 import { DEFAULT_SEASON } from '../lib/seasons';
 import { gamePicker, seasonElo } from '../lib/teamContext';
@@ -19,17 +18,8 @@ const label = (y: number) => `${y - 1}-${String(y).slice(2)}`;
 export function Christmas() {
   const season = DEFAULT_SEASON;
   const data = useAsync(async () => {
-    const [now, pick] = await Promise.all([fetchLeagueGames(season, 2), seasonElo(season).then((elo) => gamePicker(season, elo))]);
-    const past = await Promise.all(
-      linesYears()
-        .filter((y) => y < season)
-        .map(async (y) => {
-          const [snap, lines, league] = await Promise.all([loadSnapshot(y), loadLines(y), fetchLeagueGames(y, 2)]);
-          const games = christmasGames(league.games);
-          return { year: y, games, best: lines ? bestLines(lines, new Set(games.map((g) => g.id))) : [], names: snap?.players ?? {} };
-        }),
-    );
-    return { games: christmasGames(now.games), pick, past };
+    const [now, pick, past] = await Promise.all([fetchLeagueGames(season, 2), seasonElo(season).then((elo) => gamePicker(season, elo)), import('virtual:christmas')]);
+    return { games: christmasGames(now.games), pick, past: past.default.filter((p) => p.year < season) };
   }, [season]);
   const snap = seasonSnapshot(season);
   if (data.loading) return <Loading />;
@@ -45,11 +35,11 @@ export function Christmas() {
       {rec && <span className="muted small">{rec}</span>}
     </Link>
   );
-  const performances = (best: ChristmasLine[], names: Record<string, string>, teams: Map<string, { abbr: string }>) => (
+  const performances = (best: PastChristmas['best']) => (
     <ol className="review-list">
       {best.map((b) => (
         <li key={`${b.gameId}-${b.playerId}`}>
-          <Link to={`/player/${b.playerId}`}>{names[b.playerId] ?? b.playerId}</Link> <span className="muted small">{teams.get(b.teamId)?.abbr}</span>: {b.pts} pts, {b.reb} reb, {b.ast} ast{' '}
+          <Link to={`/player/${b.playerId}`}>{b.name}</Link> <span className="muted small">{b.team}</span>: {b.pts} pts, {b.reb} reb, {b.ast} ast{' '}
           <Link to={`/game/${b.gameId}`} className="small">game</Link>
         </li>
       ))}
@@ -93,29 +83,20 @@ export function Christmas() {
           </div>
         </>
       )}
-      {d?.past.filter((p) => p.games.length).map((p) => {
-        const teams = new Map((seasonSnapshot(p.year)?.teams ?? []).map((t) => [t.id, t]));
-        return (
+      {d?.past.map((p) => (
           <div key={p.year} className="two-col">
             <div className="card">
               <h2>Christmas {p.year - 1}: results</h2>
               <ul className="review-list">
-                {p.games.map((g) => (
-                  <li key={g.id}>
-                    <Link to={`/game/${g.id}`}>
-                      {g.away.team.abbr} {g.away.score} @ {g.home.team.abbr} {g.home.score}
-                    </Link>
-                  </li>
-                ))}
+                {p.games.map(([id, score]) => <li key={id}><Link to={`/game/${id}`}>{score}</Link></li>)}
               </ul>
             </div>
             <div className="card">
               <h2>Christmas {p.year - 1}: best performances</h2>
-              {performances(p.best, p.names, teams)}
+              {performances(p.best)}
             </div>
           </div>
-        );
-      })}
+        ))}
     </section>
   );
 }
