@@ -122,6 +122,9 @@ export function Awards() {
                 <tr>
                   <th>#</th>
                   <th className="left">Player</th>
+                  {odds && <th title="Chance of finishing first, from simulating the rest of the season">Win odds</th>}
+                  <th className="left">Model score</th>
+                  {actual && <th title="Share of the maximum voting points, and finishing place">Real vote</th>}
                   <th className="hide-sm">G</th>
                   {award === 'dpoy' ? (
                     <>
@@ -139,9 +142,6 @@ export function Awards() {
                     </>
                   )}
                   <th className="hide-sm">Team</th>
-                  <th className="left">Model score</th>
-                  {odds && <th title="Chance of finishing first, from simulating the rest of the season">Win odds</th>}
-                  {actual && <th title="Share of the maximum voting points, and finishing place">Real vote</th>}
                 </tr>
               </thead>
               <tbody>
@@ -199,6 +199,12 @@ function Row({ r, rank, best, award, team, actual, showActual, odds }: { r: Rank
       <td className="left nowrap">
         <Link to={`/player/${c.id}`}>{c.name}</Link>
       </td>
+      {odds != null && <td className={odds >= 0.2 ? 'strong' : odds < 0.01 ? 'muted' : undefined}>{odds < 0.01 ? '<1%' : `${Math.round(odds * 100)}%`}</td>}
+      <td className="left award-score" title={why}>
+        <span className="pbar-track"><span className="pbar-fill" style={{ width: `${Math.max(0, r.score / best) * 100}%`, background: 'var(--series-1)' }} /></span>
+        <b>{r.score.toFixed(1)}</b>
+      </td>
+      {showActual && <td>{actual ? `${Math.round(actual.share * 100)}% (${ordinalRank(actual.rank)})` : <span className="muted">–</span>}</td>}
       <td className="hide-sm">{c.gp}</td>
       {award === 'dpoy' ? (
         <>
@@ -223,12 +229,6 @@ function Row({ r, rank, best, award, team, actual, showActual, odds }: { r: Rank
         )}{' '}
         <span className="muted small">{award === 'dpoy' ? `DRtg ${c.teamDrtg.toFixed(1)}` : c.winPct.toFixed(3).replace(/^0/, '')}</span>
       </td>
-      <td className="left award-score" title={why}>
-        <span className="pbar-track"><span className="pbar-fill" style={{ width: `${Math.max(0, r.score / best) * 100}%`, background: 'var(--series-1)' }} /></span>
-        <b>{r.score.toFixed(1)}</b>
-      </td>
-      {odds != null && <td className={odds >= 0.2 ? 'strong' : odds < 0.01 ? 'muted' : undefined}>{odds < 0.01 ? '<1%' : `${Math.round(odds * 100)}%`}</td>}
-      {showActual && <td>{actual ? `${Math.round(actual.share * 100)}% (${ordinalRank(actual.rank)})` : <span className="muted">–</span>}</td>}
     </tr>
   );
 }

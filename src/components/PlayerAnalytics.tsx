@@ -18,6 +18,7 @@ import { useTeamSeasons } from './TeamAnalytics';
 import { NetBar, per48, signed } from './TeamLineups';
 import { pct1 } from '../lib/format';
 import { withParts } from '../lib/snapshotParts';
+import { useTeamRow } from '../hooks/useTeamRow';
 
 
 function useAbbr(season: number) {
@@ -26,6 +27,7 @@ function useAbbr(season: number) {
 }
 
 export function OnOffLeaders({ season, type }: { season: number; type: SeasonType }) {
+  const teamRow = useTeamRow();
   const snap = seasonSnapshot(season);
   const names = snapshotPlayers(season);
   const abbr = useAbbr(season);
@@ -65,7 +67,7 @@ export function OnOffLeaders({ season, type }: { season: number; type: SeasonTyp
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id + r.team}>
+              <tr key={r.id + r.team} {...teamRow({ id: r.team })}>
                 <td className="left nowrap"><Link to={`/player/${r.id}`}>{names[r.id] ?? r.id}</Link> <span className="muted small">{abbr.get(r.team)}</span></td>
                 <td>{Math.round(r.on / 60)}</td>
                 <td>{signed(r.onNet)}</td>
@@ -84,6 +86,7 @@ export function OnOffLeaders({ season, type }: { season: number; type: SeasonTyp
 }
 
 function ShotQualityBody({ season, type }: { season: number; type: SeasonType }) {
+  const teamRow = useTeamRow();
   const shots = seasonShots(season, type);
   const abbr = useAbbr(season);
   const navigate = useNavigate();
@@ -157,7 +160,7 @@ function ShotQualityBody({ season, type }: { season: number; type: SeasonType })
               </thead>
               <tbody>
                 {t.rows.map((p) => (
-                  <tr key={p.id}>
+                  <tr key={p.id} {...teamRow({ id: p.team })}>
                     <td className="left nowrap"><Link to={`/player/${p.id}`}>{p.name}</Link> <span className="muted small">{abbr.get(p.team)}</span></td>
                     <td>{p.att}</td>
                     <td>{pct1(p.quality)}</td>
@@ -189,6 +192,7 @@ const ADV_COLS = [
 type AdvKey = (typeof ADV_COLS)[number]['id'];
 
 export function AdvancedLeaders({ season }: { season: number }) {
+  const teamRow = useTeamRow();
   const snap = seasonSnapshot(season);
   const data = useTeamSeasons(season, 2);
   const names = snapshotPlayers(season);
@@ -218,7 +222,7 @@ export function AdvancedLeaders({ season }: { season: number }) {
           </thead>
           <tbody>
             {sorted.map((r, i) => (
-              <tr key={r.id}>
+              <tr key={r.id} {...teamRow({ id: r.team })}>
                 <td className="muted">{i + 1}</td>
                 <td className="left nowrap"><Link to={`/player/${r.id}`}>{names[r.id] ?? r.id}</Link> <span className="muted small">{abbr.get(r.team)}</span></td>
                 <td>{r.g}</td>
@@ -257,6 +261,7 @@ const PRESETS: { label: string; w: Record<BuildKey, number> }[] = [
 ];
 
 export function BuildYourOwn({ season }: { season: number }) {
+  const teamRow = useTeamRow();
   const snap = seasonSnapshot(season);
   const names = snapshotPlayers(season);
   const abbr = useAbbr(season);
@@ -349,7 +354,7 @@ export function BuildYourOwn({ season }: { season: number }) {
             </thead>
             <tbody>
               {ranked.map((p, i) => (
-                <tr key={p.id}>
+                <tr key={p.id} {...teamRow({ id: p.team })}>
                   <td className="muted">{i + 1}</td>
                   <td className="left nowrap"><Link to={`/player/${p.id}`}>{names[p.id] ?? p.id}</Link> <span className="muted small">{abbr.get(p.team)}</span></td>
                   <td><b>{p.score.toFixed(2)}</b></td>

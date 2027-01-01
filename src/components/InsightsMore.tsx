@@ -16,6 +16,7 @@ import { scheduleAhead, type ScheduleAhead } from '../lib/scheduleAhead';
 import { Empty, ErrorBox, Loading } from './Status';
 import { TeamLogo } from './TeamLogo';
 import { withParts } from '../lib/snapshotParts';
+import { useTeamRow } from '../hooks/useTeamRow';
 
 const sign = (v: number, dp = 1) => `${v > 0 ? '+' : ''}${v.toFixed(dp)}`;
 
@@ -370,6 +371,7 @@ const SCHEDULE_SORTS: { id: keyof ScheduleAhead; label: string; desc: boolean }[
 ];
 
 export function ScheduleAheadTab({ season, start, end }: { season: number; start: string; end: string }) {
+  const teamRow = useTeamRow();
   const league = useAsync(() => fetchLeagueGames(season, 2), [season]);
   const today = toISODate(new Date());
   const [asOf, setAsOf] = useState(() => (today > start && today < end ? today : ''));
@@ -419,7 +421,7 @@ export function ScheduleAheadTab({ season, start, end }: { season: number; start
             </thead>
             <tbody>
               {rows.map((r, i) => (
-                <tr key={r.team.id}>
+                <tr key={r.team.id} {...teamRow(r.team)}>
                   <td>{i + 1}</td>
                   <td className="left nowrap"><TeamTag team={r.team} /> <span className="hide-sm">{r.team.shortName}</span></td>
                   <td>{r.left}</td>

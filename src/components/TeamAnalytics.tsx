@@ -15,6 +15,7 @@ import { Empty, Loading } from './Status';
 import { TeamLogo } from './TeamLogo';
 import { NetBar, signed } from './TeamLineups';
 import { pct1 } from '../lib/format';
+import { useTeamRow } from '../hooks/useTeamRow';
 
 const rating = (pts: number, poss: number) => (poss > 0 ? (100 * pts) / poss : 0);
 
@@ -48,6 +49,7 @@ function useTeams(season: number): Map<string, TeamRef> {
 }
 
 export function FourFactorsTable({ season, type }: { season: number; type: SeasonType }) {
+  const teamRow = useTeamRow();
   const data = useTeamSeasons(season, type);
   const teams = useTeams(season);
   const [sort, setSort] = useState('net');
@@ -103,7 +105,7 @@ export function FourFactorsTable({ season, type }: { season: number; type: Seaso
             {sorted.map((r) => {
               const t = teams.get(r.id);
               return (
-                <tr key={r.id}>
+                <tr key={r.id} {...teamRow({ id: r.id })}>
                   <td className="left nowrap">
                     <Link to={`/team/${r.id}`} className="team-cell">{t && <TeamLogo team={t} size={18} />}{t?.abbr ?? r.id}</Link>
                   </td>
@@ -180,6 +182,7 @@ export function GameFactors({ season, gameId }: { season: number; gameId: string
 }
 
 export function LuckMeter({ season }: { season: number }) {
+  const teamRow = useTeamRow();
   const data = useTeamSeasons(season, 2);
   const teams = useTeams(season);
   const navigate = useNavigate();
@@ -255,7 +258,7 @@ export function LuckMeter({ season }: { season: number }) {
               {rows.map((r) => {
                 const t = teams.get(r.id);
                 return (
-                  <tr key={r.id}>
+                  <tr key={r.id} {...teamRow({ id: r.id })}>
                     <td className="left nowrap"><Link to={`/team/${r.id}`} className="team-cell">{t && <TeamLogo team={t} size={18} />}{t?.abbr ?? r.id}</Link></td>
                     <td>{r.wins}</td>
                     <td className="muted">{r.exp.toFixed(1)}</td>
@@ -279,6 +282,7 @@ export function LuckMeter({ season }: { season: number }) {
 const Q_LABELS = ['Q1', 'Q2', 'Q3', 'Q4', 'OT'];
 
 export function QuarterSplits({ season, type, teamId }: { season: number; type: SeasonType; teamId?: string }) {
+  const teamRow = useTeamRow();
   const snap = seasonSnapshot(season);
   const teams = useTeams(season);
   const [sort, setSort] = useState(0);
@@ -335,7 +339,7 @@ export function QuarterSplits({ season, type, teamId }: { season: number; type: 
             {sorted.map((r) => {
               const t = teams.get(r.id);
               return (
-                <tr key={r.id}>
+                <tr key={r.id} {...teamRow({ id: r.id })}>
                   <td className="left nowrap"><Link to={`/team/${r.id}`} className="team-cell">{t && <TeamLogo team={t} size={18} />}{t?.abbr ?? r.id}</Link></td>
                   {[0, 1, 2, 3].map((i) => (
                     <td key={i} style={rankShade(rankIn(i, r.id), n)}>{signed(r.net[i])}</td>
@@ -354,6 +358,7 @@ export function QuarterSplits({ season, type, teamId }: { season: number; type: 
 }
 
 export function GarbageTime({ season, type }: { season: number; type: SeasonType }) {
+  const teamRow = useTeamRow();
   const snap = seasonSnapshot(season);
   const teams = useTeams(season);
   const data = useTeamSeasons(season, type);
@@ -411,7 +416,7 @@ export function GarbageTime({ season, type }: { season: number; type: SeasonType
               {teamRows.map((r) => {
                 const t = teams.get(r.id);
                 return (
-                  <tr key={r.id}>
+                  <tr key={r.id} {...teamRow({ id: r.id })}>
                     <td className="left nowrap"><Link to={`/team/${r.id}`} className="team-cell">{t && <TeamLogo team={t} size={18} />}{t?.abbr ?? r.id}</Link></td>
                     <td className="muted">{signed(r.all)}</td>
                     <td><b>{signed(r.clean)}</b></td>

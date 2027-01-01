@@ -16,6 +16,7 @@ import type { Model } from '../lib/projectionModel';
 import { useTeamSeasons } from './TeamAnalytics';
 import { Empty, Loading } from './Status';
 import { TeamLogo } from './TeamLogo';
+import { useTeamRow } from '../hooks/useTeamRow';
 
 const rec = ([w, l]: [number, number]) => `${w}-${l}`;
 
@@ -30,6 +31,7 @@ function TeamCell({ team }: { team?: { id: string; abbr: string; name: string; s
 
 /** Rankings → Injuries: games each team's players have missed and what they were worth. */
 export function InjuryTable({ season }: { season: number }) {
+  const teamRow = useTeamRow();
   const lines = useAsync(() => loadLines(season), [season]);
   const seasons = useTeamSeasons(season, 2);
   const { teams, names } = useTeams(season);
@@ -56,7 +58,7 @@ export function InjuryTable({ season }: { season: number }) {
           </thead>
           <tbody>
             {rows.map((t, i) => (
-              <tr key={t.teamId}>
+              <tr key={t.teamId} {...teamRow({ id: t.teamId })}>
                 <td>{i + 1}</td>
                 <td className="left"><TeamCell team={teams.get(t.teamId)} /></td>
                 <td>{t.missed}</td>
@@ -77,6 +79,7 @@ export function InjuryTable({ season }: { season: number }) {
 
 /** Rankings → Continuity: how much of last season's minutes each team kept, against how it has done since. */
 export function ContinuityTable({ season }: { season: number }) {
+  const teamRow = useTeamRow();
   const data = useAsync(async () => Promise.all([loadLines(season - 1), loadLines(season), loadSnapshot(season - 1)]), [season]);
   const { teams, names } = useTeams(season);
   const prevNames = data.data?.[2]?.players ?? {};
@@ -124,7 +127,7 @@ export function ContinuityTable({ season }: { season: number }) {
           </thead>
           <tbody>
             {rows.map((r, i) => (
-              <tr key={r.teamId}>
+              <tr key={r.teamId} {...teamRow({ id: r.teamId })}>
                 <td>{i + 1}</td>
                 <td className="left"><TeamCell team={teams.get(r.teamId)} /></td>
                 <td>

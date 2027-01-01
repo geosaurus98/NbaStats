@@ -10,6 +10,7 @@ import { SeasonTypeToggle } from '../components/SeasonTypeToggle';
 import { Empty, ErrorBox, Loading } from '../components/Status';
 import { useAsync } from '../hooks/useAsync';
 import { useSeason } from '../SeasonContext';
+import { useTeamRow } from '../hooks/useTeamRow';
 
 const SORTS = [
   { key: 'offensive.avgPoints', label: 'Points' },
@@ -36,11 +37,8 @@ export function Leaders() {
 
   return (
     <section>
-      <div className="page-head">
-        <h1>{season.label} player leaders</h1>
-        {!regularOnly && <SeasonTypeToggle value={type} onChange={setType} />}
-      </div>
-      <GroupedTabs groups={LEADER_GROUPS} active={tab} onChange={setTab} />
+      <h1>{season.label} player leaders</h1>
+      <GroupedTabs groups={LEADER_GROUPS} active={tab} onChange={setTab} aside={!regularOnly && <SeasonTypeToggle value={type} onChange={setType} />} />
       {tab === 'averages' && <Averages season={season.year} type={type} />}
       {tab === 'highs' && <SeasonHighs season={season.year} seasonType={type} />}
       {tab === 'milestones' && <MilestoneWatch season={season.year} />}
@@ -55,8 +53,12 @@ export function Leaders() {
 }
 
 function Averages({ season, type }: { season: number; type: SeasonType }) {
+  const teamRow = useTeamRow();
   const [sort, setSort] = useState(SORTS[0].key);
   const { data, error, loading } = useAsync(() => fetchLeaders(season, type, sort), [season, type, sort]);
+
+  // The stat being ranked comes first, so it is on screen on a phone.
+  const columns = data && [...data.columns].sort((a, b) => Number(b.key === sort) - Number(a.key === sort));
 
   return (
     <>
@@ -70,7 +72,7 @@ function Averages({ season, type }: { season: number; type: SeasonType }) {
       {loading && <Loading />}
       {error && <ErrorBox error={error} />}
       {data && data.rows.length === 0 && <Empty>No qualified players yet.</Empty>}
-      {data && data.rows.length > 0 && (
+      {data && columns && data.rows.length > 0 && (
         <div className="table-wrap">
           <table>
             <thead>
@@ -78,18 +80,18 @@ function Averages({ season, type }: { season: number; type: SeasonType }) {
                 <th>#</th>
                 <th className="left">Player</th>
                 <th className="left">Team</th>
-                {data.columns.map((c) => (
+                {columns.map((c) => (
                   <th key={c.key} className={c.key === sort ? 'sorted' : undefined}>{c.label}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {data.rows.map((r, i) => (
-                <tr key={r.athleteId || i}>
+                <tr key={r.athleteId || i} {...teamRow({ abbr: r.team })}>
                   <td>{i + 1}</td>
                   <td className="left">{r.athleteId ? <Link to={`/player/${r.athleteId}`}>{r.athlete}</Link> : r.athlete}</td>
                   <td className="left">{r.team}</td>
-                  {data.columns.map((c) => (
+                  {columns.map((c) => (
                     <td key={c.key} className={c.key === sort ? 'sorted' : undefined}>{r.values[c.key]}</td>
                   ))}
                 </tr>

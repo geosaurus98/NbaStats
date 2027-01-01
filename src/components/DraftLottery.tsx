@@ -76,10 +76,10 @@ export function DraftLottery({ model, season }: { model: Model; season: number }
       </p>
       <div className="actions">
         {remaining > 0 && (
-          <>
-            <button className={mode === 'current' ? 'chip active' : 'chip'} aria-pressed={mode === 'current'} onClick={() => setMode('current')}>Current standings</button>
-            <button className={mode === 'projected' ? 'chip active' : 'chip'} aria-pressed={mode === 'projected'} onClick={() => setMode('projected')}>Projected final records</button>
-          </>
+          <div className="segmented" role="group" aria-label="Order from">
+            <button className={mode === 'current' ? 'active' : ''} aria-pressed={mode === 'current'} onClick={() => setMode('current')}>Current standings</button>
+            <button className={mode === 'projected' ? 'active' : ''} aria-pressed={mode === 'projected'} onClick={() => setMode('projected')}>Projected final records</button>
+          </div>
         )}
         <button className="chip active" onClick={() => setDraw(runLottery(slots, format, Math.random))}>🎲 Simulate the lottery</button>
         {drawn && <button className="chip" onClick={() => setDraw(undefined)}>Reset</button>}

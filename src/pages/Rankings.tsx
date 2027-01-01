@@ -17,6 +17,7 @@ import { PointsBySource } from '../components/ShotGraphs';
 import { BackToBackTable, ContinuityTable, InjuryTable } from '../components/SeasonExtras';
 import { TimeoutTable } from '../components/Officiating';
 import { StarterStability } from '../components/StartingLineups';
+import { useTeamRow } from '../hooks/useTeamRow';
 
 interface Col {
   key: string;
@@ -87,11 +88,8 @@ export function Rankings() {
   const restView = usePageView(REST_VIEWS);
   return (
     <section>
-      <div className="page-head">
-        <h1>{season.label} team rankings</h1>
-        {!['luck', 'srs', 'rest', 'styles', 'sources', 'schedule', 'injuries', 'continuity', 'timeouts', 'starters'].includes(tab) && <SeasonTypeToggle value={type} onChange={setType} />}
-      </div>
-      <GroupedTabs groups={GROUPS} active={tab} onChange={(t) => setParams(t === 'table' ? {} : { tab: t }, { replace: true })} />
+      <h1>{season.label} team rankings</h1>
+      <GroupedTabs groups={GROUPS} active={tab} onChange={(t) => setParams(t === 'table' ? {} : { tab: t }, { replace: true })} aside={!['luck', 'srs', 'rest', 'styles', 'sources', 'schedule', 'injuries', 'continuity', 'timeouts', 'starters'].includes(tab) && <SeasonTypeToggle value={type} onChange={setType} />} />
       {tab === 'table' && <RankingTable season={season.year} type={type} />}
       {tab === 'factors' && <FourFactorsTable season={season.year} type={type} />}
       {tab === 'luck' && <LuckMeter season={season.year} />}
@@ -118,6 +116,7 @@ export function Rankings() {
 }
 
 function RankingTable({ season: year, type }: { season: number; type: SeasonType }) {
+  const teamRow = useTeamRow();
   const [sort, setSort] = useState('net');
   const [asc, setAsc] = useState(false);
 
@@ -180,7 +179,7 @@ function RankingTable({ season: year, type }: { season: number; type: SeasonType
             </thead>
             <tbody>
               {rows.map((r, i) => (
-                <tr key={r.team.id}>
+                <tr key={r.team.id} {...teamRow(r.team)}>
                   <td>{i + 1}</td>
                   <td className="left">
                     <Link to={`/team/${r.team.id}`} className="team-cell">

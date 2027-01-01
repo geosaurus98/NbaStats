@@ -22,6 +22,7 @@ import { arrange, moveCard, useDashboard } from '../lib/dashboard';
 import { defaultDate, type Season } from '../lib/seasons';
 import { useSeason } from '../SeasonContext';
 import { buildModel, SIMS } from '../lib/projectionModel';
+import { useTeamRow } from '../hooks/useTeamRow';
 
 const PTS = 'offensive.avgPoints';
 
@@ -183,6 +184,7 @@ function TonightGame({ game: g }: { game: Game }) {
 }
 
 function StandingsSnapshot({ season }: { season: number }) {
+  const teamRow = useTeamRow();
   const { data, error } = useAsync(() => fetchStandings(season), [season]);
   return (
     <div className="card">
@@ -196,7 +198,7 @@ function StandingsSnapshot({ season }: { season: number }) {
             <table>
               <tbody>
                 {c.rows.slice(0, 6).map((r, i) => (
-                  <tr key={r.team.id}>
+                  <tr key={r.team.id} {...teamRow(r.team)}>
                     <td className="muted small">{i + 1}</td>
                     <td className="left nowrap"><Link to={`/team/${r.team.id}`}><TeamLogo team={r.team} size={18} /> {r.team.abbr}</Link></td>
                     <td>{r.wins}-{r.losses}</td>
