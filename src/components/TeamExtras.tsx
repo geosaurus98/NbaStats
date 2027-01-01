@@ -15,6 +15,7 @@ import { useTeamSeasons } from './TeamAnalytics';
 import { TeamLogo } from './TeamLogo';
 import { NetBar, signed } from './TeamLineups';
 import { withParts } from '../lib/snapshotParts';
+import { useTeamRow } from '../hooks/useTeamRow';
 
 function useTeams(season: number): Map<string, TeamRef> {
   const snap = seasonSnapshot(season);
@@ -33,6 +34,7 @@ const wl = (r: Record2) => `${r.w}-${r.l}`;
 const winPct = (r: Record2) => (r.w + r.l ? r.w / (r.w + r.l) : undefined);
 
 export function SrsTable({ season }: { season: number }) {
+  const teamRow = useTeamRow();
   const data = useTeamSeasons(season, 2);
   const teams = useTeams(season);
   const champs = useAsync(() => loadChampionDna(), []);
@@ -64,7 +66,7 @@ export function SrsTable({ season }: { season: number }) {
             {rows.map(([id, r], i) => {
               const match = champs.data && dna.get(id) ? closestChampions(dna.get(id)!, champs.data.filter((c) => c.season < season), 1)[0] : undefined;
               return (
-                <tr key={id}>
+                <tr key={id} {...teamRow({ id })}>
                   <td className="muted">{i + 1}</td>
                   <TeamCell id={id} team={teams.get(id)} />
                   <td><b>{signed(r.srs)}</b></td>
@@ -84,6 +86,7 @@ export function SrsTable({ season }: { season: number }) {
 }
 
 export function RestTravel({ season }: { season: number }) {
+  const teamRow = useTeamRow();
   const data = useTeamSeasons(season, 2);
   const teams = useTeams(season);
   const abbr = useMemo(() => new Map([...teams].map(([id, t]) => [id, t.abbr])), [teams]);
@@ -126,7 +129,7 @@ export function RestTravel({ season }: { season: number }) {
           </thead>
           <tbody>
             {rows.map((t) => (
-              <tr key={t.teamId}>
+              <tr key={t.teamId} {...teamRow({ id: t.teamId })}>
                 <TeamCell id={t.teamId} team={teams.get(t.teamId)} />
                 {t.byRest.map((r, i) => (
                   <td key={i} title={`${signed(avgMargin(r))} a game`} className={i === 0 ? 'strong' : undefined}>{wl(r)}</td>
@@ -148,6 +151,7 @@ export function RestTravel({ season }: { season: number }) {
 }
 
 export function ScoringRuns({ season, type }: { season: number; type: 2 | 3 }) {
+  const teamRow = useTeamRow();
   const snap = seasonSnapshot(season);
   const teams = useTeams(season);
   const runs = snap?.runs?.[String(type)];
@@ -174,7 +178,7 @@ export function ScoringRuns({ season, type }: { season: number; type: 2 | 3 }) {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r[0]}>
+                <tr key={r[0]} {...teamRow({ id: r[0] })}>
                   <TeamCell id={r[0]} team={teams.get(r[0])} />
                   <td>{r[2]}</td>
                   <td>{r[3]}</td>

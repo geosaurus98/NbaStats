@@ -65,12 +65,9 @@ export function Insights() {
 
   return (
     <section>
-      <div className="page-head">
-        <h1>{season.label} insights</h1>
+      <h1>{season.label} insights</h1>
       <h2 className="sr-only">Insights</h2>
-        {!REGULAR_ONLY.has(tab) && <SeasonTypeToggle value={type} onChange={setType} />}
-      </div>
-      <GroupedTabs groups={GROUPS} active={tab} onChange={(t) => setParams({ tab: t }, { replace: true })} />
+      <GroupedTabs groups={GROUPS} active={tab} onChange={(t) => setParams({ tab: t }, { replace: true })} aside={!REGULAR_ONLY.has(tab) && <SeasonTypeToggle value={type} onChange={setType} />} />
       {!hasData && <Empty>These are built from every game's play-by-play in the daily data, which this season doesn't have yet. Pick another season.</Empty>}
       {hasData && tab === 'drama' && <Drama season={season.year} type={type} />}
       {hasData && tab === 'duos' && <Duos season={season.year} type={type} />}

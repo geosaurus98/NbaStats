@@ -67,7 +67,7 @@ function CompareReportBody({ ids, season, names }: { ids: string[]; season: numb
     <>
       <h2>Full report</h2>
       <div className="table-wrap">
-        <table>
+        <table className="compare-report">
           <thead>
             <tr>
               <td className="left" />

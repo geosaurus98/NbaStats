@@ -7,9 +7,12 @@ import { ErrorBox, Loading } from '../components/Status';
 import { TeamLogo } from '../components/TeamLogo';
 import { useAsync } from '../hooks/useAsync';
 import { useSeason } from '../SeasonContext';
+import { useTeamRow } from '../hooks/useTeamRow';
+import { TeamName } from '../components/TeamName';
 
 export function Standings() {
   const { season } = useSeason();
+  const teamRow = useTeamRow();
   const { data, error, loading } = useAsync(() => fetchStandings(season.year), [season.year]);
   const [params, setParams] = useSearchParams();
   const view = params.get('view') === 'cup' ? 'cup' : params.get('view') === 'date' ? 'date' : 'table';
@@ -35,7 +38,7 @@ export function Standings() {
         {data?.map((conf) => (
           <div key={conf.name} className="table-wrap">
             <h2>{conf.name}</h2>
-            <table>
+            <table className="standings-table">
               <thead>
                 <tr>
                   <th>#</th>
@@ -54,12 +57,12 @@ export function Standings() {
               </thead>
               <tbody>
                 {conf.rows.map((r, i) => (
-                  <tr key={r.team.id} className={i === 5 ? 'cut playoff' : i === 9 ? 'cut playin' : undefined}>
+                  <tr key={r.team.id} {...teamRow(r.team, i === 5 ? 'cut playoff' : i === 9 ? 'cut playin' : undefined)}>
                     <td>{r.seed ?? i + 1}</td>
                     <td className="left">
                       <Link to={`/team/${r.team.id}`} className="team-cell">
                         <TeamLogo team={r.team} size={20} />
-                        {r.team.name}
+                        <TeamName team={r.team} />
                       </Link>
                     </td>
                     <td>{r.wins}</td>

@@ -160,6 +160,13 @@ A few things come from official announcements and are worth a quick update each 
 
 Home and Scores sit in the top bar with four menus (on phones, a single ☰ menu with every page): *This season* (standings, this week, playoffs, projections, awards, draft hub), *Stats* (leaders, team rankings, insights, fantasy), *Teams & players* (teams, my team, compare, head-to-head, salaries, trade machine) and *History & fun* (history, 6 Degrees, games, the guide and data health). Old links to pages that moved redirect to their new home. Pages that always show the current season (alerts, salaries, trade machine) say so when another season is picked.
 
+## Design rules
+
+- **Text sizes** come from the scale at the top of `src/styles.css` (`--fs-xs` to `--fs-4xl`, plus `--fs-chart` for labels inside charts). A test fails if a new size is added. Notes and paragraphs stop at `--measure`, about 75 characters a line.
+- **Controls** have four looks: underlined text moves between sections, a joined switch (`.segmented`) picks a view, pills (`.chip` with `aria-pressed`) filter what is shown, and square buttons (`.chip` without `aria-pressed`) do something. Add `active` to a square button for the main action.
+- **Wide tables** go in `.table-wrap` with the name cell marked `left`. When the table doesn't fit, `src/lib/scrollTables.ts` keeps the rank and name in place and fades the edge. Put the number the table is about straight after the name.
+- **Rows about a team** take `useTeamRow()`, which adds the team's colour and tints the viewer's own team.
+
 ## Accessibility
 
 The site has a skip-to-content link and visible keyboard focus, labels every control, marks the selected tab or filter for screen readers, keeps text at WCAG AA contrast in light and dark modes, and turns off animation for people who ask their system for reduced motion. Every page passes an automated axe-core check.

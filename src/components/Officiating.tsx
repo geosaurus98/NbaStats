@@ -9,12 +9,14 @@ import { refereeTable, type RefRow } from '../lib/referees';
 import { RUN, WINDOW } from '../lib/timeouts';
 import { Empty, Loading } from './Status';
 import { TeamLogo } from './TeamLogo';
+import { useTeamRow } from '../hooks/useTeamRow';
 
 const f1 = (v: number) => v.toFixed(1);
 const sgn = (v: number) => { const r = Math.round(v * 10) / 10; return `${r > 0 ? "+" : r < 0 ? "−" : ""}${Math.abs(r).toFixed(1)}`; };
 const pct = (n: number, d: number) => (d ? `${Math.round((n / d) * 100)}%` : '–');
 
 export function TimeoutTable({ season }: { season: number }) {
+  const teamRow = useTeamRow();
   const snap = seasonSnapshot(season);
   const data = snap?.timeouts?.['2'];
   const [sort, setSort] = useState<'net' | 'per' | 'runs'>('net');
@@ -59,7 +61,7 @@ export function TimeoutTable({ season }: { season: number }) {
               const t = teams.get(r.id);
               const net = avg(r.runNet, r.runTo);
               return (
-                <tr key={r.id}>
+                <tr key={r.id} {...teamRow({ id: r.id })}>
                   <td className="left">{t ? <Link to={`/team/${t.id}`} className="team-cell"><TeamLogo team={t} size={18} />{t.abbr}</Link> : r.id}</td>
                   <td>{f1(r.to / r.g)}</td>
                   <td>{r.runTo}</td>

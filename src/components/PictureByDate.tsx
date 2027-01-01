@@ -9,8 +9,11 @@ import { addDays, formatDay } from '../lib/dates';
 import { gameDays, tableBefore } from '../lib/recap';
 import { ErrorBox, Loading } from './Status';
 import { TeamLogo } from './TeamLogo';
+import { useTeamRow } from '../hooks/useTeamRow';
+import { TeamName } from './TeamName';
 
 export function PictureByDate({ season, conferences }: { season: number; conferences: Conference[] }) {
+  const teamRow = useTeamRow();
   const league = useAsync(() => fetchLeagueGames(season, 2), [season]);
   const conf = useMemo(() => new Map(conferences.flatMap((c) => c.rows.map((r) => [r.team.id, c.name] as [string, string]))), [conferences]);
   const days = useMemo(() => (league.data ? gameDays(league.data.games) : []), [league.data]);
@@ -57,9 +60,9 @@ export function PictureByDate({ season, conferences }: { season: number; confere
                   const t = teams.get(r.teamId);
                   const move = r.rank - (nowRank.get(r.teamId) ?? r.rank);
                   return (
-                    <tr key={r.teamId} className={k === 5 ? 'cut playoff' : k === 9 ? 'cut playin' : undefined}>
+                    <tr key={r.teamId} {...teamRow({ id: r.teamId }, k === 5 ? 'cut playoff' : k === 9 ? 'cut playin' : undefined)}>
                       <td>{r.rank}</td>
-                      <td className="left">{t && <Link to={`/team/${r.teamId}`} className="team-cell"><TeamLogo team={t} size={18} />{t.name}</Link>}</td>
+                      <td className="left">{t && <Link to={`/team/${r.teamId}`} className="team-cell"><TeamLogo team={t} size={18} /><TeamName team={t} /></Link>}</td>
                       <td>{r.w}-{r.l}</td>
                       <td className={move > 0 ? 'win small' : move < 0 ? 'loss small' : 'muted small'}>{move > 0 ? `▲ ${move}` : move < 0 ? `▼ ${-move}` : '–'}</td>
                     </tr>

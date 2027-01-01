@@ -48,9 +48,12 @@ export const FRANCHISES: Franchise[] = [
 // BLB (1948-55) is the original, defunct Baltimore Bullets; BAL is today's Wizards.
 const byCode = new Map(FRANCHISES.flatMap((f) => f.codes.map((c) => [c, f] as const)));
 
+// ESPN's codes, where they differ from Basketball-Reference's.
+const ESPN_CODES: Record<string, string> = { BKN: 'BRK', PHX: 'PHO', GS: 'GSW', NO: 'NOP', NY: 'NYK', SA: 'SAS', UTAH: 'UTA', WSH: 'WAS' };
+
 /** Today's franchise for a team code, or undefined for a defunct team. */
 export function franchiseOf(code: string): Franchise | undefined {
-  return byCode.get(code);
+  return byCode.get(code) ?? byCode.get(ESPN_CODES[code]);
 }
 
 export function franchiseById(id: string): Franchise | undefined {

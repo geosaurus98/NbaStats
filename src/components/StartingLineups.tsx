@@ -11,6 +11,7 @@ import { formatShortDate } from '../lib/dates';
 import { fives, starterGames, stretches } from '../lib/starters';
 import { Empty, Loading } from './Status';
 import { TeamLogo } from './TeamLogo';
+import { useTeamRow } from '../hooks/useTeamRow';
 
 const sgn = (v: number) => { const r = Math.round(v * 10) / 10; return `${r > 0 ? "+" : r < 0 ? "−" : ""}${Math.abs(r).toFixed(1)}`; };
 /** Up to four most-used fives get a colour in the strip; the rest are grey. */
@@ -108,6 +109,7 @@ export function StartingLineups({ teamId, season }: { teamId: string; season: nu
 }
 
 export function StarterStability({ season }: { season: number }) {
+  const teamRow = useTeamRow();
   const lines = useAsync(() => loadLines(season), [season]);
   const snap = seasonSnapshot(season);
   const namer = useNames(lines.data, season);
@@ -145,7 +147,7 @@ export function StarterStability({ season }: { season: number }) {
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.team.id}>
+              <tr key={r.team.id} {...teamRow(r.team)}>
                 <td className="left"><Link to={`/team/${r.team.id}?tab=lineups`} className="team-cell"><TeamLogo team={r.team} size={18} />{r.team.abbr}</Link></td>
                 <td>{r.count}</td>
                 <td>{r.changes}</td>

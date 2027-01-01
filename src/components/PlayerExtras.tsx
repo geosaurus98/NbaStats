@@ -20,6 +20,7 @@ import { useTeamSeasons } from './TeamAnalytics';
 import { NetBar, per48, signed } from './TeamLineups';
 import { pct1 } from '../lib/format';
 import { withParts } from '../lib/snapshotParts';
+import { useTeamRow } from '../hooks/useTeamRow';
 
 
 function useAbbr(season: number) {
@@ -187,6 +188,7 @@ function ArchetypesViewBody({ season }: { season: number }) {
 }
 
 export function WpaLeaders({ season, type }: { season: number; type: SeasonType }) {
+  const teamRow = useTeamRow();
   const snap = seasonSnapshot(season);
   const names = snapshotPlayers(season);
   const abbr = useAbbr(season);
@@ -228,7 +230,7 @@ export function WpaLeaders({ season, type }: { season: number; type: SeasonType 
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r[0]}>
+                <tr key={r[0]} {...teamRow({ id: r[1] })}>
                   <PlayerCell id={r[0]} name={names[r[0]] ?? r[0]} team={abbr.get(r[1])} />
                   <td>{r[2]}</td>
                   <td className={r[3] >= 0 ? 'win' : 'loss'}><b>{`${r[3] > 0 ? '+' : ''}${r[3].toFixed(2)}`}</b></td>
@@ -247,7 +249,7 @@ export function WpaLeaders({ season, type }: { season: number; type: SeasonType 
           <table>
             <tbody>
               {w.games.slice(0, 20).map(([id, team, gameId, v]) => (
-                <tr key={id + gameId}>
+                <tr key={id + gameId} {...teamRow({ id: team })}>
                   <PlayerCell id={id} name={names[id] ?? id} team={abbr.get(team)} />
                   <td className="win"><b>+{Math.round(v * 100)}%</b></td>
                   <td className="left small"><Link to={`/game/${gameId}`}>{gameLabel(gameId, team)}</Link></td>
@@ -364,6 +366,7 @@ export function FreeThrowPressure({ season, type }: { season: number; type: Seas
 }
 
 export function StreaksView({ season }: { season: number }) {
+  const teamRow = useTeamRow();
   const names = snapshotPlayers(season);
   const snap = seasonSnapshot(season);
   const [which, setWhich] = useState<StreakId>('pts20');
@@ -392,7 +395,7 @@ export function StreaksView({ season }: { season: number }) {
               <table>
                 <tbody>
                   {active.map((s) => (
-                    <tr key={s.id}>
+                    <tr key={s.id} {...teamRow({ id: team.get(s.id) })}>
                       <PlayerCell id={s.id} name={names[s.id] ?? s.id} team={abbr.get(team.get(s.id) ?? '')} />
                       <td><b>{s.active}</b> straight</td>
                       <td className="muted small">season best {s.longest}</td>
@@ -410,7 +413,7 @@ export function StreaksView({ season }: { season: number }) {
           <table>
             <tbody>
               {longest.map((s) => (
-                <tr key={s.id}>
+                <tr key={s.id} {...teamRow({ id: team.get(s.id) })}>
                   <PlayerCell id={s.id} name={names[s.id] ?? s.id} team={abbr.get(team.get(s.id) ?? '')} />
                   <td><b>{s.longest}</b> games</td>
                   <td className="muted small">{s.active === s.longest && !done ? 'still going' : `ended ${formatShortDate(s.longestEnd)}`}</td>

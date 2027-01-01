@@ -4,8 +4,10 @@ import { useAsync } from '../hooks/useAsync';
 import { formatShortDate } from '../lib/dates';
 import { HIGH_CATEGORIES } from '../lib/playerStats';
 import { Empty, ErrorBox, Loading } from './Status';
+import { useTeamRow } from '../hooks/useTeamRow';
 
 export function SeasonHighs({ season, seasonType }: { season: number; seasonType: SeasonType }) {
+  const teamRow = useTeamRow();
   const { data: result, error, loading } = useAsync(() => fetchSeasonHighs(season, seasonType), [season, seasonType]);
   const data = result && { highs: result, poolSize: result.poolSize };
 
@@ -22,7 +24,7 @@ export function SeasonHighs({ season, seasonType }: { season: number; seasonType
             <table>
               <tbody>
                 {data.highs.byCategory[c.label].map((h, i) => (
-                  <tr key={`${h.athleteId}-${h.game.gameId}`}>
+                  <tr key={`${h.athleteId}-${h.game.gameId}`} {...teamRow({ abbr: h.team })}>
                     <td>{i + 1}</td>
                     <td className="left">
                       <Link to={`/player/${h.athleteId}`}>{h.athlete}</Link> <span className="muted small">{h.team}</span>
@@ -47,7 +49,7 @@ export function SeasonHighs({ season, seasonType }: { season: number; seasonType
             <table>
               <tbody>
                 {data.highs.tripleDoubles.map((p, i) => (
-                  <tr key={p.athleteId}>
+                  <tr key={p.athleteId} {...teamRow({ abbr: p.team })}>
                     <td>{i + 1}</td>
                     <td className="left">
                       <Link to={`/player/${p.athleteId}`}>{p.athlete}</Link> <span className="muted small">{p.team}</span>
