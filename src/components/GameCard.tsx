@@ -1,6 +1,6 @@
 // A game on the Scores page as a score row: each team's colour stripe,
-// abbreviation and score, with the status beside them (the clock on a small
-// piece of the board while it's live).
+// abbreviation and score, with the status beside them (an amber clock while
+// it's live).
 import { Link } from 'react-router-dom';
 import type { Competitor, Game } from '../api/types';
 import { formatTime } from '../lib/dates';
@@ -12,12 +12,12 @@ function Team({ c, game, favourite }: { c: Competitor; game: Game; favourite: bo
     <div className={`sr-team${lost ? ' lost' : ''}`}>
       <span className="sr-stripe" style={{ background: teamColor(c.team) }} aria-hidden />
       <span className="sr-abbr">
-        {favourite && <span className="sr-fav" aria-label="Your team">★</span>}
         {c.team.abbr}
+        {favourite && <span className="sr-fav" aria-label="Your team">★</span>}
       </span>
       <span className="sr-name">
-        {c.team.shortName}
-        {c.record ? ` ${c.record}` : ''}
+        <span className="hide-sm">{c.team.shortName} </span>
+        {c.record}
       </span>
       {game.state !== 'pre' && <span className="sr-score">{c.score ?? '–'}</span>}
     </div>
@@ -39,7 +39,7 @@ export function GameCard({ game, favourite, favouriteId }: { game: Game; favouri
       </div>
       <div className="sr-status">
         {game.state === 'in' ? (
-          <span className="on-board"><span className="live-dot" aria-hidden />{game.statusDetail}</span>
+          <span className="led"><span className="live-dot" aria-hidden />{game.statusDetail}</span>
         ) : (
           <b>{game.state === 'pre' ? formatTime(game.date) : game.statusDetail || 'Final'}</b>
         )}

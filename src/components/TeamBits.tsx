@@ -1,10 +1,12 @@
 // Small team panels shared by game previews and the team hub: injuries,
 // recent form and leaders.
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchInjuries, fetchLeagueGames } from '../api/espn';
 import type { Game, Injury, TeamRef } from '../api/types';
 import { useAsync } from '../hooks/useAsync';
 import { formatShortDate } from '../lib/dates';
+import { injuryReason } from '../lib/injuryNote';
 import { injuriesCount } from '../lib/availability';
 import { ELO_PER_POINT, HOME_ADV } from '../lib/projections';
 import { gamePicker, headToHead, results, seasonElo, teamLeaders, type GamePick } from '../lib/teamContext';
@@ -19,15 +21,34 @@ export function InjuryList({ teamId, compact = false }: { teamId: string; compac
   const rows = data.filter((i) => i.teamId === teamId);
   if (!rows.length) return <p className="muted small">No injuries reported.</p>;
   return (
-    <ul className="injuries">
-      {rows.map((i: Injury) => (
+    <ul className={compact ? 'injuries' : 'injuries lines'}>
+      {rows.map((i) => (compact ? (
         <li key={i.athleteId}>
           <Link to={`/player/${i.athleteId}`}>{i.name}</Link> <b className={statusClass(i.status)}>{i.status}</b>
-          {!compact && i.comment && <div className="muted small">{i.comment}</div>}
-          {i.returnDate && <span className="muted small">{compact || !i.comment ? ', expected' : 'Expected'} back {formatShortDate(i.returnDate)}</span>}
+          {i.returnDate && <span className="muted small">, expected back {formatShortDate(i.returnDate)}</span>}
         </li>
-      ))}
+      ) : (
+        <InjuryLine key={i.athleteId} injury={i} />
+      )))}
     </ul>
+  );
+}
+
+/** One player on one line; the full report opens underneath. */
+function InjuryLine({ injury: i }: { injury: Injury }) {
+  const [open, setOpen] = useState(false);
+  const reason = injuryReason(i.comment);
+  const note = `injury-${i.athleteId}`;
+  return (
+    <li>
+      <span><Link to={`/player/${i.athleteId}`}>{i.name}</Link>{reason && <span className="muted small"> {reason}</span>}</span>
+      <b className={statusClass(i.status)}>{i.status}</b>
+      <span className="muted small nowrap">{i.returnDate && <>Back {formatShortDate(i.returnDate)}</>}</span>
+      {i.comment ? (
+        <button className="link small" aria-expanded={open} aria-controls={note} aria-label={`${open ? 'Hide' : 'Show'} the report on ${i.name}`} onClick={() => setOpen(!open)}>{open ? 'Hide' : 'Report'}</button>
+      ) : <span />}
+      {i.comment && <p id={note} className="muted small" hidden={!open}>{i.comment}</p>}
+    </li>
   );
 }
 

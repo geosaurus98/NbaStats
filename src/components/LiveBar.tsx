@@ -27,9 +27,9 @@ export function LiveBar() {
   const live = (data ?? []).filter((g) => g.state === 'in');
   if (live.length === 0) return null;
   return (
-    <div className="live-bar">
+    <div className="live-bar" role="region" aria-label="Live games">
       <div className="live-inner">
-        <span className="live-dot">LIVE</span>
+        <span className="live-badge">LIVE</span>
         {live.map((g) => (
           <Link key={g.id} to={`/game/${g.id}`} className="live-game">
             {g.away.team.abbr} {g.away.score} – {g.home.score} {g.home.team.abbr} <span className="muted small">{g.statusDetail}</span>

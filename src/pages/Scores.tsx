@@ -48,11 +48,19 @@ export function Scores() {
           <button onClick={() => setDate(addDays(date, 1))} aria-label="Next day">›</button>
         </div>
       </div>
-      <p className="muted links">
-        <span>{slateLabel(date, (data ?? []).map((g) => g.date))}{(date < season.start || date > season.end) && `, outside the ${season.label} season`}</span>
-        <button className="link" onClick={() => setDate(season.start)}>Opening night</button>
-        <button className="link" onClick={() => setDate(season.regularEnd)}>Final regular-season day</button>
-      </p>
+      <p className="muted">{slateLabel(date, (data ?? []).map((g) => g.date))}{(date < season.start || date > season.end) && `, outside the ${season.label} season`}</p>
+
+      {loading && !data && <Loading />}
+      {error && <ErrorBox error={error} />}
+      {data && data.length === 0 && <Empty>No games on this date. Use the arrows above to find another day.</Empty>}
+      {data && data.length > 0 && (
+        <div className="scoreboard">
+          <GameGroup title={live.length === 1 ? '1 live now' : `${live.length} live now`} games={live} isFav={isFav} favouriteId={favouriteId} />
+          <GameGroup title="Upcoming" games={fixtures} isFav={isFav} favouriteId={favouriteId} />
+          <GameGroup title="Results" games={results} isFav={isFav} favouriteId={favouriteId} />
+        </div>
+      )}
+
       {data && data.some((g) => g.state !== 'post') && (
         <p className="mini-row">
           <CloseAlertToggle />{' '}
@@ -73,19 +81,18 @@ export function Scores() {
 
       <MyTeamCard season={season.year} />
 
-      {loading && !data && <Loading />}
-      {error && <ErrorBox error={error} />}
-      {data && data.length === 0 && <Empty>No games on this date.</Empty>}
-
-      {live.length > 0 && <GameGrid title="Live" games={live} isFav={isFav} favouriteId={favouriteId ?? undefined} />}
-      {fixtures.length > 0 && <GameGrid title="Upcoming" games={fixtures} isFav={isFav} favouriteId={favouriteId ?? undefined} />}
       {fixtures.length > 0 && <TonightProjections games={fixtures} season={season.year} />}
-      {results.length > 0 && <GameGrid title="Results" games={results} isFav={isFav} favouriteId={favouriteId ?? undefined} />}
+      <p className="muted links">
+        <span>Jump to</span>
+        <button className="link" onClick={() => setDate(season.start)}>Opening night</button>
+        <button className="link" onClick={() => setDate(season.regularEnd)}>Final regular-season day</button>
+      </p>
     </section>
   );
 }
 
-function GameGrid({ title, games, isFav, favouriteId }: { title: string; games: Game[]; isFav: (g: Game) => boolean; favouriteId?: string }) {
+function GameGroup({ title, games, isFav, favouriteId }: { title: string; games: Game[]; isFav: (g: Game) => boolean; favouriteId?: string }) {
+  if (!games.length) return null;
   return (
     <>
       <h2>{title}</h2>
