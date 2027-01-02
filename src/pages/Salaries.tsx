@@ -1,7 +1,9 @@
 // Salaries: every team's payroll against the cap, tax line and aprons, the
-// biggest contracts and the best value for money this season.
-import { Link, useNavigate } from 'react-router-dom';
+// biggest contracts, the best value for money and who is playing for a new deal.
+import { useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ContractYearWatch } from '../components/PlayerHistory';
+import { PageTabs, usePageTab } from '../components/PageTabs';
 import { CurrentSeasonNote } from '../components/SeasonNote';
 import { loadSnapshot } from '../api/espn';
 import { SalaryScatter } from '../components/MoreGraphs';
@@ -15,9 +17,21 @@ import { P } from '../lib/boxTotals';
 import { capLevels, capZone, money, ZONE_LABELS, type CapZone } from '../lib/salaryCap';
 import { DEFAULT_SEASON, getSeason } from '../lib/seasons';
 
+const TABS = [
+  { id: 'payrolls', label: 'Payrolls' },
+  { id: 'contracts', label: 'Contracts' },
+  { id: 'value', label: 'Value' },
+  { id: 'expiring', label: 'Contract years' },
+] as const;
+
 export function Salaries() {
+  const [tab, setTab] = usePageTab(TABS);
+  const [view, setView] = useState<'chart' | 'table'>('chart');
+  const { hash } = useLocation();
   const snap = useAsync(() => loadSnapshot(DEFAULT_SEASON), []);
   const navigate = useNavigate();
+  // The contract-year watch was a section of one long page; its old link still opens it.
+  if (hash === '#contract-year') return <Navigate to="/salaries?tab=expiring" replace />;
   if (snap.error) return <ErrorBox error={snap.error} />;
   if (snap.loading) return <Loading />;
   const s = snap.data;
@@ -52,19 +66,56 @@ export function Salaries() {
     <section>
       <h1>{label} salaries</h1>
       <CurrentSeasonNote />
-      <h2 className="sr-only">Payrolls</h2>
-      <p className="muted">
-        Each team's player salaries this season against the minimum, the cap ({money(levels.cap)}), the tax line ({money(levels.tax)}), the first apron ({money(levels.firstApron)}) and the second apron ({money(levels.secondApron)}).{' '}
-        {[...zones].map(([z, n]) => `${n} ${ZONE_LABELS[z].toLowerCase()}`).join(', ')}.
-      </p>
-      <div className="card">
-        <h3>Team payrolls</h3>
-        <PayrollChart rows={rows} levels={levels} onPick={(t) => navigate(`/team/${t.id}`)} />
-        <p className="muted small">Each block is one player; hover for the contract, click a team to open it.</p>
-      </div>
-      <SalaryScatter season={DEFAULT_SEASON} payroll={s.payroll} />
-      <WinSharesValue season={DEFAULT_SEASON} payroll={s.payroll} />
-      <div className="two-col home-row">
+      <PageTabs tabs={TABS} active={tab} onChange={setTab} label="Salary sections" />
+      {tab !== 'expiring' && <h2 className="sr-only">{TABS.find((t) => t.id === tab)!.label}</h2>}
+      {tab === 'payrolls' && (
+        <>
+          <p className="muted">{[...zones].map(([z, n]) => `${n} ${ZONE_LABELS[z].toLowerCase()}`).join(', ')}.</p>
+          <div className="segmented" role="group" aria-label="Show payrolls as" style={{ marginBottom: '1rem' }}>
+            {(['chart', 'table'] as const).map((v) => (
+              <button key={v} className={view === v ? 'active' : ''} aria-pressed={view === v} onClick={() => setView(v)}>{v === 'chart' ? 'Chart' : 'Table'}</button>
+            ))}
+          </div>
+          {view === 'chart' ? (
+            <div className="card">
+              <h3>Team payrolls</h3>
+              <PayrollChart rows={rows} levels={levels} onPick={(t) => navigate(`/team/${t.id}`)} />
+              <p className="muted small">Each block is one player; hover for the contract, click a team to open it.</p>
+            </div>
+          ) : (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th className="left">Team</th>
+                    <th>Payroll</th>
+                    <th className="left">Status</th>
+                    <th className="hide-sm">vs cap</th>
+                    <th className="hide-sm">vs tax</th>
+                    <th>Players</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.team.id}>
+                      <td className="left nowrap"><Link to={`/team/${r.team.id}`} className="team-cell"><TeamLogo team={r.team} size={16} /> {r.team.shortName}</Link></td>
+                      <td className="sorted">{money(r.total)}</td>
+                      <td className="left">{ZONE_LABELS[capZone(r.total, levels)]}</td>
+                      <td className="hide-sm">{r.total >= levels.cap ? '+' : '−'}{money(Math.abs(r.total - levels.cap))}</td>
+                      <td className="hide-sm">{r.total >= levels.tax ? '+' : '−'}{money(Math.abs(r.total - levels.tax))}</td>
+                      <td>{r.players.length}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="muted small">
+            Payrolls from Basketball-Reference, refreshed daily. Totals are the players under contract; they don't include dead money or cap holds, so they can differ a little from official cap sheets. Thresholds: {levels.estimated ? 'estimated (the league hasn\'t published this season\'s yet)' : <a href={levels.source}>NBA</a>}.
+          </p>
+        </>
+      )}
+      {tab === 'contracts' && (
         <div className="table-wrap">
           <h3 className="table-title">Biggest salaries</h3>
           <table>
@@ -95,69 +146,45 @@ export function Salaries() {
             </tbody>
           </table>
         </div>
-        <div className="table-wrap">
-          <h3 className="table-title">Best value</h3>
-          {bestValue.length === 0 ? (
-            <p className="muted small" style={{ padding: '0 .9rem' }}>Needs a few more games.</p>
-          ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th className="left">Player</th>
-                  <th>Salary</th>
-                  <th>PTS</th>
-                  <th title="Game Score per game for every $10M of salary">Per $10M</th>
-                </tr>
-              </thead>
-              <tbody>
-                {bestValue.map(({ p, ppg: pts, perTen }) => {
-                  const t = teamOf.get(p.bref);
-                  return (
-                    <tr key={p.bref}>
-                      <td className="left nowrap"><Link to={playerLink(p)}>{p.name}</Link> {t && <span className="muted small">{t.abbr}</span>}</td>
-                      <td>{money(p.salary)}</td>
-                      <td>{pts.toFixed(1)}</td>
-                      <td className="sorted">{perTen.toFixed(1)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          )}
-          <p className="muted small" style={{ padding: '0 .9rem' }}>Game Score per game (a one-number box-score rating) for every $10M of salary; 20+ minutes a game.</p>
-        </div>
-      </div>
-      <div className="table-wrap">
-        <h3 className="table-title">Every team</h3>
-        <table>
-          <thead>
-            <tr>
-              <th className="left">Team</th>
-              <th>Payroll</th>
-              <th className="left">Status</th>
-              <th className="hide-sm">vs cap</th>
-              <th className="hide-sm">vs tax</th>
-              <th>Players</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.team.id}>
-                <td className="left nowrap"><Link to={`/team/${r.team.id}`} className="team-cell"><TeamLogo team={r.team} size={16} /> {r.team.shortName}</Link></td>
-                <td className="sorted">{money(r.total)}</td>
-                <td className="left">{ZONE_LABELS[capZone(r.total, levels)]}</td>
-                <td className="hide-sm">{r.total >= levels.cap ? '+' : '−'}{money(Math.abs(r.total - levels.cap))}</td>
-                <td className="hide-sm">{r.total >= levels.tax ? '+' : '−'}{money(Math.abs(r.total - levels.tax))}</td>
-                <td>{r.players.length}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="muted small">
-        Payrolls from Basketball-Reference, refreshed daily. Totals are the players under contract; they don't include dead money or cap holds, so they can differ a little from official cap sheets. Thresholds: {levels.estimated ? 'estimated (the league hasn\'t published this season\'s yet)' : <a href={levels.source}>NBA</a>}.
-      </p>
-      <ContractYearWatch season={DEFAULT_SEASON} />
+      )}
+      {tab === 'value' && (
+        <>
+          <SalaryScatter season={DEFAULT_SEASON} payroll={s.payroll} />
+          <div className="table-wrap">
+            <h3 className="table-title">Game Score per $10M</h3>
+            {bestValue.length === 0 ? (
+              <p className="muted small" style={{ padding: '0 .9rem' }}>Needs a few more games.</p>
+            ) : (
+              <table>
+                <thead>
+                  <tr>
+                    <th className="left">Player</th>
+                    <th>Salary</th>
+                    <th>PTS</th>
+                    <th title="Game Score per game for every $10M of salary">Per $10M</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {bestValue.map(({ p, ppg: pts, perTen }) => {
+                    const t = teamOf.get(p.bref);
+                    return (
+                      <tr key={p.bref}>
+                        <td className="left nowrap"><Link to={playerLink(p)}>{p.name}</Link> {t && <span className="muted small">{t.abbr}</span>}</td>
+                        <td>{money(p.salary)}</td>
+                        <td>{pts.toFixed(1)}</td>
+                        <td className="sorted">{perTen.toFixed(1)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+            <p className="muted small" style={{ padding: '0 .9rem' }}>Game Score per game (a one-number box-score rating) for every $10M of salary; 20+ minutes a game.</p>
+          </div>
+          <WinSharesValue season={DEFAULT_SEASON} payroll={s.payroll} />
+        </>
+      )}
+      {tab === 'expiring' && <ContractYearWatch season={DEFAULT_SEASON} />}
     </section>
   );
 }

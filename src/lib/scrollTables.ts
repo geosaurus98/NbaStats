@@ -1,5 +1,6 @@
 // Tables wider than the screen: keep the name column in place, fade the edge
 // while there is more to see, and let keyboard users focus and scroll them.
+// Home's scoreboard strip and the tab rows get the same fade.
 // State goes in data attributes, which React leaves alone; styles.css does the rest.
 
 /** Most of a table's width the pinned columns may take before only the first is kept in place. */
@@ -10,6 +11,9 @@ export function pinnedColumns(first: { left: boolean; width: number }, second: {
   if (!first.left && second?.left && first.width + second.width <= room * MAX_PINNED) return 2;
   return first.width <= room * MAX_PINNED ? 1 : 0;
 }
+
+/** Rows that scroll sideways but whose links and buttons already take the keyboard there. */
+const STRIPS = '.tonight-games, .tabs';
 
 function tableName(el: HTMLElement): string {
   const own = el.querySelector('caption, h2, h3')?.textContent?.trim();
@@ -38,6 +42,7 @@ function pin(el: HTMLElement) {
 }
 
 function check() {
+  for (const el of document.querySelectorAll<HTMLElement>(STRIPS)) markEnd(el);
   const used = new Map<string, number>();
   for (const el of document.querySelectorAll<HTMLElement>('.table-wrap')) {
     const scrolls = el.scrollWidth > el.clientWidth + 1;
@@ -80,6 +85,6 @@ export function watchTables() {
   document.fonts?.ready.then(later);
   // Scrolling doesn't bubble, so listen on the way down.
   document.addEventListener('scroll', (e) => {
-    if (e.target instanceof HTMLElement && e.target.classList.contains('table-wrap')) markEnd(e.target);
+    if (e.target instanceof HTMLElement && e.target.matches(`.table-wrap, ${STRIPS}`)) markEnd(e.target);
   }, { capture: true, passive: true });
 }

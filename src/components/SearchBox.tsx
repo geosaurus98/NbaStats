@@ -71,7 +71,7 @@ const PAGES = [
   { label: 'Perfect Season (82-0 draft game)', to: '/games?tab=perfect', words: '82-0 82 0 perfect season roll team era draft starting five simulate undefeated game' },
   { label: 'Clutch shots (game-tying and go-ahead)', to: '/insights?tab=clutch&view=shots', words: 'clutch shots game winner buzzer beater go ahead tying last minute' },
   { label: 'Season review', to: '/review', words: 'season review wrap up recap year in review champion summary' },
-  { label: 'Contract-year watch', to: '/salaries#contract-year', words: 'contract year expiring free agent option deal' },
+  { label: 'Contract-year watch', to: '/salaries?tab=expiring', words: 'contract year expiring free agent option deal' },
   { label: 'Win probability added', to: '/leaders?tab=wpa', words: 'wpa win probability added clutch impact' },
   { label: 'Streaks', to: '/leaders?tab=streaks', words: 'streak consecutive games 20 points double double' },
   { label: 'Fantasy hub', to: '/fantasy', words: 'fantasy points espn yahoo draftkings nine category 9-cat pickups waiver streamers schedule' },

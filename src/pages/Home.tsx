@@ -145,7 +145,7 @@ function TonightBoard({ date }: { date: string }) {
   return (
     <section className="tonight" aria-labelledby="tonight-title">
       <div className="tonight-head">
-        <h2 id="tonight-title">{live ? `${live} live now` : 'Games'}, {formatDay(date)}</h2>
+        <h2 id="tonight-title">{live ? `${live} live now` : games.length ? `${games.length} game${games.length === 1 ? '' : 's'}` : 'Games'}, {formatDay(date)}</h2>
         <Link to={`/scores?date=${date}`}>All scores</Link>
       </div>
       {loading && !data && <Loading />}
