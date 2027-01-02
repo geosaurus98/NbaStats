@@ -3,34 +3,43 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { InstallButton } from '../components/AppStatus';
+import { MENUS } from '../components/NavMenus';
 
-const PAGES: { to: string; name: string; what: string }[] = [
-  { to: '/', name: 'Home', what: "Today's games, your team, last night in brief, the standings, title odds, the awards race and on this day." },
-  { to: '/scores', name: 'Scores', what: 'Any day\'s games. Open one for the box score, charts, play-by-play and (after the final) a shareable recap card; before tip-off, a preview with a projected score. Before tip-off: projected box scores and tonight\'s likeliest 30-point games, double-doubles and triple-doubles. There’s also a mini scoreboard that floats over your other apps, and alerts when a game gets close late.' },
-  { to: '/myteam', name: 'My team', what: 'Everything about the team you star: next game, form, odds, injuries and payroll.' },
-  { to: '/recap', name: 'This week', what: 'A Monday-to-Sunday round-up: team and player of the week, best performances, new season highs, standings movers and upsets.' },
-  { to: '/halfway', name: 'Halfway report', what: 'Every team against its preseason projection, its surprise player and the schedule it has left.' },
-  { to: '/christmas', name: 'Christmas Day', what: 'The Christmas games with the model’s picks, and past Christmases’ results and best performances.' },
-  { to: '/review', name: 'Season review', what: 'Any season on one page: champion and its path, records, who beat expectations, award winners against the model, the best games, biggest upsets and leaders.' },
-  { to: '/standings', name: 'Standings', what: 'Conference tables, the race chart (games above .500), seed by week and the NBA Cup groups and knockout bracket.' },
-  { to: '/playoffs', name: 'Playoffs', what: 'The bracket with series odds after every game, series leaders and a bracket challenge; before the playoffs, the projected first round and play-in odds.' },
-  { to: '/projections', name: 'Projections', what: 'Estimated playoff and title odds from 2,000 simulated seasons (using the real results once the playoffs start), power ratings, what-if standings, an injury what-if (sit or bring back players and see the odds move), the model report card (who beat its predictions) your own power poll and a pick’em against the model.' },
-  { to: '/leaders', name: 'Leaders', what: 'Season averages and highs, streaks, milestone watch, advanced stats (PER, Win Shares), win probability added, on/off, shot quality and a build-your-own ranking.' },
-  { to: '/awards', name: 'Awards', what: 'MVP, Defensive Player and Rookie of the Year ladders, win odds while the season is on, the rookie ladder, and every past winner and MVP vote. Also All-NBA, All-Defensive and All-Rookie team predictions, Sixth Man, Most Improved, Clutch Player and Coach of the Year races, your own ballot for every award, an All-Star race and a rookie watch.' },
-  { to: '/rankings', name: 'Rankings', what: 'Every team ranked: SRS, four factors, luck, quarter splits, scoring runs, garbage time, rest & travel, games lost to injury, team styles, points by source, roster continuity, starting lineups, timeouts and schedule ahead.' },
-  { to: '/insights', name: 'Insights', what: 'Exciting games, player of the night, hot & cold, clutch (including last-minute shots), shooting (zones, shot types, hot hand, situations), players (usage, archetypes, duos, development) and referees.' },
-  { to: '/fantasy', name: 'Fantasy', what: 'Fantasy points in ESPN, Yahoo and DraftKings scoring or nine-category value, hot pickups and games per team this week and next.' },
-  { to: '/teams', name: 'Teams', what: 'Each team in tabs: overview (injuries, results, Elo, style, coach and moves), schedule, lineups & rotation, shooting & passing and payroll, plus a printable season report.' },
-  { to: '/salaries', name: 'Salaries', what: 'Payrolls against the cap, tax and aprons, salary vs production, Win Shares per $10M and a contract-year watch.' },
-  { to: '/draft', name: 'Draft hub', what: "This year's projected order and lottery odds (the new 3-2-1 lottery from 2027), draft classes graded against their slots, which franchises draft best, every draft class since 1947 and every lottery since 1985. A lottery race shows No. 1 pick odds week by week and who is near relegation." },
-  { to: '/trade', name: 'Trade machine', what: 'Two or three teams, players and draft picks: does the salary match under the aprons, every payroll afterwards, the Win Shares that move and each team\'s title odds after the trade.' },
-  { to: '/transactions', name: 'Trades & signings', what: 'Every trade, signing, extension and waiver this season, by team, refreshed daily, and trade grades: who has got more from each trade so far.' },
-  { to: '/coaches', name: 'Coaches & front offices', what: "Every team's head coach (this season, with the team and career) and front office; each franchise page has its full coaching history and every executive's draft record." },
-  { to: '/compare', name: 'Compare', what: 'Up to three current players side by side, with a full report (advanced stats, shot diet, archetype, contract value), their shot maps and how they have done head-to-head.' },
-  { to: '/history', name: 'History', what: 'Every season since 1946-47: careers, comparisons across eras, Hall of Fame odds, all-time leaders, greatest teams, roster continuity and on this date.' },
-  { to: '/degrees', name: '6 Degrees', what: 'How any two players connect through teammates.' },
-  { to: '/games', name: 'Games', what: 'Daily puzzles: the franchise grid, connect the players, guess the player, stat-line, career reveal, guess the team, Perfect Season (roll a team and an era, pick a player, five times, and try to go 82-0) and trivia, each in an all-time and a since-2000 version.' },
-  { to: '/alerts', name: 'Alerts', what: 'What happened to your team and the players you follow since your last visit, plus optional notifications when your team tips off, is in a close finish, or finishes.' },
+/** What each page holds. Pages are listed in the menu's own groups and order; one with no entry here uses its line from the menu. */
+const ABOUT: Record<string, string> = {
+  '/': "Today's games, your team, last night in brief, standings, title odds, the awards race and on this day.",
+  '/scores': 'Any day\'s games. Open one for the box score, charts and play-by-play, or a preview with projected box scores before tip-off. Also a floating mini scoreboard and close-game alerts.',
+  '/alerts': 'What happened to your team and the players you follow since your last visit, plus optional game notifications.',
+  '/standings': 'Conference tables, the race chart, seed by week and the NBA Cup.',
+  '/recap': 'Team and player of the week, best performances, season highs, standings movers and upsets.',
+  '/halfway': 'Every team against its preseason projection, its surprise player and the schedule it has left.',
+  '/christmas': 'The Christmas games with the model’s picks, and past Christmases’ results and best performances.',
+  '/review': 'Any season on one page: champion and its path, records, awards, best games, upsets and leaders.',
+  '/playoffs': 'The bracket with series odds after every game, series leaders and a bracket challenge. Before the playoffs, the projected first round.',
+  '/projections': 'Estimated playoff and title odds from 2,000 simulated seasons, power ratings, what-if standings and injuries, the model’s report card and a pick’em against it.',
+  '/awards': 'Races and win odds for every award, All-NBA and other team predictions, your own ballot, the rookie ladder and every past winner.',
+  '/draft': 'Projected order and lottery odds, draft classes graded against their slots, and every draft since 1947 and lottery since 1985.',
+  '/leaders': 'Averages and highs, streaks, milestones, advanced stats, win probability added, on/off, shot quality and a build-your-own ranking.',
+  '/rankings': 'Every team ranked: ratings, four factors, luck, scoring runs, rest and travel, injuries, styles, lineups and the schedule ahead.',
+  '/insights': 'Exciting games, player of the night, hot and cold, clutch, shooting, duos, player types and referees.',
+  '/fantasy': 'Fantasy points in ESPN, Yahoo and DraftKings scoring or nine-category value, pickups and games per week.',
+  '/teams': 'Each team in tabs: overview, schedule, lineups, shooting and payroll, plus a printable season report.',
+  '/myteam': 'Everything about the team you star: next game, form, odds, injuries and payroll.',
+  '/compare': 'Up to three current players side by side, with shot maps and how they have done against each other.',
+  '/h2h': 'Two teams: their meetings, and how their numbers compare.',
+  '/salaries': 'Payrolls against the cap, tax and aprons, the biggest contracts, value for money and a contract-year watch.',
+  '/trade': 'Trade players and picks between two or three teams: whether the salaries work, and what it does to payrolls and title odds.',
+  '/transactions': 'Every trade, signing, extension and waiver this season, and who has got more from each trade so far.',
+  '/coaches': "Every team's head coach and front office. Franchise pages have the full coaching history and each executive's draft record.",
+  '/history': 'Every season since 1946-47: careers, comparisons across eras, Hall of Fame odds, all-time leaders and greatest teams.',
+  '/degrees': 'How any two players connect through teammates.',
+  '/games': 'Daily puzzles, quizzes and Perfect Season (draft a team and try to go 82-0), all-time or since 2000.',
+  '/status': 'When each season was last refreshed and how complete it is.',
+};
+
+const GROUPS = [
+  { label: 'Always at the top', links: [{ to: '/', label: 'Home', what: '' }, { to: '/scores', label: 'Scores', what: '' }, { to: '/alerts', label: 'Alerts (🔔)', what: '' }] },
+  ...MENUS.map((m) => ({ label: m.label, links: m.links.filter((l) => l.to !== '/guide') })),
 ];
 
 const GLOSSARY: { term: string; what: string }[] = [
@@ -67,12 +76,19 @@ export function Guide() {
       <h1>What's on this site</h1>
       <h2 className="sr-only">Pages</h2>
       <p className="muted">A quick tour of every page and what the numbers mean. Data comes from ESPN (live) and Basketball-Reference (history and salaries), refreshed every day. Search (top of the page, or press /) finds any player, team or page.</p>
-      <div className="guide-grid">
-        {PAGES.map((p) => (
-          <Link key={p.to} to={p.to} className="card guide-card">
-            <h3>{p.name}</h3>
-            <p className="small">{p.what}</p>
-          </Link>
+      <div className="guide-pages">
+        {GROUPS.map((g) => (
+          <section key={g.label}>
+            <h3>{g.label}</h3>
+            <ul>
+              {g.links.map((l) => (
+                <li key={l.to}>
+                  <Link to={l.to}>{l.label}</Link>
+                  <span className="muted small">{ABOUT[l.to] ?? l.what}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
       </div>
       <h2>Stats explained</h2>
